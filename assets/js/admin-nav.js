@@ -241,7 +241,7 @@
     if (current !== "today" && silent) return;
     var ord = { r: 0, y: 1, g: 2 }; todo.sort(function (a, b) { return ord[a.l] - ord[b.l]; });
     var nm = (me && me.full_name) || "";
-    box.innerHTML = '<div class="p-card"><h2 style="margin:0 0 4px">🏠 Bugun' + (nm ? ", " + esc(nm.split(" ")[0]) : "") + '</h2><p class="p-sub">' + uzDate(now) + ' · har 60 soniyada yangilanadi' + (me.role === "manager" ? " · faqat sizning mijozlaringiz" : "") + '</p>' +
+    box.innerHTML = '<div class="p-card"><h2 style="margin:0 0 4px">🏠 Bugun' + (nm ? ", " + esc(firstName(nm)) : "") + '</h2><p class="p-sub">' + uzDate(now) + ' · har 60 soniyada yangilanadi' + (me.role === "manager" ? " · faqat sizning mijozlaringiz" : "") + '</p>' +
       '<div class="an-kpi">' + C.map(function (c, i) { return '<button type="button" class="an-k" data-k="' + c.v + '"><i aria-hidden="true">' + c.ico + '</i><b>' + (vals[i] == null ? "—" : vals[i]) + '</b><small>' + esc(c.name) + '</small></button>'; }).join("") + '</div></div>' +
       '<div class="p-card"><h3 style="margin:0 0 8px">Bugun nima qilish kerak</h3>' +
       (todo.length ? '<ul class="an-todo">' + todo.map(function (x) { return '<li class="an-t an-t--' + x.l + '"><button type="button" data-tk="' + x.k + '" data-id="' + x.id + '"><span class="an-dot" aria-label="' + ({ r: "shoshilinch", y: "yaqinda", g: "ma'lumot" })[x.l] + '"></span><span>' + x.t + '</span>' + (x.at ? '<small>' + x.at + '</small>' : "") + '</button></li>'; }).join("") + '</ul>'
@@ -251,6 +251,13 @@
     clearInterval(todayTimer);
     todayTimer = setInterval(function () { if (current === "today" && !document.hidden) A.today(true); else if (current !== "today") clearInterval(todayTimer); }, 60000);
   };
+  // «УРИНБОЕВ ИЛЯСБЕК УМРБЕК УГЛИ» → «Илясбек»; «Ilyosbek O'rinboyev» → «Ilyosbek»
+  function firstName(n) {
+    var w = String(n).trim().split(/\s+/), x = w[0];
+    if (w.length >= 3 && /^(угли|ўғли|ugli|o['ʻ`]?g['ʻ`]?li|qizi|қизи|кизи)$/i.test(w[w.length - 1])) x = w[1];
+    else if (w.length >= 2 && w[0] === w[0].toUpperCase() && /(ов|ев|ova|eva|ov|ev|ова|ева)$/i.test(w[0])) x = w[1];
+    return x.charAt(0).toUpperCase() + x.slice(1).toLowerCase();
+  }
   function uzDate(d) { return ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"][d.getDay()] + ", " + d.getDate() + "-" + ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"][d.getMonth()]; }
   function tourTitle(id) { var L = window.MN_L || {}; return ((L.tours || {})[id] || [id])[0]; }
   function openRec(k, id) {
