@@ -21,6 +21,24 @@
     return '<button class="preset" data-preset="' + k + '" data-pcc="' + TOURS[k].country + '">' + esc(TOURS[k].title) + '</button>';
   }).join("");
 
+  // Configurator tours (Oltin uchburchak…): the generic steps 3–5 are replaced by the configurator (assets/js/cfgui.js)
+  var cfgApi = null, cfgQ = null;
+  function cfgOk(k) { return !!(k && TOURS[k] && TOURS[k].cfg && window.MN_CFGUI && window.MN_TOURCFG && window.MN_TOURCFG.has(k)); }
+  function cfgOn(k) {
+    var steps = document.querySelectorAll(".bstep");
+    for (var i = 2; i < steps.length; i++) steps[i].hidden = true;
+    var box = document.getElementById("cfgstep");
+    if (!box) { box = document.createElement("div"); box.className = "bstep"; box.id = "cfgstep"; steps[1].parentNode.insertBefore(box, steps[2]); }
+    box.innerHTML = '<h3><span>3</span>' + esc(t("cfg_title")) + '</h3><p class="muted">' + esc(t("cfg_sub")) + '</p><div id="cfgmount"></div>';
+    cfgApi = window.MN_CFGUI.mount(document.getElementById("cfgmount"), k, { mode: window.MN_CFG_MODE || "b2c", t: t, langs: CFG.siteLangs, pageLang: E.L.lang,
+      onChange: function (q) { cfgQ = q; if (cfgApi) render(); } });
+    cfgQ = cfgApi ? cfgApi.quote() : null;
+  }
+  function cfgOff() {
+    cfgApi = null; cfgQ = null; var box = document.getElementById("cfgstep"); if (box) box.remove();
+    document.querySelectorAll(".bstep").forEach(function (b) { b.hidden = false; });
+  }
+
   document.getElementById("hotel").innerHTML = C.hotelClasses.map(function (h) { return '<button class="card" data-hotel="' + h.id + '"><b>' + esc(h.name) + '</b><small>' + esc(h.desc) + '</small></button>'; }).join("");
   document.getElementById("transport").innerHTML = '<button class="card" data-tr=""><b>' + t("b_best") + '</b><small>' + t("b_best_sub") + '</small></button>' + C.transport.map(function (tr) { return '<button class="card" data-tr="' + tr.id + '"><b>' + esc(tr.name) + '</b><small>' + esc(tr.desc) + ' · ' + t("seats", { n: tr.seats }) + '</small></button>'; }).join("");
   document.getElementById("lang").innerHTML = Object.keys(C.guide.names).map(function (k) { return '<option value="' + k + '">' + C.guide.names[k] + '</option>'; }).join("");
@@ -79,6 +97,7 @@
     sum.classList.remove("is-empty");
     // A ready tour that was not changed is priced exactly like its presentation (incl. a manual price from the admin)
     var tr0 = st.preset && TOURS[st.preset] ? TOURS[st.preset] : toTour(), p = E.price(tr0, st);
+    if (cfgQ && cfgQ.ok && st.preset && cfgOk(st.preset)) return renderCfg(tr0, ids);
     var km = 0; for (var i = 1; i < ids.length; i++) km += E.leg(ids[i - 1], ids[i]).km;
     var extent = ids.map(function (id) { return C.cities[id]; });
     if (extent.length === 1) extent = extent.concat([{ lat: extent[0].lat + 1.5, lon: extent[0].lon + 2 }, { lat: extent[0].lat - 1.5, lon: extent[0].lon - 2 }]);
@@ -107,8 +126,29 @@
     });
   }
 
+  function renderCfg(T, ids) {
+    var q = cfgQ, nights = T.days.filter(function (d) { return d.sleep; }).length;
+    var extent = ids.map(function (id) { return C.cities[id]; });
+    E.drawMap(document.getElementById("bmap"), ids, { h: 560, extent: extent });
+    document.getElementById("bstats").innerHTML = '<div><b>' + T.days.length + '</b><small>' + t("days") + '</small></div><div><b>' + nights + '</b><small>' + t("nights") + '</small></div><div><b>' + q.pax + '</b><small>' + esc(t("cfg_pax")) + '</small></div>';
+    document.getElementById("bprice").textContent = "$" + q.b2c.toLocaleString("en");
+    document.getElementById("btotal").textContent = t("per_person") + " · $" + q.total.toLocaleString("en") + " " + t("b_for") + " " + q.pax;
+    var sel = cfgApi.sel(), L2 = window.MN_CFGUI.lines(q, sel, t, CFG.siteLangs || {});
+    var msg = t("msg_tour") + "\n• " + t("sum_tour") + ": " + T.title + "\n" + L2.map(function (l) { return "• " + l[0] + ": " + l[1]; }).join("\n") + "\n" + t("msg_dates") + " ";
+    var send = document.getElementById("send"); send.classList.remove("is-disabled"); send.href = "https://wa.me/" + (CFG.whatsapp || "") + "?text=" + encodeURIComponent(msg);
+    document.getElementById("sendtg").href = "https://t.me/" + (CFG.telegram || "");
+    if (window.MN_ON_QUOTE) window.MN_ON_QUOTE({
+      tour_id: T.id, tour_title: T.title, cfgq: q,
+      price: { pax: q.pax, pp: q.b2c, total: q.total, days: T.days.length, nights: nights },
+      config: { cfg: { pax: q.pax, tier: q.tier, vehicle: q.vehicle.id, lang: sel.lang, single: q.single },
+        hotel: q.tier + "★", transport: cfgApi.vname(q.vehicle), guide: (CFG.siteLangs || {})[sel.lang] || sel.lang, single: q.single, days: T.days.length, nights: nights,
+        b2c: q.b2c, b2b: q.b2b, comm: q.comm }
+    });
+  }
+
   document.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
+    if (b.closest("#cfgstep")) return;   // the configurator handles its own buttons
     var a;
     if (!b.hasAttribute("data-preset") && (b.hasAttribute("data-add") || b.hasAttribute("data-d") || b.hasAttribute("data-up") || b.hasAttribute("data-rm"))) st.preset = "";
     if ((a = b.getAttribute("data-add"))) {
@@ -130,7 +170,9 @@
       tour.days.forEach(function (d) { if (d.sleep) { if (!(d.sleep in counts)) { counts[d.sleep] = 0; order.push(d.sleep); } counts[d.sleep]++; } });
       st.route = order.map(function (id) { return { id: id, nights: counts[id], fromPreset: !E.cityOpen(id) }; });
       st.hotel = tour.hotel; st.preset = a;
+      if (cfgOk(a)) { cfgOn(a); render(); return; }
     } else return;
+    if (cfgApi && !(st.preset && cfgOk(st.preset))) cfgOff();
     render();
   });
   document.getElementById("lang").onchange = function (e) { st.lang = e.target.value; render(); };

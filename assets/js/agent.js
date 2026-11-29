@@ -253,6 +253,7 @@
     $("#q-empty").classList.toggle("hidden", !!q); $("#q-body").classList.toggle("hidden", !q);
     if (!q || !me.agency) return;
     var c = window.MN_ENGINE && window.MN_ENGINE.commission ? window.MN_ENGINE.commission(q.tour_id, me.agency.commission_pct) : Number(me.agency.commission_pct || 0), brutto = q.price.total, netto = Math.round(brutto * (1 - c / 100) * 100) / 100;
+    if (q.cfgq) { netto = q.cfgq.b2b * q.cfgq.pax; c = Math.round(q.cfgq.comm / q.cfgq.b2c * 10000) / 100; }   // configurator tour: commission = 12% of netto (exact, same as the server)
     $("#q-title").textContent = q.tour_title + " · " + q.price.days + " days";
     $("#q-pax").textContent = q.price.pax + (q.config.single ? " (single rooms)" : "");
     $("#q-brutto").textContent = P.money(brutto);
