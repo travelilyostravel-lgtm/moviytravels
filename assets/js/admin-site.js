@@ -72,6 +72,7 @@
         (["closed", "other", "spam"].indexOf(x.status) > -1 ? '<button class="btn btn--outline btn--sm" data-qs="in_progress">↩ Faol ro\'yxatga qaytarish</button>' : '') +
         (x.status === "spam" && A.role === "admin" ? '<button class="btn btn--outline btn--sm" id="r-purge" style="color:#fff;background:#a12f2f;border-color:#a12f2f">Butunlay o\'chirish</button>' : '') +
       '</div></div>';
+    if (x.details && x.details.cfg && A.tourcfgCard) h += await A.tourcfgCard(x.details);
     if (x.details && x.details.partner_id && A.partnerCostCard) h += await A.partnerCostCard({ request_id: id });
     h += '<div class="p-card" id="r-chat"><h3>💬 Mijozga izoh (saytda, mijoz kabinetida ko\'rinadi)</h3><div id="r-thread"><p class="p-sub">…</p></div>' +
       '<div class="fld" style="margin-top:8px"><textarea id="r-cm" rows="3" maxlength="3000" placeholder="Mijozga yozing — u kabinetida ko\'radi va e-mail xabarnoma oladi"></textarea></div>' +

@@ -5,7 +5,9 @@
  * Visitors never see costs or the margin. Every save keeps the previous version (price_config_log). */
 (function () {
   var P = window.MNP, sb = P && P.sb, $ = P.$, $$ = P.$$, esc = P.esc, A = window.MNA = window.MNA || {};
-  var E = window.MN_ENGINE, C = window.MN_CATALOG, TOURS = window.MN_TOURS || {};
+  var E = window.MN_ENGINE, C = window.MN_CATALOG, TOURS = {};
+  // configurator tours (Oltin uchburchak…) are priced in «Konfigurator va mashinalar», not here
+  Object.keys(window.MN_TOURS || {}).forEach(function (id) { if (!window.MN_TOURS[id].cfg) TOURS[id] = window.MN_TOURS[id]; });
   if (!sb || !E) return;
 
   var COUNTRY = { UZ: "O'zbekiston", KZ: "Qozog'iston", KG: "Qirg'iziston", TJ: "Tojikiston", CA: "Markaziy Osiyo katta turi (4 davlat)" };
@@ -337,6 +339,9 @@
     if (c.markup > 2) { P.msg("#np-msg", "Ustama juda katta (" + Math.round(c.markup * 100) + "%). Tekshiring.", "err"); return; }
     b.disabled = true; b.textContent = "Saqlanmoqda…";
     var pub = toPublic(c);
+    // keep the tour configurator prices (saved in «Konfigurator va mashinalar») — read the latest copy first
+    try { var cc = await sb.from("price_config").select("data").eq("id", "costs").maybeSingle(); var cfg = cc.data && cc.data.data && cc.data.data.cfg;
+      if (cfg && window.MN_TOURCFG) { c.cfg = cfg; pub.cfgPub = window.MN_TOURCFG.publish(cfg); } } catch (x) {}
     var r = await sb.from("price_config").upsert([{ id: "costs", data: c }, { id: "public", data: pub }]);
     b.disabled = false; b.textContent = "Saqlash va saytga chiqarish";
     if (r.error) { P.msg("#np-msg", r.error.message, "err"); return; }
