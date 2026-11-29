@@ -56,7 +56,8 @@
     list.sort(function (a, b) { return (unr[b.id] ? 1 : 0) - (unr[a.id] ? 1 : 0); });
     var cnt = {}; ((await sb.from("site_events").select("customer_id").not("customer_id", "is", null).limit(20000)).data || []).forEach(function (e) { cnt[e.customer_id] = (cnt[e.customer_id] || 0) + 1; });
     var kpi = [["Bugun kirganlar", s.today], ["7 kunda", s.d7], ["30 kunda", s.d30], ["Hozir saytda", s.online], ["Jami tashrif buyuruvchi", s.all], ["30 kunda sahifa ko'rishlar", s.views30], ["Mijozlar bazasi", s.cust], ["7 kunda yangi mijoz", s.cust7]];
-    var h = '<div class="p-card"><h2 style="margin-top:0">Saytga kiruvchilar</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">' +
+    var mgr = A.role === "manager";   // 2026-11-30: a manager sees only own clients, no site-wide numbers or other clients' e-mails
+    var h = mgr ? '<div class="p-card"><h2 style="margin-top:0">👤 Mening mijozlarim</h2><p class="p-sub">Faqat sizga biriktirilgan so\'rovlarning mijozlari. Boshqa menejerlar ularni ko\'rmaydi.</p></div>' : '<div class="p-card"><h2 style="margin-top:0">Saytga kiruvchilar</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">' +
       kpi.map(function (k) { return '<div style="background:#f5f1ea;border-radius:12px;padding:12px"><small class="p-sub">' + k[0] + '</small><div style="font-size:26px;font-weight:800;color:#12355b">' + (k[1] == null ? "—" : k[1]) + '</div></div>'; }).join("") +
       '</div><p class="p-sub" style="margin-top:10px">"Kirganlar" — alohida brauzer/qurilmalar soni. Mijozlar bazasiga Google yoki e-mail orqali kirgan yoki so\'rov qoldirganlar tushadi.</p></div>';
     var pend = list.filter(function (c) { return c.account_status === "pending"; });
@@ -73,9 +74,9 @@
       '</tbody></table></div>' : '<p class="p-sub" style="margin-top:12px">Hali mijoz yo\'q.</p>';
     h += '</div>';
     // automatic e-mails (notify_outbox): what went out and what failed
-    var ob = (await sb.from("notify_outbox").select("created_at,event,to_email,status,error,attempts,sent_at").order("created_at", { ascending: false }).limit(40)).data || [];
+    var ob = mgr ? [] : (await sb.from("notify_outbox").select("created_at,event,to_email,status,error,attempts,sent_at").order("created_at", { ascending: false }).limit(40)).data || [];
     var obc = { pending: 0, sent: 0, error: 0, expired: 0 }; ob.forEach(function (o) { obc[o.status] = (obc[o.status] || 0) + 1; });
-    h += '<div class="p-card"><h2 style="margin-top:0">✉ Avtomatik xatlar (oxirgi 40)</h2><p class="p-sub">Yuborildi: <b>' + obc.sent + '</b> · Navbatda: <b>' + obc.pending + '</b> · Xato: <b style="color:#c62828">' + obc.error + '</b> · Muddati o\'tdi: ' + obc.expired +
+    if (!mgr) h += '<div class="p-card"><h2 style="margin-top:0">✉ Avtomatik xatlar (oxirgi 40)</h2><p class="p-sub">Yuborildi: <b>' + obc.sent + '</b> · Navbatda: <b>' + obc.pending + '</b> · Xato: <b style="color:#c62828">' + obc.error + '</b> · Muddati o\'tdi: ' + obc.expired +
       (obc.pending && !obc.sent ? ' — <b style="color:#c62828">xatlar ketmayapti: Resend domeni (moviy-travel.uz) hali tasdiqlanmagan. Eskiz\'da 3 ta DNS yozuvini qo\'shish kerak (asoschi jadvalida).</b>' : '') + '</p>' +
       (ob.length ? '<div style="overflow:auto;max-height:360px"><table class="tbl"><thead><tr><th>Vaqt</th><th>Xat</th><th>Kimga</th><th>Holat</th><th>Xato</th></tr></thead><tbody>' + ob.map(function (o) {
         return '<tr><td><small>' + dt(o.created_at) + '</small></td><td>' + esc(OBE[o.event] || o.event) + '</td><td><small>' + esc(o.to_email) + '</small></td><td>' + ({ sent: "✅ ketdi", pending: "⏳ navbatda", error: "❌ xato", expired: "⌛ eskirdi" }[o.status] || o.status) + '</td><td><small style="color:' + (o.status === "sent" ? "#5f6b7a" : "#c62828") + '">' + esc(o.error || "") + '</small></td></tr>'; }).join("") + '</tbody></table></div>' : '<p class="p-sub">Hali xat yo\'q.</p>') + '</div>';

@@ -77,6 +77,18 @@ body.an-mini .an-all .an-badge{position:absolute;margin:-18px 0 0 22px}
   .an-search input{height:36px;font-size:14px}
 }
 
+/* 👤 cabinet funnel */
+.an-fun{display:flex;flex-direction:column;gap:6px}
+.an-fr{display:grid;grid-template-columns:150px 1fr 44px 90px;align-items:center;gap:10px;text-align:start;padding:6px 8px;border-radius:8px}
+.an-fr:hover,.an-fr:focus-visible{background:#f2f6fb;outline:none}
+.an-fr span{font-size:13.5px;color:#41536b}
+.an-fr i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--navy),#3b6aa0)}
+.an-fr b{text-align:end;color:var(--navy)}
+.an-fr small{color:#7a8aa0;text-align:end}
+@media (max-width:767px){.an-fr{grid-template-columns:110px 1fr 34px}.an-fr small{display:none}}
+html[data-theme=dark] .an-fr span{color:#c5d3e6}
+html[data-theme=dark] .an-fr b{color:#f3b443}
+
 /* «Bugun» page */
 .an-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px}
 .an-k{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:12px;background:#f2f6fb;text-align:start;border:1px solid #e1e9f3}

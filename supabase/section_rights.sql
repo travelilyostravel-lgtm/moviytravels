@@ -5,7 +5,7 @@
 --   same thing, so a manager cannot change data of a hidden section even with a direct link or a script.
 --   * Narxlar (price_config) and Jamoa (staff_invites, admin_devices): already founder-only — no change.
 --   * Hamkorlar: approving / pausing partners, reviews, changes, rates, units and busy days — only the
---     founder or a manager whose menu includes «Hamkorlar» (desk 'ops' or chosen by the founder).
+--     founder or a manager whose menu includes «Hamkorlar» (sales and ops by default — founder, 30.11).
 --   * Statistika: read only, no data to change. Mijozlar bazasi: changes already founder-only.
 --   Partners themselves keep editing their own data as before.
 -- Needs supabase/admin_nav.sql first. Run once in Supabase → SQL Editor. Safe to re-run.
@@ -18,7 +18,7 @@ language sql stable security definer set search_path = public as $$
     select 1 from public.profiles p where p.id = auth.uid() and sec = any(coalesce(nullif(p.sections, '{}'),
       case p.desk when 'ops' then array['bookings','groups','partners']
                   when 'content' then array['posts','events','food']
-                  else array['requests','bookings','agencies','customers','groups','tourcfg'] end)));
+                  else array['requests','bookings','agencies','customers','groups','tourcfg','partners'] end)));
 $$;
 grant execute on function public.mgr_can(text) to authenticated;
 

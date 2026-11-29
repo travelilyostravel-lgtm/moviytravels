@@ -713,6 +713,7 @@ def render_admin():
     <div class="msg" id="m-signup"></div><div class="p-actions"><button class="btn btn--gold" type="submit">Ro'yxatdan o'tish</button><button class="btn btn--outline" type="button" id="b-back-login">Orqaga</button></div></form>
     <div id="v-2fa" class="hidden"></div></div></section>
   <section id="v-today" class="hidden"></section>
+  <section id="v-cabinet" class="hidden"></section>
   <section id="v-team" class="hidden"></section>
   <section id="v-customers" class="hidden"></section>
   <section id="v-stats" class="hidden"></section>

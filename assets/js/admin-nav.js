@@ -17,17 +17,17 @@
     { g: "Tahlil", items: [["stats", "📈", "Statistika"]] },
     { g: "Jamoa", items: [["team", "👔", "Menejerlar va qurilmalar"]] }
   ];
-  var DESK = { sales: ["requests", "bookings", "agencies", "customers", "groups", "tourcfg"], ops: ["bookings", "groups", "partners"], content: ["posts", "events", "food"] };
+  var DESK = { sales: ["requests", "bookings", "agencies", "customers", "groups", "tourcfg", "partners"], ops: ["bookings", "groups", "partners"], content: ["posts", "events", "food"] };
   var DESK_N = { sales: "Sotuv", ops: "Operatsiya", content: "Kontent" };
   var FAV0 = ["requests", "groups", "tourcfg", "partners"];
-  var HASH = { today: "bugun", bookings: "b2b", requests: "b2c", agencies: "agentliklar", customers: "mijozlar", groups: "groups", tourcfg: "konfigurator", prices: "narxlar", posts: "hikoyalar", partners: "hamkorlar", events: "tadbirlar", food: "restoranlar", esim: "esim", stats: "statistika", team: "jamoa" };
+  var HASH = { today: "bugun", cabinet: "kabinet", bookings: "b2b", requests: "b2c", agencies: "agentliklar", customers: "mijozlar", groups: "groups", tourcfg: "konfigurator", prices: "narxlar", posts: "hikoyalar", partners: "hamkorlar", events: "tadbirlar", food: "restoranlar", esim: "esim", stats: "statistika", team: "jamoa" };
   var PARENT = { booking: "bookings", agency: "agencies", request: "requests", group: "groups" };
   var ITEM = {}; MENU.forEach(function (g) { g.items.forEach(function (it) { ITEM[it[0]] = it; }); });
 
   var me = null, allowed = [], favs = [], current = "", favStore = "db";
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function tabBtn(v) { return $('#tabs button[data-view="' + v + '"]'); }
-  function can(v) { return v === "today" || allowed.indexOf(v) > -1; }
+  function can(v) { return v === "today" || v === "cabinet" || allowed.indexOf(v) > -1; }
   function label(v) { return ITEM[v] ? ITEM[v][2] : ((tabBtn(v) || {}).textContent || v).replace(/🔴\s*\d+/, "").trim(); }
   function icon(v) { return ITEM[v] ? ITEM[v][1] : "•"; }
 
@@ -66,6 +66,7 @@
     closeDrawer();
     if (!can(v)) v = "today";
     if (v === "today") return A.today();
+    if (v === "cabinet") return A.cabinet();
     var b = tabBtn(v); if (b) b.click(); else A.today();
   }
   A.go = go;
@@ -106,6 +107,7 @@
     var fv = favs.filter(can);
     side.innerHTML = '<nav class="an-nav">' +
       '<div class="an-row"><button type="button" class="an-item an-home" data-go="today" title="Bosh sahifa — Bugun"><i aria-hidden="true">🏠</i><span>Bosh sahifa</span></button></div>' +
+      '<div class="an-row"><button type="button" class="an-item" data-go="cabinet" title="' + (me.role === "admin" ? "Menejerlar kabineti" : "Mening kabinetim") + '"><i aria-hidden="true">👤</i><span>' + (me.role === "admin" ? "Menejerlar kabineti" : "Mening kabinetim") + '</span></button></div>' +
       '<div class="an-h"><i aria-hidden="true">⭐</i><span>Sevimlilar</span></div>' +
       '<div class="an-favs" id="an-favs">' + (fv.length ? fv.map(function (v) { return row(v, true); }).join("") : '<p class="an-empty">☆ belgisini bosib bo\'limni shu yerga qo\'shing</p>') + '</div>' +
       '<button type="button" class="an-h an-all" id="an-all" aria-expanded="' + open + '" aria-controls="an-groups"><i aria-hidden="true">📂</i><span>Barcha bo\'limlar</span><b class="an-badge" id="an-allbadge" hidden></b><em aria-hidden="true">' + (open ? "▾" : "▸") + '</em></button>' +
@@ -278,6 +280,58 @@
     $$("[data-tk]", el).forEach(function (b) { b.onclick = function () { openRec(b.dataset.tk, b.dataset.id); }; });
   }
 
+  // ---------------------------------------------------------------- 👤 manager's own cabinet: funnel, payments, clients, deals
+  // A manager sees only own rows (database rules). The founder picks a manager (or everyone).
+  var STG = [["new", "Yangi"], ["in_progress", "Ishlanmoqda"], ["awaiting_payment", "30% kutilmoqda"], ["deposit_paid", "70% kutilmoqda"], ["paid", "To'landi"], ["confirmed", "Tasdiqlandi"], ["closed", "Yopilgan"], ["cancelled", "Bekor"]];
+  var BST = [["request", "Yangi so'rov"], ["awaiting_payment", "To'lov kutilmoqda"], ["payment_reported", "To'lov qilindi"], ["paid", "To'langan"], ["confirmed", "Tayyor"], ["cancelled", "Bekor"]];
+  var cabWho = "all";
+  function usd(v) { return "$" + Math.round(v || 0).toLocaleString("en"); }
+  A.cabinet = async function () {
+    A.show("cabinet");
+    var box = $("#v-cabinet"); if (!box) return;
+    box.innerHTML = '<div class="p-card">Yuklanmoqda…</div>';
+    var owner = me.role === "admin";
+    var rq = (await sb.from("site_requests").select("id,ref,contact_name,tour_title,service,kind,status,price_total,paid_total,balance_due,start_date,assigned_to,created_at,customer_id").not("status", "in", "(spam,other)").order("created_at", { ascending: false }).limit(2000)).data || [];
+    var bk = (await sb.from("bookings").select("id,ref,tour_title,status,brutto,netto,start_date,created_at,agencies(name,manager_id)").order("created_at", { ascending: false }).limit(2000)).data || [];
+    var staff = owner && A.staffList ? (await A.staffList(true)).filter(function (x) { return x.role === "manager"; }) : [];
+    if (owner && cabWho !== "all") {
+      rq = rq.filter(function (x) { return (x.assigned_to || "none") === cabWho; });
+      bk = bk.filter(function (b) { return ((b.agencies && b.agencies.manager_id) || "none") === cabWho; });
+    }
+    var cust = {}; rq.forEach(function (x) { if (x.customer_id) cust[x.customer_id] = 1; });
+    var live = rq.filter(function (x) { return x.status !== "cancelled"; });
+    var sold = live.reduce(function (a, x) { return a + (+x.price_total || 0); }, 0), paid = live.reduce(function (a, x) { return a + (+x.paid_total || 0); }, 0);
+    var byS = {}; rq.forEach(function (x) { var k = byS[x.status] = byS[x.status] || { n: 0, sum: 0 }; k.n++; k.sum += +x.price_total || 0; });
+    var mx = Math.max.apply(null, STG.map(function (s) { return (byS[s[0]] || { n: 0 }).n; }).concat([1]));
+    var byB = {}; bk.forEach(function (b) { byB[b.status] = (byB[b.status] || 0) + 1; });
+    var due = live.filter(function (x) { return x.balance_due && (+x.price_total || 0) > (+x.paid_total || 0) && ["awaiting_payment", "deposit_paid"].indexOf(x.status) > -1; }).sort(function (a, b) { return a.balance_due < b.balance_due ? -1 : 1; });
+    var open = rq.filter(function (x) { return ["closed", "cancelled", "confirmed"].indexOf(x.status) < 0; });
+    var nm = owner ? (cabWho === "all" ? "Hamma menejerlar" : cabWho === "none" ? "Biriktirilmagan" : ((staff.filter(function (x) { return x.id === cabWho; })[0] || {}).full_name || "")) : (me.full_name || "");
+    var h = '<div class="p-card"><h2 style="margin:0 0 4px">👤 ' + (owner ? "Menejerlar kabineti" : "Mening kabinetim") + ' — ' + esc(nm) + '</h2><p class="p-sub">' + (owner ? "Har bir menejerning ishlari, voronkasi va to'lovlari. Menejer o'z kabinetida faqat o'zinikini ko'radi." : "Faqat sizga biriktirilgan mijozlar va ishlar. Boshqa menejerlar ularni ko'rmaydi.") + '</p>' +
+      (owner ? '<div class="filters" id="cab-who"><button data-w="all" class="' + (cabWho === "all" ? "is-on" : "") + '">Hammasi</button>' + staff.map(function (x) { return '<button data-w="' + x.id + '" class="' + (cabWho === x.id ? "is-on" : "") + '">' + esc(x.full_name || x.email) + '</button>'; }).join("") + '<button data-w="none" class="' + (cabWho === "none" ? "is-on" : "") + '">Biriktirilmagan</button></div>' : '') +
+      '<div class="an-kpi">' +
+      [["🧳", open.length, "Ochiq B2C ishlar"], ["👥", Object.keys(cust).length, "Mijozlar"], ["💰", usd(sold), "Sotilgan (B2C)"], ["✅", usd(paid), "To'langan"], ["⏳", usd(sold - paid), "Qoldiq (kutilmoqda)"], ["🏢", bk.filter(function (b) { return b.status !== "cancelled"; }).length, "B2B bronlar"]].map(function (k) { return '<div class="an-k"><i aria-hidden="true">' + k[0] + '</i><b>' + k[1] + '</b><small>' + k[2] + '</small></div>'; }).join("") + '</div></div>';
+    h += '<div class="p-card"><h3 style="margin:0 0 10px">Voronka — B2C so\'rovlar qaysi bosqichda</h3><div class="an-fun">' + STG.map(function (s) {
+      var k = byS[s[0]] || { n: 0, sum: 0 };
+      return '<button type="button" class="an-fr" data-st="' + s[0] + '"><span>' + s[1] + '</span><i style="width:' + Math.max(2, Math.round(k.n / mx * 100)) + '%"></i><b>' + k.n + '</b><small>' + (k.sum ? usd(k.sum) : "") + '</small></button>';
+    }).join("") + '</div>' +
+      '<p class="p-sub" style="margin-top:10px">B2B bronlar: ' + BST.map(function (s) { return s[1] + ' <b>' + (byB[s[0]] || 0) + '</b>'; }).join(" · ") + '</p></div>';
+    h += '<div class="p-card"><h3 style="margin:0 0 8px">💳 To\'lov kutilayotganlar</h3>' + (due.length ? '<ul class="an-todo">' + due.slice(0, 30).map(function (x) {
+      var late = x.balance_due < dayStr(new Date());
+      return '<li class="an-t an-t--' + (late ? "r" : "y") + '"><button type="button" data-tk="rq" data-id="' + x.id + '"><span class="an-dot"></span><span><b>' + esc(x.ref) + '</b> — ' + esc(x.contact_name || "") + ' · qoldiq ' + usd((+x.price_total || 0) - (+x.paid_total || 0)) + ' / ' + usd(x.price_total) + '</span><small>' + (late ? "muddati o'tdi " : "muddat ") + P.date(x.balance_due) + '</small></button></li>';
+    }).join("") + '</ul>' : '<p class="an-empty">To\'lov kutilayotgan ish yo\'q.</p>') + '</div>';
+    h += '<div class="p-card"><h3 style="margin:0 0 8px">Ochiq ishlar (' + open.length + ')</h3>' + (open.length ? '<div style="overflow:auto"><table class="tbl"><thead><tr><th>Raqam</th><th>Mijoz</th><th>Tur / xizmat</th><th>Bosqich</th><th>Safar</th><th class="num">Narx</th><th class="num">To\'langan</th>' + (owner && cabWho === "all" ? '<th>Menejer</th>' : '') + '</tr></thead><tbody>' +
+      open.slice(0, 200).map(function (x) {
+        var st = (STG.filter(function (s) { return s[0] === x.status; })[0] || [0, x.status])[1], mg = (staff.filter(function (m) { return m.id === x.assigned_to; })[0] || {}).full_name;
+        return '<tr class="click" data-rq="' + x.id + '"><td><b>' + esc(x.ref) + '</b><br><small>' + P.date(x.created_at) + '</small></td><td>' + esc(x.contact_name || "—") + '</td><td>' + esc(x.tour_title || x.service || x.kind || "") + '</td><td>' + esc(st) + '</td><td>' + (x.start_date ? P.date(x.start_date) : "—") + '</td><td class="num">' + (x.price_total ? usd(x.price_total) : "—") + '</td><td class="num">' + usd(x.paid_total) + '</td>' + (owner && cabWho === "all" ? '<td>' + esc(mg || "—") + '</td>' : '') + '</tr>';
+      }).join("") + '</tbody></table></div>' : '<p class="an-empty">Ochiq ish yo\'q.</p>') + '</div>';
+    box.innerHTML = h;
+    $$("#cab-who [data-w]", box).forEach(function (b) { b.onclick = function () { cabWho = b.dataset.w; A.cabinet(); }; });
+    $$("[data-tk]", box).forEach(function (b) { b.onclick = function () { openRec(b.dataset.tk, b.dataset.id); }; });
+    $$("[data-rq]", box).forEach(function (tr) { tr.onclick = function () { A.openRequest(tr.dataset.rq); }; });
+    $$("[data-st]", box).forEach(function (b) { b.onclick = function () { var t = tabBtn("requests"); if (t) t.click(); }; });
+  };
+
   // ---------------------------------------------------------------- manager: configurator is view-only
   function lockTourcfg() {
     var el = $("#v-tourcfg"); if (!el) return;
@@ -333,8 +387,8 @@
     var vs = variants(q), low = vs.map(function (x) { return x.toLowerCase(); });
     var hit = function (s) { s = String(s || "").toLowerCase(); return low.some(function (v) { return s.indexOf(v) > -1; }); };
     var G = [];
-    var secs = allowed.concat(["today"]).filter(function (v) { return hit(v === "today" ? "Bosh sahifa Bugun" : label(v)) || hit(HASH[v]); }).slice(0, 5);
-    if (secs.length) G.push(Promise.resolve({ g: "Bo'limlar", items: secs.map(function (v) { return { k: "go", id: v, t: (v === "today" ? "🏠 Bosh sahifa" : icon(v) + " " + label(v)) }; }) }));
+    var secs = allowed.concat(["today", "cabinet"]).filter(function (v) { return hit(v === "today" ? "Bosh sahifa Bugun" : v === "cabinet" ? "Kabinet Mening kabinetim voronka" : label(v)) || hit(HASH[v]); }).slice(0, 5);
+    if (secs.length) G.push(Promise.resolve({ g: "Bo'limlar", items: secs.map(function (v) { return { k: "go", id: v, t: (v === "today" ? "🏠 Bosh sahifa" : v === "cabinet" ? "👤 Kabinet" : icon(v) + " " + label(v)) }; }) }));
     var Q = function (name, v, tbl, sel, cols, k, fmt) {
       if (!can(v)) return;
       G.push(sb.from(tbl).select(sel).or(orIlike(cols, vs)).limit(5).then(function (r) { return { g: name, items: (r.data || []).map(function (x) { return { k: k, id: x.id, t: fmt(x) }; }) }; }, function () { return { g: name, items: [] }; }));
