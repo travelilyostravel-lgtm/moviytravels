@@ -203,10 +203,8 @@
     var C = [], add = function (v, ico, name, p, go2) { if (can(v)) C.push({ v: go2 || v, ico: ico, name: name, p: p }); };
     add("requests", "🧳", "Yangi B2C so'rovlar", cnt(sb.from("site_requests").select("id", { count: "exact", head: true }).eq("status", "new")));
     add("bookings", "🏢", "Yangi B2B bronlar", cnt(sb.from("bookings").select("id", { count: "exact", head: true }).eq("status", "request")));
-    if (can("partners")) C.push({ v: "partners", ico: "🧭", name: "Tasdiq kutayotgan hamkorlar", p: Promise.all([
-      cnt(sb.from("partners").select("id", { count: "exact", head: true }).eq("status", "pending")),
-      cnt(sb.from("partner_reviews").select("id", { count: "exact", head: true }).eq("status", "pending")),
-      cnt(sb.from("partner_changes").select("id", { count: "exact", head: true }).eq("status", "pending"))]).then(function (a) { return a[0] == null ? null : (a[0] || 0) + (a[1] || 0) + (a[2] || 0); }) });
+    // same number as the red badge on «Hamkorlar» (applications, reviews, changes, new units, new rates)
+    if (can("partners")) C.push({ v: "partners", ico: "🧭", name: "Hamkorlar: tasdiq kutmoqda", p: (A.partnersBadge ? A.partnersBadge() : Promise.resolve()).then(function () { return badge("partners"); }, function () { return badge("partners"); }) });
     if (owner) {
       C.push({ v: "mail", ico: "📧", name: "Xatlar navbatda / xato", p: Promise.all([cnt(sb.from("notify_outbox").select("id", { count: "exact", head: true }).eq("status", "pending")), cnt(sb.from("notify_outbox").select("id", { count: "exact", head: true }).eq("status", "error"))]).then(function (a) { return a[0] == null ? null : (a[0] || 0) + " / " + (a[1] || 0); }) });
       C.push({ v: "stats", ico: "📈", name: "Bugungi tashrifchilar", p: sb.rpc("site_analytics", { p_period: "day" }).then(function (r) { var s = r.data && r.data.series; return r.error || !s || !s.length ? null : (s[s.length - 1].v || 0); }, function () { return null; }) });
@@ -227,6 +225,8 @@
     }
     if (can("partners")) {
       T.push(rows(sb.from("partners").select("id,name,fix_deadline").not("fix_deadline", "is", null).lte("fix_deadline", day1).limit(20)).then(function (a) { return a.map(function (x) { return { l: "r", k: "pt", id: x.id, t: "Hamkor tuzatish muddati tugayapti: <b>" + esc(x.name) + "</b> · " + P.date(x.fix_deadline), at: "" }; }); }));
+      T.push(rows(sb.from("partners").select("id,name").not("rates_new", "is", null).limit(20)).then(function (a) { return a.map(function (x) { return { l: "y", k: "pt", id: x.id, t: "Hamkor yangi narx yubordi — tasdiqlang: <b>" + esc(x.name) + "</b>", at: "" }; }); }));
+      T.push(rows(sb.from("partner_units").select("id,partner_id,created_at").eq("status", "pending").limit(20)).then(function (a) { return a.map(function (x) { return { l: "y", k: "pt", id: x.partner_id, t: "Hamkor yangi mashina/xona qo'shdi — tasdiqlang", at: x.created_at ? ago(x.created_at) : "" }; }); }));
       T.push(rows(sb.from("partners").select("id,name,kind,created_at").eq("status", "pending").order("created_at").limit(20)).then(function (a) { return a.map(function (x) { return { l: "y", k: "pt", id: x.id, t: "Hamkor arizasi tasdiq kutyapti: <b>" + esc(x.name) + "</b>", at: ago(x.created_at) }; }); }));
     }
     if (can("groups")) {
@@ -287,7 +287,7 @@
     var card = document.createElement("div"); card.className = "p-card"; box.appendChild(card);
     if (r.error) { card.innerHTML = '<h3>🧭 Menyu: menejer qaysi bo\'limlarni ko\'radi</h3><p class="msg msg--info">Buning uchun bazada supabase/admin_nav.sql bir marta ishga tushirilishi kerak.</p>'; return; }
     var all = []; MENU.forEach(function (g) { g.items.forEach(function (i) { if (["team", "esim"].indexOf(i[0]) < 0) all.push(i); }); });
-    card.innerHTML = '<h3 style="margin:0 0 4px">🧭 Menyu: menejer qaysi bo\'limlarni ko\'radi</h3><p class="p-sub">Rolni tanlang yoki bo\'limlarni o\'zingiz belgilang. Ma\'lumotlar baribir baza qoidalari bilan himoyalangan: menejer faqat o\'z mijozlarini ko\'radi; Agentliklar va Mijozlar bazasi hozircha faqat asoschiga ochiq.</p>' +
+    card.innerHTML = '<h3 style="margin:0 0 4px">🧭 Menyu: menejer qaysi bo\'limlarni ko\'radi</h3><p class="p-sub">Rolni tanlang yoki bo\'limlarni o\'zingiz belgilang. Ma\'lumotlar baribir baza qoidalari bilan himoyalangan: menejer faqat o\'z mijozlarini ko\'radi; Mijozlar bazasi va Hikoyalar hozircha faqat asoschiga ochiq (belgilansa ham menejerga ko\'rinmaydi).</p>' +
       ((r.data || []).length ? r.data.map(function (m) {
         var sel = (m.sections && m.sections.length) ? m.sections : (DESK[m.desk] || DESK.sales);
         return '<div class="an-mgr" data-mgr="' + m.id + '"><b>' + esc(m.full_name || m.email) + '</b>' + (m.active === false ? ' <small>(o\'chirilgan)</small>' : '') +
