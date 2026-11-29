@@ -28,7 +28,7 @@ alter table public.profiles add column if not exists sections text[];
 
 -- only the founder may change desk / sections (a manager cannot widen own menu)
 create or replace function public.profiles_desk_guard() returns trigger
-language plpgsql security definer set search_path = public as $$
+language plpgsql set search_path = public as $$   -- runs as the caller: a manager's own update is caught
 begin
   if (new.desk is distinct from old.desk or new.sections is distinct from old.sections)
      and not public.is_admin() and current_user not in ('postgres','service_role','supabase_admin') then

@@ -909,12 +909,12 @@ def write_notify_json():
     print("ok assets/data/notify.json")
 
 
-def bust_cache():
+def bust_cache(only=None):
     """Append ?v=<content hash> to local css/js links so browsers fetch fresh files after each update."""
     import hashlib, re as _re
     root = ROOT if "ROOT" in globals() else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     pat = _re.compile(r'((?:href|src)=")([^"?#]*assets/[^"?#]+\.(?:css|js))(?:\?v=[0-9a-f]+)?(")')
-    for dp, dn, fn in os.walk(root):
+    for dp, dn, fn in os.walk(os.path.join(root, only) if only else root):
         dn[:] = [d for d in dn if d not in (".git", "build", "node_modules")]
         for f in fn:
             if not f.endswith(".html"): continue
@@ -926,9 +926,6 @@ def bust_cache():
                 return m.group(1) + m.group(2) + "?v=" + h + m.group(3)
             new = pat.sub(rep, html)
             if new != html: open(fp, "w", encoding="utf-8").write(new)
-
-
-    bust_cache()
 
 
 def write_sitemap():
@@ -965,3 +962,4 @@ if __name__ == "__main__":
     write_partner_i18n()
     write_bot_i18n()
     write_notify_json()
+    bust_cache("admin")   # 2026-11-30: admin panel files get ?v=<content hash>, so staff never keep an old copy

@@ -149,7 +149,7 @@
     // this browser belongs to staff: it is not counted as a site visitor any more
     try { localStorage.setItem("mn_staff", "1"); var vv = localStorage.getItem("mn_vid"); if (vv) sb.rpc("mark_staff_visitor", { p_vid: vv }); } catch (e) {}
     if (p.role === "manager") {
-      $$("#tabs button").forEach(function (b) { if (["agencies", "posts", "team", "customers", "esim"].indexOf(b.dataset.view) > -1) b.remove(); });
+      $$("#tabs button").forEach(function (b) { if (["posts", "team", "customers", "esim"].indexOf(b.dataset.view) > -1) b.remove(); });
       // prices and group dates: view only for managers (the database refuses changes anyway)
       ["#v-prices", "#v-groups", "#v-group"].forEach(function (q) {
         var el = $(q); if (!el) return;
