@@ -10,7 +10,7 @@
   if (!P.configured) { $("#notcfg").hidden = false; show("login"); return; }
 
   function show(v) {
-    ["login", "bookings", "booking", "agencies", "agency", "requests", "request", "posts", "prices", "groups", "group", "team", "customers", "partners", "stats", "events", "food", "esim", "tourcfg"].forEach(function (x) { var el = $("#v-" + x); if (el) el.classList.toggle("hidden", x !== v); });
+    ["login", "bookings", "booking", "agencies", "agency", "requests", "request", "posts", "prices", "groups", "group", "team", "customers", "partners", "stats", "events", "food", "esim", "tourcfg", "today"].forEach(function (x) { var el = $("#v-" + x); if (el) el.classList.toggle("hidden", x !== v); });
     $$("#tabs button").forEach(function (b) { b.classList.toggle("is-on", b.dataset.view === v || b.dataset.view + "s" === v || (v === "booking" && b.dataset.view === "bookings") || (v === "agency" && b.dataset.view === "agencies") || (v === "request" && b.dataset.view === "requests") || (v === "group" && b.dataset.view === "groups")); });
     window.scrollTo(0, 0);
   }
@@ -132,6 +132,7 @@
   }
 
   async function boot() {
+    if (document.readyState === "loading") await new Promise(function (r) { document.addEventListener("DOMContentLoaded", r); });   // all admin-*.js loaded (side menu, team …)
     if (RECOV) { show("login"); return; }
     var s = await sb.auth.getSession(), u = s.data.session && s.data.session.user;
     if (!u) return show("login");
@@ -161,7 +162,7 @@
       });
     }
     if (window.MNA.teamBadge && p.role === "admin") { window.MNA.teamBadge(); clearInterval(window.__tb); window.__tb = setInterval(window.MNA.teamBadge, 15000); }
-    loadBookings();
+    if (window.MNA.navInit) window.MNA.navInit(p); else loadBookings();
   }
 
   // ---------------------------------------------------------------- bookings list
@@ -343,6 +344,9 @@
     $$("tr[data-id]", box).forEach(function (tr) { tr.onclick = function () { openAgency(tr.dataset.id); }; });
   }
 
+  window.MNA.openAgency = function (id) { return openAgency(id); };
+  window.MNA.loadBookings = function () { return loadBookings(); };
+  window.MNA.loadAgencies = function () { return loadAgencies(); };
   async function openAgency(id) {
     show("agency");
     var box = $("#v-agency"); box.innerHTML = '<div class="p-card empty">Yuklanmoqda…</div>';

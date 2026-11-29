@@ -86,6 +86,7 @@
   }
 
   // ---------------------------------------------------------------- edit one departure
+  A.groupOpen = async function (id) { var r = await sb.from("group_departures").select("*").eq("id", id).single(); if (r.data) edit(r.data); else A.groups(); };
   function edit(x) {
     A.show("group");
     var isNew = !x; x = x || { tour_id: "classic", start_date: "", capacity: 50, booked: 0, guides: 2, guide_lang: "English", status: "open", published: false, group_kind: "large", vehicle: "bus50", extra_night: 65, transfer_pp: 25, price_pp: null, single_supp: null, note: "", admin_note: "" };
