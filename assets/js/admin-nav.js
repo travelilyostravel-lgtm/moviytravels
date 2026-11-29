@@ -204,7 +204,12 @@
     add("requests", "🧳", "Yangi B2C so'rovlar", cnt(sb.from("site_requests").select("id", { count: "exact", head: true }).eq("status", "new")));
     add("bookings", "🏢", "Yangi B2B bronlar", cnt(sb.from("bookings").select("id", { count: "exact", head: true }).eq("status", "request")));
     // same number as the red badge on «Hamkorlar» (applications, reviews, changes, new units, new rates)
-    if (can("partners")) C.push({ v: "partners", ico: "🧭", name: "Hamkorlar: tasdiq kutmoqda", p: (A.partnersBadge ? A.partnersBadge() : Promise.resolve()).then(function () { return badge("partners"); }, function () { return badge("partners"); }) });
+    if (can("partners")) C.push({ v: "partners", ico: "🧭", name: "Hamkorlar: tasdiq kutmoqda", p: Promise.all([
+      cnt(sb.from("partners").select("id", { count: "exact", head: true }).eq("status", "pending")),
+      cnt(sb.from("partner_reviews").select("id", { count: "exact", head: true }).eq("status", "pending")),
+      cnt(sb.from("partner_changes").select("id", { count: "exact", head: true }).eq("status", "pending")),
+      cnt(sb.from("partner_units").select("id", { count: "exact", head: true }).eq("status", "pending")),
+      cnt(sb.from("partners").select("id", { count: "exact", head: true }).not("rates_new", "is", null))]).then(function (a) { return a[0] == null ? null : a.reduce(function (s, x) { return s + (x || 0); }, 0); }) });
     if (owner) {
       C.push({ v: "mail", ico: "📧", name: "Xatlar navbatda / xato", p: Promise.all([cnt(sb.from("notify_outbox").select("id", { count: "exact", head: true }).eq("status", "pending")), cnt(sb.from("notify_outbox").select("id", { count: "exact", head: true }).eq("status", "error"))]).then(function (a) { return a[0] == null ? null : (a[0] || 0) + " / " + (a[1] || 0); }) });
       C.push({ v: "stats", ico: "📈", name: "Bugungi tashrifchilar", p: sb.rpc("site_analytics", { p_period: "day" }).then(function (r) { var s = r.data && r.data.series; return r.error || !s || !s.length ? null : (s[s.length - 1].v || 0); }, function () { return null; }) });
