@@ -242,7 +242,8 @@ def render(lang):
     alternates += f'<link rel="alternate" hreflang="x-default" href="{cfg["site_url"]}/">'
     url = f'{cfg["site_url"]}/{path_for(lang)}'
 
-    js_cfg = json.dumps({"whatsapp": cfg["whatsapp"], "telegram": cfg["telegram"], "instagram": cfg["instagram"], "msgGeneral": t["msg_general"], "msgTour": t["msg_tour"], "bookLabel": pages.X(lang)["bk_btn"], "bookReqLabel": pages.X(lang)["bk_req_btn"]}, ensure_ascii=False)
+    js_cfg = json.dumps({"whatsapp": cfg["whatsapp"], "telegram": cfg["telegram"], "instagram": cfg["instagram"], "msgGeneral": t["msg_general"], "msgTour": t["msg_tour"], "bookLabel": pages.X(lang)["bk_btn"], "bookReqLabel": pages.X(lang)["bk_req_btn"],
+                       "email": CONFIG.get("email", ""), "siteLangs": SITE_LANG_NAMES}, ensure_ascii=False)
     ld = json.dumps({
         "@context": "https://schema.org", "@type": "TravelAgency", "name": "Moviy Nomad",
         "description": t["meta_desc"], "url": url, "image": cfg["site_url"] + "/assets/img/hero.webp",
@@ -423,7 +424,7 @@ def render(lang):
 </div>
 
 <script>window.MN={js_cfg};</script>
-<script src="{A}data/catalog.js"></script><script src="{A}data/places.js"></script><script src="{A}data/tours.js"></script><script src="{A}data/l10n/{l10n_lang(lang)}.js"></script><script src="{A}js/sb-config.js"></script><script src="{A}js/engine.js"></script><script src="{A}js/gd-schedule.js"></script><script src="{A}js/groups.js?v=4"></script><script src="{A}js/share.js"></script>
+<script src="{A}data/catalog.js"></script><script src="{A}data/places.js"></script><script src="{A}data/tours.js"></script><script src="{A}data/l10n/{l10n_lang(lang)}.js"></script><script src="{A}js/sb-config.js"></script><script src="{A}data/tourcfg-pub.js"></script><script src="{A}js/tourcfg.js"></script><script src="{A}js/engine.js"></script><script src="{A}js/gd-schedule.js"></script><script src="{A}js/groups.js?v=4"></script><script src="{A}js/share.js"></script>
 <script>MN_ENGINE.onPrices(function(){{var E=MN_ENGINE;document.querySelectorAll("[data-from]").forEach(function(el){{var t=MN_TOURS[el.getAttribute("data-from")];if(!t)return;var open=E.tourOpen(t),card=el.closest(".tour"),pr=el.closest(".price");if(card)card.classList.toggle("is-locked",!open);if(pr)pr.classList.toggle("price--lock",!open);el.textContent=open?"$"+E.fromPrice(t).toLocaleString("en"):E.t("lock_price");}});document.querySelectorAll(".ttab[data-tc],.tab[data-tc]").forEach(function(b){{var l=!E.isOpen(b.getAttribute("data-tc").toUpperCase());b.classList.toggle("is-locked",l);b.disabled=l;if(l)b.setAttribute("aria-disabled","true");else b.removeAttribute("aria-disabled");}});}});</script>
 <script>window.MNX={pages.js_strings(lang)};window.MN_LANG="{lang}";</script><script src="{A}js/forms.js" defer></script>
 <script src="{A}js/site.js?v=2" defer></script><script src="{A}js/hero-extra.js" defer></script><script src="{A}js/visitor.js" defer></script><script src="{A}js/videos.js" defer></script><script>window.MNPT={json.dumps(__import__("partners_i18n").S(lang), ensure_ascii=False)};</script><script src="{A}js/partners.js" defer></script>
@@ -444,13 +445,18 @@ HEAD = """<!DOCTYPE html>
 
 SCRIPTS = """<script>window.MN={cfg};</script>
 <script src="{base}assets/data/catalog.js"></script><script src="{base}assets/data/places.js"></script><script src="{base}assets/data/geo.js"></script><script src="{base}assets/data/tours.js"></script>
-<script src="{base}assets/data/l10n/{l10n}.js"></script><script src="{base}assets/js/sb-config.js"></script><script src="{base}assets/js/engine.js"></script><script src="{base}assets/js/share.js"></script><script src="{base}assets/js/{js}.js"></script><script src="{base}assets/js/visitor.js" defer></script>"""
+<script src="{base}assets/data/l10n/{l10n}.js"></script><script src="{base}assets/js/sb-config.js"></script><script src="{base}assets/data/tourcfg-pub.js"></script><script src="{base}assets/js/tourcfg.js"></script><script src="{base}assets/js/engine.js"></script><script src="{base}assets/js/cfgui.js"></script><script src="{base}assets/js/share.js"></script><script src="{base}assets/js/{js}.js"></script><script src="{base}assets/js/visitor.js" defer></script>"""
+
+
+# guide languages offered in the tour configurator = every site language, in its own name (English and Russian first)
+SITE_LANG_NAMES = {l: T[l]["name"] for l in (["en", "ru"] + [x for x in T if x not in ("en", "ru")])}
 
 
 def page_cfg(lang="en"):
     t = T[lang]
     return json.dumps({"whatsapp": CONFIG["whatsapp"], "telegram": CONFIG["telegram"], "instagram": CONFIG["instagram"], "msgGeneral": t["msg_general"], "msgTour": t["msg_tour"],
-                       "bookLabel": pages.X(lang)["bk_btn"], "bookReqLabel": pages.X(lang)["bk_req_btn"]}, ensure_ascii=False)
+                       "bookLabel": pages.X(lang)["bk_btn"], "bookReqLabel": pages.X(lang)["bk_req_btn"],
+                       "email": CONFIG.get("email", ""), "siteLangs": SITE_LANG_NAMES}, ensure_ascii=False)
 
 
 def head(lang, base, title, desc):
@@ -652,7 +658,7 @@ def render_agent(lang="en"):
 <script>document.getElementById("ag-lang").onchange=function(){{var l=this.value;try{{localStorage.setItem("mn_ag_lang",l)}}catch(e){{}}location.href=(l==="en"?"index.html":l+".html")+location.search+location.hash;}};</script>
 <script src="../assets/vendor/supabase.js"></script><script src="../assets/js/sb-config.js"></script><script src="../assets/js/portal-core.js"></script>
 <script src="../assets/data/catalog.js"></script><script src="../assets/data/places.js"></script><script src="../assets/data/geo.js"></script><script src="../assets/data/tours.js"></script>
-<script src="../assets/data/l10n/{l10n_lang(lang)}.js"></script><script src="../assets/js/engine.js"></script><script src="../assets/js/builder.js"></script><script src="../assets/js/gd-schedule.js"></script><script src="../assets/js/agent.js"></script>
+<script src="../assets/data/l10n/{l10n_lang(lang)}.js"></script><script src="../assets/data/tourcfg-pub.js"></script><script src="../assets/js/tourcfg.js"></script><script src="../assets/js/engine.js"></script><script src="../assets/js/builder.js"></script><script src="../assets/js/gd-schedule.js"></script><script src="../assets/js/agent.js"></script>
 </body></html>
 """
 
@@ -725,12 +731,13 @@ def render_admin():
 <script>window.MN={page_cfg()};</script>
 <script src="../assets/vendor/supabase.js"></script><script src="../assets/vendor/jspdf.umd.min.js"></script>
 <script>window.MN_CO={json.dumps({k: CONFIG[k] for k in ("company","address","inn","bank","mfo","account","license","phone","telegram","office_phone")}, ensure_ascii=False)};</script><script src="../assets/js/sb-config.js"></script><script src="../assets/js/portal-core.js"></script><script src="../assets/js/voucher.js"></script><script src="../assets/js/msg-templates.js"></script><script src="../assets/js/msg-templates-more.js?v={MSGV}"></script><script src="../assets/js/admin.js"></script><script src="../assets/js/admin-autolog.js"></script><script src="../assets/js/admin-site.js"></script><script src="../assets/js/admin-team.js"></script><script src="../assets/js/admin-customers.js?v=2"></script><script src="../assets/js/admin-stats.js"></script><script src="../assets/js/admin-events.js?v=1"></script><script src="../assets/js/admin-food.js?v=1"></script><script src="../assets/js/admin-esim.js?v=1"></script><script src="../assets/js/mn-cal.js"></script><script src="../assets/js/admin-partners.js"></script><script src="../assets/js/admin-partner-units.js"></script>
-<script src="../assets/data/catalog.js"></script><script src="../assets/data/places.js"></script><script src="../assets/data/geo.js"></script><script src="../assets/data/tours.js"></script><script src="../assets/data/l10n/uz.js"></script><script>window.MN_NO_PRICE_FETCH=true;</script><script src="../assets/js/engine.js"></script><script src="../assets/js/admin-prices.js"></script><script src="../assets/js/admin-partner-pricing.js?v=1"></script><script src="../assets/js/gd-schedule.js"></script><script src="../assets/vendor/xlsx.mini.min.js"></script><script src="../assets/vendor/jspdf.plugin.autotable.min.js"></script><script src="../assets/js/admin-groups.js"></script><script src="../assets/js/admin-roster.js"></script>
+<script src="../assets/data/catalog.js"></script><script src="../assets/data/places.js"></script><script src="../assets/data/geo.js"></script><script src="../assets/data/tours.js"></script><script src="../assets/data/l10n/uz.js"></script><script>window.MN_NO_PRICE_FETCH=true;</script><script src="../assets/js/tourcfg-costs.js"></script><script src="../assets/data/tourcfg-pub.js"></script><script src="../assets/js/tourcfg.js"></script><script src="../assets/js/engine.js"></script><script src="../assets/js/admin-prices.js"></script><script src="../assets/js/admin-partner-pricing.js?v=1"></script><script src="../assets/js/gd-schedule.js"></script><script src="../assets/vendor/xlsx.mini.min.js"></script><script src="../assets/vendor/jspdf.plugin.autotable.min.js"></script><script src="../assets/js/admin-groups.js"></script><script src="../assets/js/admin-roster.js"></script>
 </body></html>
 """
 
 
 def main():
+    write_tourcfg_pub()
     for lang in LANGS:
         out = os.path.join(ROOT, path_for(lang), "index.html")
         os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -834,6 +841,18 @@ def write_partner_i18n():
     with open(os.path.join(ROOT, "assets", "js", "partner-i18n.js"), "w", encoding="utf-8") as f:
         f.write("/* generated by build.py — partner cabinet in the other site languages */\nwindow.MNP_TX = " + json.dumps(tx, ensure_ascii=False) + ";\nwindow.MNP_LANGS = " + json.dumps(names, ensure_ascii=False) + ";\n")
     print("ok assets/js/partner-i18n.js", len(tx), "languages")
+
+
+def write_tourcfg_pub():
+    """assets/data/tourcfg-pub.js — the configurator's built-in PUBLIC price copy (selling prices only, no netto),
+    made from the admin-only netto defaults in assets/js/tourcfg-costs.js. Used until the admin publishes prices."""
+    import subprocess
+    js = ("global.window=global;require('./assets/js/tourcfg-costs.js');var T=require('./assets/js/tourcfg.js');"
+          "process.stdout.write(JSON.stringify(T.publish(window.MN_TOURCFG_COSTS0)))")
+    out = subprocess.run(["node", "-e", js], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    with open(os.path.join(ROOT, "assets", "data", "tourcfg-pub.js"), "w", encoding="utf-8") as f:
+        f.write("/* generated by build.py — tour configurator selling prices (no netto). Do not edit by hand. */\nwindow.MN_TOURCFG_PUB0 = " + out + ";\n")
+    print("ok assets/data/tourcfg-pub.js")
 
 
 def write_bot_i18n():

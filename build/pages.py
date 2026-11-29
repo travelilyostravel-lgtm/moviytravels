@@ -300,8 +300,8 @@ def shell(lang, slug, title, desc, body, icon, logo, extra_font, lang_names, bod
     <div class="footer__bottom"><span>© 2026 Moviy Nomad · Moviy Travel</span><span><a href="tel:+{c["whatsapp"]}" dir="ltr">{e(c["phone"])}</a> · <a href="https://t.me/{c["telegram"]}" target="_blank" rel="noopener">@{c["telegram"]}</a> · <a href="https://instagram.com/{c["instagram"]}" target="_blank" rel="noopener">@{c["instagram"]}</a>{(' · <a href="mailto:' + c["email"] + '">' + c["email"] + '</a>') if c.get("email") else ""}</span></div>
   </div>
 </footer>
-<script>window.MN={json.dumps({"whatsapp": c["whatsapp"], "telegram": c["telegram"], "instagram": c["instagram"], "msgGeneral": t["msg_general"], "msgTour": t["msg_tour"]}, ensure_ascii=False)};window.MNX={js_strings(lang)};window.MN_LANG="{lang}";</script>
-<script src="{A}js/sb-config.js"></script><script src="{A}data/l10n/{lang}.js"></script><script>window.MN_SHARE_TXT=(window.MN_L||{{}}).ui||{{}};</script><script src="{A}js/share.js"></script><script src="{A}js/forms.js"></script>{extra_js}<script src="{A}js/site.js?v=2" defer></script><script src="{A}js/visitor.js" defer></script>
+<script>window.MN={json.dumps({"whatsapp": c["whatsapp"], "telegram": c["telegram"], "instagram": c["instagram"], "msgGeneral": t["msg_general"], "msgTour": t["msg_tour"], "siteLangs": {k: T[k]["name"] for k in (["en", "ru"] + [x for x in T if x not in ("en", "ru")])}}, ensure_ascii=False)};window.MNX={js_strings(lang)};window.MN_LANG="{lang}";</script>
+<script src="{A}js/sb-config.js"></script><script src="{A}data/l10n/{lang}.js"></script><script>window.MN_SHARE_TXT=(window.MN_L||{{}}).ui||{{}};</script><script src="{A}js/share.js"></script><script src="{A}data/tourcfg-pub.js"></script><script src="{A}js/tourcfg.js"></script><script src="{A}js/cfgui.js"></script><script src="{A}js/forms.js"></script>{extra_js}<script src="{A}js/site.js?v=2" defer></script><script src="{A}js/visitor.js" defer></script>
 </body>
 </html>
 '''
@@ -569,5 +569,5 @@ def render_groups(lang, icon, logo, font, names):
   <div id="gd-ok" hidden></div>
 </div></div>'''
     js = (f'<script>window.MNG={gr_strings(lang)};</script><script src="{A}data/catalog.js"></script><script src="{A}data/places.js"></script>'
-          f'<script src="{A}data/tours.js"></script><script src="{A}js/engine.js"></script><script src="{A}js/gd-schedule.js"></script><script src="{A}js/groups.js?v=4"></script>')
+          f'<script src="{A}data/tours.js"></script><script src="{A}data/tourcfg-pub.js"></script><script src="{A}js/tourcfg.js"></script><script src="{A}js/engine.js"></script><script src="{A}js/gd-schedule.js"></script><script src="{A}js/groups.js?v=4"></script>')
     return shell(lang, "group-tours.html", x["gr_title"], x["gr_sub"], body, icon, logo, font, names, "is-groups", js)

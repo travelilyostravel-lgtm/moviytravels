@@ -153,6 +153,7 @@
     C.tourComm = d.tourComm || C.tourComm || {};      // {tourId: agent commission %}
     C.svcPrice = d.svcPrice || C.svcPrice || {};      // {serviceId: {brutto, unit}} (+ netto, comm in the admin copy)
     C.bookingOnline = !!d.booking_online;
+    if (window.MN_TOURCFG && d.cfgPub && d.cfgPub.tours) window.MN_TOURCFG.pub = d.cfgPub;   // tour configurator selling prices
     if (Array.isArray(d.openCountries)) C.openCountries = d.openCountries.filter(function (x) { return typeof x === "string"; });
   }
 
@@ -196,7 +197,11 @@
   function tourOpen(tour) { return !!tour && (tour.open === true || isOpen(tour.country)); }
   function cityOpen(id) { var c = C.cities[id]; return !!c && isOpen(c.country); }
 
-  function fromPrice(tour) { return price(tour, { pax: C.defaultPax, hotel: tour.hotel }).pp; }
+  function fromPrice(tour) {
+    var TC = window.MN_TOURCFG;   // configurator tours: cheapest variant (3★, cheapest vehicle, largest group)
+    if (tour && tour.cfg && TC && TC.has(tour.id)) { var f = TC.fromPrice(TC.pub, tour.id); if (f) return f.b2c; }
+    return price(tour, { pax: C.defaultPax, hotel: tour.hotel }).pp;
+  }
 
   // Ordered list of cities visited by a tour (for the map)
   function route(tour) {

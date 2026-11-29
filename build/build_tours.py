@@ -28,6 +28,8 @@ def tours():
             if d[2] and d[2][0] not in hl: hl.append(d[2][0])
         out[t["id"]] = {"id": t["id"], "country": t["country"], "cover": t["cover"], "hotel": t["hotel"], "flags": t["flags"], "season": t["season"], "open": bool(t.get("open")),
                         "days": days, "hl": hl[1:5] if len(hl) > 4 else hl, "inc": t["inc"], "exc": t["exc"], "bring": t["bring"]}
+        if t.get("cfg"): out[t["id"]]["cfg"] = True                     # priced by the configurator (assets/js/tourcfg.js)
+        for i, key in (t.get("notes") or {}).items(): days[i]["note"] = key   # short day note, text in L.ui[key]
     return out
 
 BRING_ICON = {"passport": "passport", "shoes": "shoes", "scarf": "scarf", "sun": "sun", "jacket": "jacket", "cash": "cash", "plug": "plug",

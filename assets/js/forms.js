@@ -123,6 +123,33 @@
     bf.elements.adults.onchange = syncRows; bf.elements.children.onchange = syncRows; syncRows();
     var q = new URLSearchParams(location.search).get("tour");
     if (q && $('option[value="' + CSS.escape(q) + '"]', bf.elements.tour_id)) bf.elements.tour_id.value = q;
+    // Selection from the tour configurator (tour page → "Book" / "Leave a request"): shown on top and saved with the request
+    var CFGSEL = null, CFGMODE = new URLSearchParams(location.search).get("mode") || "";
+    (function () {
+      var TC = window.MN_TOURCFG, raw = new URLSearchParams(location.search).get("cfg");
+      if (!TC || !raw || !q || !TC.has(q)) return;
+      try { CFGSEL = JSON.parse(raw); } catch (e) { return; }
+      var tx = (window.MN_L || {}).ui || {}, t = function (k) { return tx[k] || k; };
+      var box = document.createElement("div"); box.className = "bk-cfg"; box.id = "bk-cfg";
+      box.style.cssText = "border:2px solid #f3b443;border-radius:14px;padding:14px 16px;margin:0 0 16px;background:#fffaf0";
+      var fs = bf.querySelector("fieldset"); fs.parentNode.insertBefore(box, fs);
+      var tierSel = bf.elements.hotel, tiers = { "3": 0, "4": 1, "5": 2 };
+      function draw() {
+        var qq = TC.quote(TC.pub, q, CFGSEL); if (!qq.ok) { box.hidden = true; return; }
+        CFGSEL.pax = qq.pax; CFGSEL.vehicle = qq.vehicle.id; CFGSEL.single = qq.single;
+        CFGSEL._q = { b2c: qq.b2c, total: qq.total, b2b: qq.b2b, comm: qq.comm, vehicle_name: qq.vehicle.name + (qq.vehicle.variant ? " · " + t("cfg_var_" + qq.vehicle.variant) : "") };
+        var L2 = window.MN_CFGUI ? window.MN_CFGUI.lines(qq, CFGSEL, t, (window.MN || {}).siteLangs || {}) : [];
+        box.innerHTML = '<b style="display:block;margin-bottom:6px;color:#12355b">' + esc(t("cfg_sel_title")) + '</b>' +
+          L2.map(function (l) { return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:2px 0"><span>' + esc(l[0]) + '</span><b>' + esc(l[1]) + '</b></div>'; }).join("");
+        bf.elements.adults.value = qq.pax; if (bf.elements.children) bf.elements.children.value = 0;
+        if (tierSel && tierSel.options[tiers[qq.tier]]) tierSel.selectedIndex = tiers[qq.tier];
+      }
+      draw(); syncRows();
+      bf.elements.adults.addEventListener("change", function () { if (CFGSEL) { CFGSEL.pax = parseInt(bf.elements.adults.value, 10) || 1; draw(); syncRows(); } });
+      bf.elements.tour_id.addEventListener("change", function () { if (bf.elements.tour_id.value !== q) { CFGSEL = null; box.remove(); } });
+      if (SB.url) fetch(SB.url + "/rest/v1/price_config?id=eq.public&select=data", { headers: hdr() }).then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (rows) { var d = rows && rows[0] && rows[0].data; if (d && d.cfgPub && d.cfgPub.tours) { TC.pub = d.cfgPub; if (CFGSEL) draw(); } }).catch(function () {});
+    })();
     var today = new Date(); today.setDate(today.getDate() + 3); bf.elements.start_date.min = today.toISOString().slice(0, 10);
     var near = document.createElement("p"); near.className = "mf-near"; near.hidden = true; near.style.cssText = "background:#fff4e0;border-radius:8px;padding:8px 12px;font-size:14px;margin:6px 0";
     near.textContent = "⚠ " + V[4]; var sd = bf.elements.start_date; (sd.closest(".mf-f") || sd).after(near);
@@ -182,7 +209,9 @@
         var ref = await rpc("submit_site_request", {
           kind: "tour", tour_id: val(bf, "tour_id"), tour_title: opt ? opt.textContent : "", start_date: val(bf, "start_date"), pax: ad + ch,
           contact_name: val(bf, "contact_name"), phone: val(bf, "phone"), email: val(bf, "email"), citizenship: val(bf, "citizenship"), messenger: val(bf, "messenger"),
-          travellers: trav, details: { adults: ad, children: ch, hotel: val(bf, "hotel"), guide_lang: val(bf, "guide_lang") },
+          travellers: trav, details: Object.assign({ adults: ad, children: ch, hotel: val(bf, "hotel"), guide_lang: val(bf, "guide_lang") },
+            CFGSEL && CFGSEL._q ? { cfg: { tour: val(bf, "tour_id"), mode: CFGMODE, pax: CFGSEL.pax, vehicle: CFGSEL.vehicle, vehicle_name: CFGSEL._q.vehicle_name, tier: CFGSEL.tier,
+              guide_lang: CFGSEL.lang, single: !!CFGSEL.single, b2c: CFGSEL._q.b2c, total: CFGSEL._q.total, b2b: CFGSEL._q.b2b, comm: CFGSEL._q.comm } } : {}),
           message: val(bf, "message"), pay_method: pm, consent: bf.elements.consent.checked, lang: LANG
         });
         var extra = '<p class="okbox__next">' + esc(online ? ((X.bk_ok || {})[pm] || "") : X.bk_ok_req) + '</p>';

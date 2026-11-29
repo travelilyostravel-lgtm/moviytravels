@@ -269,3 +269,10 @@ TOURS = {
 
 # budget starter tours (2026-11-27)
 TOURS.update({'tashkent_city': ['塔什干城市游', '首都一日游：哈兹拉提·伊玛目、乔尔苏巴扎、地铁和帖木儿广场'], 'tash_sam': ['塔什干与撒马尔罕', '三天畅游首都与雷吉斯坦广场，乘阿夫罗夏伯高铁'], 'tash_sam_buk': ['塔什干、撒马尔罕与布哈拉', '四天乘高铁游览丝绸之路三大名城'], 'tash_sam_mount': ['塔什干、撒马尔罕与山区', '奇姆甘、阿米尔赛、恰尔瓦克湖加雷吉斯坦广场——四天']})
+
+# Golden Triangle 7-day tour + tour configurator (owner brief 29.11.2026)
+TOURS.update({'tash_sam_buk_7': ['黄金三角：塔什干、撒马尔罕、布哈拉', '7天全程陪同导游——价格由您自己组合：人数、车辆、酒店和导游语言']})
+SIGHTS.update({'tash_city': ['塔什干城市公园', '首都的现代中心，夜晚灯火通明。'], 'tash_icc': ['伊斯兰文明中心', '哈兹拉提·伊玛目旁的新博物馆，藏有珍贵手稿。'], 'tash_kukeldash': ['库克尔达什经学院', '乔尔苏巴扎上方的16世纪经学院。'], 'tash_mustaqillik': ['独立广场', '塔什干的主广场，喷泉与林荫道。'], 'tash_applied': ['实用艺术博物馆', '19世纪宅邸中的苏扎尼刺绣、陶瓷和木雕。'], 'sam_registan_night': ['雷吉斯坦夜景', '夜色中亮灯的三座经学院。'], 'sam_meros': ['科尼吉尔「梅罗斯」造纸作坊', '按撒马尔罕古法手工制作的丝绸纸。'], 'buk_magoki': ['马戈基·阿塔里清真寺', '布哈拉现存最古老的清真寺，一半低于街面。'], 'buk_bolohauz': ['博洛哈乌兹清真寺', '二十根雕花木柱倒映在水池中。'], 'buk_chashma': ['恰什玛·阿尤布', '锥形穹顶的「约伯泉」陵墓。'], 'buk_chorminor': ['四塔门（乔尔米诺尔）', '带四座蓝色圆顶小塔的门楼。']})
+ITEMS.update({'guide_escort': '全程陪同导游，使用您选择的语言'})
+UI.update({'dn_arrival': '塔什干机场接机并送往酒店', 'dn_train_am': '08:00——乘阿夫罗夏伯高铁前往撒马尔罕', 'dn_train_pm': '晚上——乘阿夫罗夏伯列车返回塔什干', 'dn_airport': '送机', 'cfg_title': '自己组合行程', 'cfg_sub': '选择选项——价格即时更新。', 'cfg_pax': '人数', 'cfg_vehicle': '车辆', 'cfg_cat_small': '商务车，1–5人', 'cfg_cat_minibus': '小巴，6–9人', 'cfg_cat_sprinter': '奔驰Sprinter，10–17人', 'cfg_var_new': '新款', 'cfg_var_standard': '标准', 'cfg_var_economy': '经济', 'cfg_seats': '最多{n}人', 'cfg_ac': '空调', 'cfg_tv': '电视', 'cfg_wifi': 'Wi-Fi', 'cfg_best': '最低价', 'cfg_diff': '每人+${d}', 'cfg_nophoto': '照片即将上线', 'cfg_hotel': '酒店', 'cfg_hotel_soon': '即将支持选择具体酒店和房型。', 'cfg_guide': '全程陪同导游', 'cfg_guide_lang': '导游语言', 'cfg_single': '单人房', 'cfg_single_add': '每人+${n}', 'cfg_single_auto': '单人出行始终入住单人房。', 'cfg_pp': '每人', 'cfg_total': '{n}人合计', 'cfg_book': '预订此方案', 'cfg_request': '提交需求', 'cfg_write': '把此方案发给我们', 'cfg_b2b': '代理价（B2B）', 'cfg_comm': '您的佣金', 'cfg_from': '${p}起', 'cfg_max': '超过{n}人的团组请联系我们——我们会提供报价。', 'cfg_sel_title': '黄金三角——我的选择'})
+UI.update({'cfg_tg_copied': '文字已复制——请粘贴到 Telegram 聊天中。'})

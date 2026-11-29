@@ -135,7 +135,13 @@ SIGHTS = {
     "pam_road": ("kalaikhum", "tj-panj"), "pam_khorog": ("khorog", "tj-village"), "pam_wakhan": ("ishkashim", "tj-wakhan"),
     "pam_yamchun": ("langar", "tj-yamchun"), "pam_langar": ("langar", "tj-mountains"), "pam_bulunkul": ("bulunkul", "tj-bulunkul"),
     "pam_murghab": ("murghab", "tj-pamir"), "pam_karakul": ("karakul", "tj-karakul"), "pam_hotspring": ("ishkashim", "kg-arashan"),
-    "khu_fort": ("khujand", "tj-panjakent"), "khu_bazaar": ("khujand", "uz-driedfruit"), "ist_mug": ("istaravshan", "tj-istaravshan"),
+    "khu_fort": ("khujand", "tj-panjakent"),
+    # Golden Triangle 7 days (owner brief 29.11.2026) — new stops, photos reused from the site's own library
+    "tash_city": ("tashkent", "tashkent-sky"), "tash_icc": ("tashkent", "uz-mosaic"), "tash_kukeldash": ("tashkent", "kukeldash"),
+    "tash_mustaqillik": ("tashkent", "tashkent"), "tash_applied": ("tashkent", "ceramics"),
+    "sam_registan_night": ("samarkand", "registan"), "sam_meros": ("samarkand", "uz-fabrics"),
+    "buk_magoki": ("bukhara", "bukhara"), "buk_bolohauz": ("bukhara", "mir-i-arab"), "buk_chashma": ("bukhara", "samanid"),
+    "buk_chorminor": ("bukhara", "uz-poikalon"), "khu_bazaar": ("khujand", "uz-driedfruit"), "ist_mug": ("istaravshan", "tj-istaravshan"),
 }
 
 BASE_INC = ["hotel", "transfers", "transport", "guide", "tickets", "water", "support"]
@@ -465,8 +471,27 @@ _START[0]["inc"] = ["transport", "guide", "tickets", "water", "support"]   # day
 TOURS += _START
 START_IDS = [t["id"] for t in _START]
 
+# ---------------- SELF-CONFIGURED TOURS (owner brief 29.11.2026): price built by the tourist in the configurator
+# (assets/js/tourcfg.js; prices in admin → «Konfigurator»). Escort guide travels the whole trip.
+_CFG = [
+ T("tash_sam_buk_7", "UZ", "cover-express", "comfort", [   # 7 days / 6 nights: Tashkent 3, Samarkand 2, Bukhara 1
+   ("tashkent", [], ["tash_timur", "tash_metro", "tash_city"], "D"),
+   ("tashkent", [], ["tash_imam", "tash_icc", "tash_kukeldash", "tash_chorsu", "tash_mustaqillik", "tash_applied"], "B"),
+   ("samarkand", [["tashkent", "samarkand"]], ["sam_registan", "sam_gurmir", "sam_bibi", "sam_siyob", "sam_registan_night"], "B"),
+   ("samarkand", [], ["sam_shahizinda", "sam_ulugbek", "sam_meros"], "B"),
+   ("bukhara", [["samarkand", "bukhara"]], ["buk_lyabi", "buk_domes", "buk_magoki", "buk_poikalon"], "B"),
+   ("tashkent", [["bukhara", "tashkent"]], ["buk_ark", "buk_bolohauz", "buk_samanid", "buk_chashma", "buk_chorminor", "buk_sitorai", "buk_naqshband"], "B"),
+   (None, [], [], "B")]),
+]
+_CFG[0]["inc"] = ["hotel", "transfers", "transport", "guide_escort", "train", "tickets", "dinner", "water"]
+_CFG[0]["exc"] = ["intl_flights", "visa", "meals", "insurance", "tips", "photo"]
+_CFG[0]["notes"] = {0: "dn_arrival", 2: "dn_train_am", 5: "dn_train_pm", 6: "dn_airport"}
+for _t in _CFG: _t["cfg"] = True
+TOURS += _CFG
+CFG_IDS = [t["id"] for t in _CFG]
+
 # User decision 2026-11-20: 6 tours per country (24 total), the best-selling formats.
-KEEP = START_IDS + ["classic", "express", "silkroad", "spiritual", "nature", "fergana",
+KEEP = START_IDS + CFG_IDS + ["classic", "express", "silkroad", "spiritual", "nature", "fergana",
         "kz_almaty", "kz_lakes", "kz_classic", "kz_turkistan", "kz_altynemel", "kz_astana",
         "kg_issykkul", "kg_songkul", "kg_lakes", "kg_alakul", "kg_tashrabat", "kg_south",
         "tj_fann", "tj_pamir", "tj_sevenlakes", "tj_uztj", "tj_ancient", "tj_alaudin", "ca_grand", "kg_classic"]

@@ -63,6 +63,7 @@
       '<div class="s-inner day">' +
         '<div class="day__photo" style="background-image:url(' + E.img(d.stops[0].img) + ')"><span class="day__num">' + t("day_n", { n: n + 1 }) + '</span></div>' +
         '<div class="day__body"><span class="eyebrow">' + t("day_of", { n: n + 1, total: T.days.length }) + '</span><h2>' + esc(d.title) + '</h2>' +
+          (d.note ? '<p class="day__note">' + esc(t(d.note)) + '</p>' : '') +
           (moves ? '<div class="day__moves">' + moves + '</div>' : '') +
           '<div class="stops">' + d.stops.map(function (s) {
             return '<div class="stop"><img src="' + E.img(s.img) + '" alt="" loading="lazy"><div><b>' + esc(s.name) + '</b><p>' + esc(s.desc) + '</p></div></div>';
@@ -72,9 +73,13 @@
       '</div>' });
   });
 
-  // 5. Customize
+  // 5. Customize — tours priced by the configurator (T.cfg) get their own slide (assets/js/cfgui.js)
+  var CFGT = !!(T.cfg && window.MN_CFGUI && window.MN_TOURCFG && window.MN_TOURCFG.has(id));
+  if (CFGT) slides.push({ label: t("lbl_options"), cls: "s-opt s-cfg", html:
+    '<div class="s-inner"><span class="eyebrow">' + t("opt_eyebrow") + '</span><h2>' + t("cfg_title") + '</h2><p class="muted">' + t("cfg_sub") + '</p>' +
+      '<div id="cfgui"></div></div>' });
   var langOpts = Object.keys(C.guide.names).map(function (k) { return '<option value="' + k + '">' + C.guide.names[k] + '</option>'; }).join("");
-  slides.push({ label: t("lbl_options"), cls: "s-opt", html:
+  if (!CFGT) slides.push({ label: t("lbl_options"), cls: "s-opt", html:
     '<div class="s-inner"><span class="eyebrow">' + t("opt_eyebrow") + '</span><h2>' + t("opt_title") + '</h2>' +
       '<div class="lock-box lock-only"><span class="lock-badge">🔒 ' + t("lock_badge") + '</span><h3>' + t("lock_title") + '</h3><p>' + t("lock_text") + '</p>' +
         '<div class="book__btns"><a class="btn btn--wa" data-lockwa target="_blank" rel="noopener">WhatsApp · ' + t("lock_btn") + '</a><a class="btn btn--tg" href="https://t.me/' + esc(CFG.telegram || "") + '" target="_blank" rel="noopener">Telegram</a></div></div>' +
@@ -101,7 +106,8 @@
     '<div class="s-bg" style="background-image:url(' + E.img((T.days[Math.max(0, T.days.length - 2)].stops[0] || T.days[0].stops[0]).img) + ')"></div>' +
     '<div class="s-inner book"><h2>' + t("book_title") + '</h2><p>' + t("book_text") + '</p>' +
       '<div class="book__sum" id="summary"></div>' +
-      '<div class="book__btns"><a class="btn btn--gold calc-only" id="bookbtn" href="../booking.html?tour=' + encodeURIComponent(document.body.getAttribute("data-tour") || "") + '">' + esc(CFG.bookReqLabel || CFG.bookLabel || "Send a request") + ' →</a><a class="btn btn--wa" id="wa" target="_blank" rel="noopener">WhatsApp</a><a class="btn btn--tg" href="https://t.me/' + esc(CFG.telegram || "") + '" target="_blank" rel="noopener">Telegram</a><a class="btn btn--ghost" href="https://instagram.com/' + esc(CFG.instagram || "") + '" target="_blank" rel="noopener">Instagram</a></div>' +
+      (CFGT ? '<div class="book__btns"><a class="btn btn--gold" id="cfgbook">' + esc(t("cfg_book")) + ' →</a><a class="btn btn--outline" id="cfgreq">' + esc(t("cfg_request")) + '</a></div>' : '') +
+      '<div class="book__btns"><a class="btn btn--gold calc-only' + (CFGT ? ' cfg-hide' : '') + '" id="bookbtn" href="../booking.html?tour=' + encodeURIComponent(document.body.getAttribute("data-tour") || "") + '">' + esc(CFG.bookReqLabel || CFG.bookLabel || "Send a request") + ' →</a><a class="btn btn--wa" id="wa" target="_blank" rel="noopener">WhatsApp</a><a class="btn btn--tg" href="https://t.me/' + esc(CFG.telegram || "") + '" target="_blank" rel="noopener">Telegram</a><a class="btn btn--ghost" href="https://instagram.com/' + esc(CFG.instagram || "") + '" target="_blank" rel="noopener">Instagram</a>' + (CFGT ? '<a class="btn btn--ghost" id="cfgmail">E-mail</a>' : '') + '</div>' + (CFGT ? '<p class="muted" id="cfgtgnote" hidden>' + esc(t("cfg_tg_copied")) + '</p>' : '') +
     '</div>' });
 
   // Render
@@ -167,16 +173,41 @@
     var msg = t("msg_tour") + "\n" + lines.map(function (l) { return "• " + l[0] + ": " + l[1]; }).join("\n") + "\n" + t("msg_dates") + " ";
     document.getElementById("wa").href = "https://wa.me/" + (CFG.whatsapp || "") + "?text=" + encodeURIComponent(msg);
   }
+  var cfgApi = null;
+  function cfgUpdate(q, sel) {
+    var langs = CFG.siteLangs || {};
+    var L2 = window.MN_CFGUI.lines(q, sel, t, langs);
+    var lines = [[t("sum_tour"), T.title + " (" + T.days.length + " " + t("days") + ")"]].concat(L2);
+    document.getElementById("summary").innerHTML = lines.map(function (l) { return "<div><small>" + esc(l[0]) + "</small><b>" + esc(l[1]) + "</b></div>"; }).join("");
+    var msg = t("msg_tour") + "\n" + lines.map(function (l) { return "• " + l[0] + ": " + l[1]; }).join("\n") + "\n" + t("msg_dates") + " ";
+    var enc = encodeURIComponent(JSON.stringify({ pax: q.pax, vehicle: q.vehicle.id, tier: q.tier, lang: sel.lang, single: q.single }));
+    var bk = "../booking.html?tour=" + encodeURIComponent(id) + "&cfg=" + enc;
+    document.getElementById("wa").href = "https://wa.me/" + (CFG.whatsapp || "") + "?text=" + encodeURIComponent(msg);
+    document.getElementById("cfgbook").href = bk + "&mode=book";
+    document.getElementById("cfgreq").href = bk + "&mode=request";
+    var m = document.getElementById("cfgmail"); if (m) m.href = "mailto:" + (CFG.email || "") + "?subject=" + encodeURIComponent(t("cfg_sel_title")) + "&body=" + encodeURIComponent(msg);
+    cfgUpdate.msg = msg;
+  }
+  if (CFGT) {
+    document.querySelectorAll(".s-book .btn--tg").forEach(function (a) {
+      a.addEventListener("click", function () { try { navigator.clipboard.writeText(cfgUpdate.msg || ""); var n = document.getElementById("cfgtgnote"); if (n) n.hidden = false; } catch (e) {} });
+    });
+  }
+  if (!CFGT) {
   document.querySelectorAll("[data-pax]").forEach(function (b) { b.onclick = function () { state.pax = Math.max(1, Math.min(40, state.pax + +b.getAttribute("data-pax"))); var tr = E.byId(C.transport, state.transport); if (state.transport && tr.seats * 3 < state.pax) state.transport = ""; update(); }; });
-  document.querySelectorAll("[data-hotel]").forEach(function (b) { b.onclick = function () { state.hotel = b.getAttribute("data-hotel"); update(); }; });
-  document.querySelectorAll("[data-tr]").forEach(function (b) { b.onclick = function () { state.transport = b.getAttribute("data-tr"); update(); }; });
-  document.getElementById("lang").onchange = function (e) { state.lang = e.target.value; update(); };
-  document.getElementById("single").onchange = function (e) { state.single = e.target.checked; update(); };
+    document.querySelectorAll("[data-hotel]").forEach(function (b) { b.onclick = function () { state.hotel = b.getAttribute("data-hotel"); update(); }; });
+    document.querySelectorAll("[data-tr]").forEach(function (b) { b.onclick = function () { state.transport = b.getAttribute("data-tr"); update(); }; });
+    document.getElementById("lang").onchange = function (e) { state.lang = e.target.value; update(); };
+    document.getElementById("single").onchange = function (e) { state.single = e.target.checked; update(); };
 
+  }
   applyLock();
-  update();
+  if (CFGT) cfgApi = window.MN_CFGUI.mount(document.getElementById("cfgui"), id, { mode: "b2c", t: t, langs: CFG.siteLangs, pageLang: E.L.lang,
+    initial: (function () { try { return JSON.parse(sessionStorage.getItem("mn_cfg_" + id) || "null") || {}; } catch (e) { return {}; } })(),
+    onChange: function (q, sel) { cfgUpdate(q, sel); try { sessionStorage.setItem("mn_cfg_" + id, JSON.stringify(sel)); } catch (e) {} } });
+  else update();
   E.onPrices(function () { applyLock(); var bb = document.getElementById("bookbtn"); if (bb) bb.textContent = ((C.bookingOnline ? CFG.bookLabel : CFG.bookReqLabel) || CFG.bookLabel) + " →"; });
-  E.onPrices(function () { var el = document.querySelector("[data-price]"); if (el) el.textContent = "$" + E.fromPrice(T).toLocaleString("en"); update(); });
+  E.onPrices(function () { var el = document.querySelector("[data-price]"); if (el) el.textContent = "$" + E.fromPrice(T).toLocaleString("en"); if (cfgApi) cfgApi.render(); else update(); });
   var start = parseInt((location.hash.match(/^#s(\d+)$/) || [])[1] || "1", 10) - 1;
   go(isNaN(start) ? 0 : start);
 })();
