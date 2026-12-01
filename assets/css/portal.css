@@ -220,3 +220,10 @@ body.portal{background:var(--sand);min-height:100vh}
 .st-link{display:grid;grid-template-columns:200px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid #e5e0d5;border-radius:12px}
 .st-link code{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#12355b}
 @media (max-width:640px){.st-link{grid-template-columns:1fr auto}.st-link code{grid-column:1 / -1;order:3}}
+
+/* 2026-12-02: partner cabinet language picker — a <select> with the ghost-button look was white text on a white
+   native background on phones (the language name was unreadable). Dark pill, white text, own arrow. */
+select#plang{-webkit-appearance:none;appearance:none;background:rgba(255,255,255,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center;
+  color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:7px 30px 7px 14px;font:inherit;font-size:14px;font-weight:600;max-width:150px;text-overflow:ellipsis;cursor:pointer}
+select#plang:focus-visible{outline:2px solid var(--gold,#f3b443);outline-offset:2px}
+select#plang option{color:#12355b;background:#fff}
