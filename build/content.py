@@ -12,6 +12,8 @@ CONFIG = {
     "manager": "Maftuna Artikova",
     # Telegram: shaxsiy akkaunt yoki bot username (@ belgisisiz)
     "telegram": "moviy_safina",
+    # Hamkorlar (gidlar, haydovchilar, mehmonxonalar) bilan ishlaydigan menejer — hamkor kabinetidagi WhatsApp tugmasi (02.12.2026)
+    "partner_whatsapp": "998999804214",   # Safina, @moviy_safina
     "partner_group": "https://t.me/moviy_nomad_uz",          # Moviy Nomad partners Telegram group invite link (https://t.me/+...)
     # Instagram username (@ belgisisiz)
     "instagram": "moviy_nomad",
