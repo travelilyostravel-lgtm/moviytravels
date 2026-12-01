@@ -963,4 +963,5 @@ if __name__ == "__main__":
     write_partner_i18n()
     write_bot_i18n()
     write_notify_json()
+    bust_cache("partner")   # 2026-12-01: partner (guide / driver / hotel) cabinet too
     bust_cache("admin")   # 2026-11-30: admin panel files get ?v=<content hash>, so staff never keep an old copy

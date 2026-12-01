@@ -67,7 +67,7 @@
   // ---- a partner's change request: before → after, approve or reject
   var F = [["name", "Ism / nomi"], ["city", "Asosiy shahar"], ["cities", "Gidlik qiladigan joylari"], ["languages", "Tillar"], ["specialties", "Yo'nalishlar"], ["price_day", "Narx"], ["price_note", "Narx izohi"],
     ["experience_years", "Tajriba (yil)"], ["birth_year", "Tug'ilgan yil"], ["home_area", "Yashash joyi (saytda)"], ["home_address", "To'liq manzil"], ["phone", "Telefon"], ["telegram", "Telegram"], ["whatsapp", "WhatsApp"],
-    ["license_no", "Litsenziya / guvohnoma"], ["inn", "INN"], ["vehicle_type", "Mashina"], ["vehicle_seats", "O'rinlar"], ["vehicle_year", "Mashina yili"], ["hotel_stars", "Yulduz"], ["hotel_rooms", "Xonalar"], ["bio", "O'zi haqida"]];
+    ["license_no", "Litsenziya / guvohnoma"], ["inn", "INN"], ["company", "Firma"], ["vehicle_type", "Mashina"], ["vehicle_seats", "O'rinlar"], ["vehicle_year", "Mashina yili"], ["hotel_stars", "Yulduz"], ["hotel_rooms", "Xonalar"], ["bio", "O'zi haqida"]];
   function show(v) { return Array.isArray(v) ? v.join(", ") : (v == null ? "" : String(v)); }
   A.partnerChange = async function (cid) {
     A.show("partners");
