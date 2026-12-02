@@ -17,7 +17,7 @@
       rejected: "Ariza rad etildi", paused: "Profilingiz vaqtincha yopilgan", contactUs: "Savol bo'lsa menejerga yozing:",
       docs: "Hujjatlar", docKind: "Hujjat turi", docKinds: { license: "Litsenziya / guvohnoma", id: "Pasport / ID", car: "Texpasport", cert: "Sertifikat", other: "Boshqa" }, file: "Fayl (PDF yoki rasm)", upload: "Yuklash",
       approved: "Profilingiz tasdiqlangan ✅", approvedTxt: "Ma'lumotlarni to'ldiring va saqlang — saytda shu ko'rinishda chiqadi.",
-      profile: "Profil", photo: "Asosiy rasm", gallery: "Qo'shimcha rasmlar (8 tagacha)", bio: "O'zingiz haqingizda (inglizcha yozsangiz yaxshi — mijozlar chet ellik)",
+      profile: "Profil", photo: "Asosiy rasm", gallery: "Qo'shimcha rasmlar", tripPh: "Sayyohlar bilan rasmlar (kamida 10 ta)", tripHint: "Faqat sayyohlar roziligi bilan. Saytdagi galereyangizda chiqadi. Rasm ustidagi × — o'chirish.", bio: "O'zingiz haqingizda (inglizcha yozsangiz yaxshi — mijozlar chet ellik)",
       cities: "Qaysi shaharlarda ishlaysiz (vergul bilan)", langs: "Tillar", spec: "Yo'nalishlar", price: "Narx, USD", perDay: "kuniga", perNight: "bir kechaga", priceNote: "Narx izohi (masalan: 8 soat, yoqilg'i bilan)",
       exp: "Tajriba (yil)", vType: "Mashina rusumi", seats: "O'rinlar soni", year: "Yili", stars: "Yulduz", rooms: "Xonalar soni",
       save: "Saqlash", saved: "Saqlandi ✅", view: "Saytda ko'rish", rating: "Reyting", reviews: "sharh", trips: "Moviy Nomad bilan safarlar",
@@ -41,7 +41,7 @@
       rejected: "Заявка отклонена", paused: "Профиль временно скрыт", contactUs: "Вопросы — пишите менеджеру:",
       docs: "Документы", docKind: "Тип документа", docKinds: { license: "Лицензия / удостоверение", id: "Паспорт / ID", car: "Техпаспорт", cert: "Сертификат", other: "Другое" }, file: "Файл (PDF или фото)", upload: "Загрузить",
       approved: "Профиль подтверждён ✅", approvedTxt: "Заполните данные и сохраните — так вас увидят на сайте.",
-      profile: "Профиль", photo: "Главное фото", gallery: "Дополнительные фото (до 8)", bio: "О себе (лучше по-английски — клиенты иностранцы)",
+      profile: "Профиль", photo: "Главное фото", gallery: "Дополнительные фото", tripPh: "Фото с туристами (минимум 10)", tripHint: "Только с согласия туристов. Показываются в вашей галерее на сайте. × на фото — удалить.", bio: "О себе (лучше по-английски — клиенты иностранцы)",
       cities: "В каких городах работаете (через запятую)", langs: "Языки", spec: "Направления", price: "Цена, USD", perDay: "в день", perNight: "за ночь", priceNote: "Пояснение к цене (например: 8 часов, с топливом)",
       exp: "Опыт (лет)", vType: "Марка авто", seats: "Мест", year: "Год", stars: "Звёзд", rooms: "Номеров",
       save: "Сохранить", saved: "Сохранено ✅", view: "Посмотреть на сайте", rating: "Рейтинг", reviews: "отзывов", trips: "Поездок с Moviy Nomad",
@@ -224,6 +224,13 @@
       experience_years: p.experience_years == null ? "" : String(p.experience_years), docs: p.docs || [],
       telegram: p.telegram || "", birth_year: p.birth_year == null ? "" : String(p.birth_year), home_area: p.home_area || "", home_address: p.home_address || "" };
   }
+  // photos with travellers are kept in the same gallery, their file name starts with "trip-" (as in the join form)
+  function isTrip(path) { return /\/trip-/.test(path || ""); }
+  async function upTrip(pid, file) {
+    var path = pid + "/trip-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) + "-" + String(file.name || "photo").normalize("NFKD").replace(/[^\w.\-]+/g, "_").slice(-60);
+    var r = await sb.storage.from("partner-photos").upload(path, file, { upsert: false, contentType: file.type || undefined });
+    if (r.error) throw r.error; return path;
+  }
   function pub(path) { return path ? window.MN_SB.url + "/storage/v1/object/public/partner-photos/" + path : ""; }
 
   function profileForm() {
@@ -251,7 +258,8 @@
       '<div class="fld full"><label>' + t("langs") + '</label>' + chk(LANGS, p.languages, "languages") + '</div>' +
       (k === "guide" ? '<div class="fld full"><label>' + t("spec") + '</label>' + chk(SPEC, p.specialties, "specialties") + '</div>' : '') +
       '<div class="fld full"><label>' + t("bio") + '</label><textarea name="bio" rows="5" maxlength="1500">' + esc(p.bio || "") + '</textarea></div>' +
-      '<div class="fld full"><label>' + t("gallery") + '</label><div class="pgal">' + (p.photos || []).map(function (x, i) { return '<span><img src="' + esc(pub(x)) + '" alt=""><button type="button" data-rm="' + i + '">×</button></span>'; }).join("") + '</div><input type="file" id="ph-more" accept="image/*" multiple></div>' +
+      '<div class="fld full"><label>' + t("gallery") + '</label><div class="pgal">' + (p.photos || []).filter(function (x) { return !isTrip(x); }).map(function (x, i) { return '<span><img src="' + esc(pub(x)) + '" alt=""><button type="button" data-rm="' + i + '">×</button></span>'; }).join("") + '</div><input type="file" id="ph-more" accept="image/*" multiple></div>' +
+      (k !== "hotel" ? '<div class="fld full" id="trip-box"><label>📸 ' + t("tripPh") + ' — <b>' + (p.photos || []).filter(isTrip).length + '</b></label><small class="p-sub">' + t("tripHint") + '</small><div class="pgal">' + (p.photos || []).filter(isTrip).map(function (x, i) { return '<span><img src="' + esc(pub(x)) + '" alt=""><button type="button" data-rm="t' + i + '">×</button></span>'; }).join("") + '</div><input type="file" id="ph-trip" accept="image/*" multiple></div>' : '') +
       '<div class="fld"><label>' + t("phone") + '</label><input name="phone" value="' + esc(p.phone || "") + '"></div><div class="fld"><label>' + t("tg") + ' *</label><input name="telegram" required maxlength="64" placeholder="@username" value="' + esc(p.telegram || "") + '"></div><div class="fld"><label>' + t("wa") + '</label><input name="whatsapp" value="' + esc(p.whatsapp || "") + '"></div>' +
       '<div class="fld"><label>' + t("lic") + '</label><input name="license_no" value="' + esc(p.license_no || "") + '"' +  + '></div>' + (k === "hotel" || k === "other" ? '<div class="fld"><label>' + t("inn") + '</label><input name="inn" value="' + esc(p.inn || "") + '"' +  + '></div>' : '') +
       (live ? '<div class="fld full"><label>' + t("chCom") + '</label><textarea name="ch_comment" rows="2" maxlength="1000" required></textarea></div>' : '') +
@@ -293,6 +301,9 @@
         var mf = $("#ph-main").files[0]; if (mf) d.photo = await P.upload("partner-photos", p.id, await resize(mf, 1200));
         var more = [].slice.call($("#ph-more").files || []);
         for (var i = 0; i < more.length && d.photos.length < 30; i++) d.photos.push(await P.upload("partner-photos", p.id, await resize(more[i], 1600)));
+        var tr = [].slice.call(($("#ph-trip") || {}).files || []);
+        if (tr.length && d.photos.length + tr.length > 30) return P.msg("#m-prof", L === "ru" ? "Всего можно 30 фото. Удалите старые (×) и попробуйте снова." : "Jami 30 tagacha rasm bo'ladi. Avval keraksiz eski rasmlarni × bilan o'chiring, keyin qayta yuboring.", "err");
+        for (var j = 0; j < tr.length && d.photos.length < 30; j++) { P.msg("#m-prof", "… " + (j + 1) + " / " + tr.length); d.photos.push(await upTrip(p.id, await resize(tr[j], 1400))); }
         if (p.status === "approved" || p.status === "paused") {
           var cm = f.ch_comment.value.trim(); if (cm.length < 3) { f.ch_comment.focus(); return P.msg("#m-prof", t("chNeed"), "err"); }
           var rq = await sb.rpc("partner_request_change", { p: d, comment: cm }); if (rq.error) throw rq.error;
