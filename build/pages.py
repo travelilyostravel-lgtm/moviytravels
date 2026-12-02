@@ -3,7 +3,7 @@
 import hashlib as _hl, pathlib as _pl
 CSSV = _hl.md5((_pl.Path(__file__).resolve().parent.parent / "assets/css/site.css").read_bytes()).hexdigest()[:8]
 import html, importlib.util, json, os
-from content import CONFIG, LANGS, T
+from content import CONFIG, LANGS, T, MANAGERS, cfg_for
 
 e = html.escape
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -81,13 +81,25 @@ def sec_box(x):
             + f'</ul><a href="privacy.html">{e(x["f_privacy"])} →</a></div>')
 
 
-def contact_box(x, icon):
-    c = CONFIG
+def managers_html(icon, compact=False):
+    """Two managers by language: English (Safina) and Russian (Maftuna) — WhatsApp, Telegram, phone (02.12.2026)."""
+    out = []
+    for k in ("en", "ru"):
+        m = MANAGERS[k]
+        out.append(f'<div class="mgr"><div class="mgr__who"><span class="mgr__flag" aria-hidden="true">{m["flag"]}</span><b>{m["mlang"]}</b><small>{e(m["manager"])}</small></div>'
+                   f'<div class="mgr__btns"><a class="mgr__b mgr__b--wa" href="https://wa.me/{m["whatsapp"]}" target="_blank" rel="noopener" aria-label="WhatsApp {m["mlang"]}">{icon["wa"]}<span>WhatsApp</span></a>'
+                   f'<a class="mgr__b mgr__b--tg" href="https://t.me/{m["telegram"]}" target="_blank" rel="noopener" aria-label="Telegram {m["mlang"]}">{icon["tg"]}<span>@{m["telegram"]}</span></a>'
+                   f'<a class="mgr__b mgr__b--tel" href="tel:+{m["whatsapp"]}" aria-label="{m["mlang"]}">{icon["phone"]}<span dir="ltr">{m["phone"]}</span></a></div></div>')
+    return f'<div class="mgrs{" mgrs--compact" if compact else ""}">' + "".join(out) + '</div>'
+
+
+def contact_box(x, icon, lang="en"):
+    c = cfg_for(lang)
     return (f'<div class="unsure"><h3>{e(x["bk_unsure_title"])}</h3><p>{e(x["bk_unsure_text"])}</p><div class="unsure__btns">'
             f'<a class="btn btn--wa btn--sm" href="https://wa.me/{c["whatsapp"]}" target="_blank" rel="noopener">{icon["wa"]}WhatsApp</a>'
             f'<a class="btn btn--tg btn--sm" href="https://t.me/{c["telegram"]}" target="_blank" rel="noopener">{icon["tg"]}Telegram</a>'
             f'<a class="btn btn--outline btn--sm" href="tel:+{c["whatsapp"]}">{icon["phone"]}<span dir="ltr">{e(c["phone"])}</span></a></div>'
-            f'<small>{e(c["manager"])}</small></div>')
+            f'<small>{e(c["manager"])}</small>' + managers_html(icon, True) + '</div>')
 
 
 # ------------------------------------------------------------------ homepage blocks
@@ -261,7 +273,7 @@ def acct_link(lang, base):
 # ------------------------------------------------------------------ page shell
 def shell(lang, slug, title, desc, body, icon, logo, extra_font, lang_names, body_cls="", extra_js=""):
     t = T[lang]; x = X(lang); pre = "" if lang == "en" else "../"; A = pre + "assets/"
-    c = CONFIG; home = f"{pre}{path(lang)}"
+    c = cfg_for(lang); home = f"{pre}{path(lang)}"
     langs = "".join(f'<a href="{pre}{path(l)}{slug}" hreflang="{l}" lang="{l}"{" aria-current=\"page\"" if l == lang else ""}>{lang_names[l]}<small>{l.upper()}</small></a>' for l in LANGS)
     alts = "".join(f'<link rel="alternate" hreflang="{l}" href="{c["site_url"]}/{path(l)}{slug}">' for l in LANGS)
     nav = nav_html(lang, home)
@@ -297,7 +309,7 @@ def shell(lang, slug, title, desc, body, icon, logo, extra_font, lang_names, bod
 <footer class="footer footer--sub">
   <div class="container">
     {footer_legal(lang, pre)}
-    <div class="footer__bottom"><span>© 2026 Moviy Nomad · Moviy Travel</span><span><a href="tel:+{c["whatsapp"]}" dir="ltr">{e(c["phone"])}</a> · <a href="https://t.me/{c["telegram"]}" target="_blank" rel="noopener">@{c["telegram"]}</a> · <a href="https://instagram.com/{c["instagram"]}" target="_blank" rel="noopener">@{c["instagram"]}</a>{(' · <a href="mailto:' + c["email"] + '">' + c["email"] + '</a>') if c.get("email") else ""}</span></div>
+    <div class="footer__bottom"><span>© 2026 Moviy Nomad · Moviy Travel</span><span><a href="tel:+{c["whatsapp"]}" dir="ltr">{e(c["phone"])}</a> · <a href="https://t.me/{c["telegram"]}" target="_blank" rel="noopener">@{c["telegram"]}</a> · <a href="https://instagram.com/{c["instagram"]}" target="_blank" rel="noopener">@{c["instagram"]}</a>{(' · <a href="mailto:' + c["email"] + '">' + c["email"] + '</a>') if c.get("email") else ""} · <a href="https://www.youtube.com/@{c["youtube_channel"]}" target="_blank" rel="noopener">YouTube @{c["youtube_channel"]}</a></span></div>
   </div>
 </footer>
 <script>window.MN={json.dumps({"whatsapp": c["whatsapp"], "telegram": c["telegram"], "instagram": c["instagram"], "msgGeneral": t["msg_general"], "msgTour": t["msg_tour"], "siteLangs": {k: T[k]["name"] for k in (["en", "ru"] + [x for x in T if x not in ("en", "ru")])}}, ensure_ascii=False)};window.MNX={js_strings(lang)};window.MN_LANG="{lang}";</script>
@@ -351,7 +363,7 @@ def render_services(lang, icon, logo, font, names):
     body = (page_head(x["svc_eyebrow"], x["svc_page_title"], x["svc_page_sub"]) +
             f'<section class="section section--tight"><div class="container"><div class="svcs">{cards}</div></div></section>'
             f'<section class="section section--sand section--tight"><div class="container"><h2 class="h2c">{e(x["svc_how_title"])}</h2><div class="how">{how}</div>'
-            f'<div class="side2">{sec_box(x)}{contact_box(x, icon)}</div></div></section>' + modal)
+            f'<div class="side2">{sec_box(x)}{contact_box(x, icon, lang)}</div></div></section>' + modal)
     return shell(lang, "services.html", x["svc_page_title"], x["svc_page_sub"], body, icon, logo, font, names)
 
 
@@ -481,7 +493,7 @@ def render_booking(lang, icon, logo, font, names, tours, L):
     <div class="mf-msg" role="status"></div>
     <button class="btn btn--gold" type="submit">{e(x["bk_submit_req"])}</button>
   </form>
-  <aside class="bk__side">{sec_box(x)}{contact_box(x, icon)}<div class="bank-wrap" id="bank-wrap" hidden>{bank_box(x)}</div></aside>
+  <aside class="bk__side">{sec_box(x)}{contact_box(x, icon, lang)}<div class="bank-wrap" id="bank-wrap" hidden>{bank_box(x)}</div></aside>
 </div></section>
 <div class="modal" id="ok-modal" role="dialog" aria-modal="true"><div class="modal__box"><button class="modal__close" aria-label="{e(x["f_close"])}">×</button><div id="ok-body"></div></div></div>'''
     return shell(lang, "booking.html", x["bk_title"], x["bk_sub"], body, icon, logo, font, names, "is-booking")
@@ -545,7 +557,7 @@ def render_groups(lang, icon, logo, font, names):
 <section class="section section--sand section--tight"><div class="container">
   <div class="ginc"><div><h2>{e(x["gr_incl_title"])}</h2><ul class="ticks">{incl}</ul></div><div><h2>{e(x["gr_excl_title"])}</h2><ul class="crosses">{excl}</ul></div></div>
   <h2 class="h2c">{e(x["gr_how_title"])}</h2><div class="how">{how}</div>
-  <div class="side2">{sec_box(x)}{contact_box(x, icon)}</div>
+  <div class="side2">{sec_box(x)}{contact_box(x, icon, lang)}</div>
 </div></section>
 <div class="modal" id="gd-modal" role="dialog" aria-modal="true"><div class="modal__box modal__box--form">
   <button class="modal__close" aria-label="{e(x["f_close"])}">×</button>

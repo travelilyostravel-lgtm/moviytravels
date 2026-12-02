@@ -1735,3 +1735,17 @@ html[lang="fa"] .eyebrow,html[lang="ur"] .eyebrow,html[lang="ja"] .eyebrow,html[
 .nav .nav__ddm a.nav__moved{opacity:1}
 
 html[lang="ja"] h1,html[lang="ja"] h2{word-break:keep-all;overflow-wrap:anywhere}
+/* 02.12.2026 — two managers by language (English: Safina, Russian: Maftuna) + YouTube */
+.opt--yt{color:#e62117} .opt--yt .opt__ic{background:#e62117}
+.mgrs{display:grid;gap:10px;margin:14px 0 0}
+@media (min-width:720px){.mgrs:not(.mgrs--compact){grid-template-columns:1fr 1fr}}
+.mgr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);text-align:start}
+.mgr__who{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.mgr__who b{font-size:15px}.mgr__who small{opacity:.8}
+.mgr__flag{font-size:18px}
+.mgr__btns{display:flex;flex-wrap:wrap;gap:6px}
+.mgr__b{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:700;text-decoration:none;color:#fff;background:#0c2441}
+.mgr__b svg{width:16px;height:16px}
+.mgr__b--wa{background:#1fa855}.mgr__b--tg{background:#2aabee}.mgr__b--tel{background:#0c2441}
+.unsure .mgrs,.modal .mgrs{color:var(--ink,#13263f)}
+.unsure .mgr,.modal .mgr{background:var(--sand,#f7f3ec);border-color:var(--line,#e5e0d5)}
+.footer .footer__grid li b{font-weight:700}

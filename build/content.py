@@ -6,10 +6,10 @@ Matnni o'zgartirish uchun shu faylni tahrirlang, keyin:  python3 build/build.py
 # ---------------------------------------------------------------- SOZLAMALAR
 CONFIG = {
     # !!! WhatsApp raqamini xalqaro formatda, faqat raqamlar bilan yozing (masalan 998901234567)
-    "whatsapp": "998975427799",   # Maftuna Artikova (26.11.2026; avval 998999804214 — Safina)
+    "whatsapp": "998999804214",   # standart: Safina (ingliz tili). Tilga qarab MANAGERS dan olinadi (02.12.2026)
     # Telefon (ko'rinadigan ko'rinishda) va menejer ismi
-    "phone": "+998 97 542 77 99",
-    "manager": "Maftuna Artikova",
+    "phone": "+998 99 980 42 14",
+    "manager": "Safina Qozoqboyeva",
     # Telegram: shaxsiy akkaunt yoki bot username (@ belgisisiz)
     "telegram": "moviy_safina",
     # Hamkorlar (gidlar, haydovchilar, mehmonxonalar) bilan ishlaydigan menejer — hamkor kabinetidagi WhatsApp tugmasi (02.12.2026)
@@ -17,7 +17,8 @@ CONFIG = {
     "partner_group": "https://t.me/moviy_nomad_uz",          # Moviy Nomad partners Telegram group invite link (https://t.me/+...)
     # Instagram username (@ belgisisiz)
     "instagram": "moviy_nomad",
-    "email": "moviynomad4214@gmail.com",
+    "email": "moviynomad4214@gmail.com",        # ikkala til uchun
+    "youtube_channel": "moviy_nomad",          # YouTube @moviy_nomad
     # Asosiy Moviy Travel Instagram (ishonch uchun) va sharhlar kanali
     "parent_instagram": "moviy_travel",
     "reviews_channel": "Moviy_Travel_Otzivlar",
@@ -58,6 +59,24 @@ COUNTRIES = [c for c in COUNTRIES_ALL if c["id"] == "uz"]
 EXPERIENCES = ["plov", "chorsu", "ceramics", "train", "tea", "camels"]
 
 LANGS = ["en", "ru", "uz", "tr", "ar", "de", "sv", "zh", "hi", "ko"]
+
+# ---------------------------------------------------------------- MENEJERLAR (02.12.2026)
+# Ingliz tilidagi menejer — Safina; rus tilidagi menejer — Maftuna Artikova. WhatsApp va telefon bir raqamda.
+MANAGERS = {
+    "en": {"manager": "Safina Qozoqboyeva", "whatsapp": "998999804214", "phone": "+998 99 980 42 14", "telegram": "moviy_safina", "mlang": "English", "flag": "🇬🇧"},
+    "ru": {"manager": "Maftuna Artikova", "whatsapp": "998776394214", "phone": "+998 77 639 42 14", "telegram": "moviy_maftuna", "mlang": "Русский", "flag": "🇷🇺"},
+}
+# Sayt shu tillarda ochilsa, asosiy tugmalar rus tilidagi menejerga boradi; qolgan tillarda — ingliz tilidagi menejerga
+RU_MANAGER_LANGS = {"ru", "kk", "ky", "tg", "tk", "az", "hy", "ka", "be", "uk"}
+
+
+def mgr(lang):
+    return MANAGERS["ru" if lang in RU_MANAGER_LANGS else "en"]
+
+
+def cfg_for(lang):
+    return dict(CONFIG, **mgr(lang))
+
 
 # ---------------------------------------------------------------- MATNLAR
 T = {}

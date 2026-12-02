@@ -11,7 +11,7 @@ Natija: index.html (EN), ru/index.html, tr/index.html, ar/index.html
 """
 import html, json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from content import CONFIG, COUNTRIES, EXPERIENCES, LANGS, T
+from content import CONFIG, COUNTRIES, EXPERIENCES, LANGS, T, cfg_for
 import tours_data as TD
 import build_tours
 import pages
@@ -122,6 +122,7 @@ ICON = {
  "chat": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2.5h-6V13"/></svg>',
  "tag": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.4"/></svg>',
  "mail": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+ "yt": '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>',
  "phone": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>',
 }
 
@@ -140,8 +141,9 @@ def render(lang):
     t = T[lang]
     pre = "" if lang == "en" else "../"      # asset prefix
     A = pre + "assets/"
-    cfg = CONFIG
+    cfg = cfg_for(lang)       # the manager depends on the page language (02.12.2026)
     wa = f"https://wa.me/{cfg['whatsapp']}"
+    yt = f"https://www.youtube.com/@{cfg['youtube_channel']}"
     tg = f"https://t.me/{cfg['telegram']}"
     ig = f"https://instagram.com/{cfg['instagram']}"
     tel = "tel:+" + cfg["whatsapp"]
@@ -365,6 +367,7 @@ def render(lang):
           <a class="btn btn--ig" href="{ig}" target="_blank" rel="noopener">{ICON["ig"]}Instagram</a>
         </div>
         <p class="cta__phone"><a href="{tel}">{ICON["phone"]}<span dir="ltr">{e(cfg.get("phone",""))}</span></a> · {e(cfg.get("manager",""))}</p>
+        {pages.managers_html(ICON)}
       </div>
     </div>
   </section>
@@ -380,14 +383,14 @@ def render(lang):
           <a href="{wa}" data-wa target="_blank" rel="noopener" aria-label="WhatsApp">{ICON["wa"]}</a>
           <a href="{tg}" target="_blank" rel="noopener" aria-label="Telegram">{ICON["tg"]}</a>
           <a href="{ig}" target="_blank" rel="noopener" aria-label="Instagram">{ICON["ig"]}</a>
+          <a href="{yt}" target="_blank" rel="noopener" aria-label="YouTube">{ICON["yt"]}</a>
         </div>
       </div>
       <div><h4>{e(t["footer_nav"])}</h4><ul>{"".join(f'<li><a href="{h}">{e(nav[k])}</a></li>' for k, h in links[:4])}</ul></div>
       <div><h4>{e(t["footer_contact"])}</h4><ul>
-        <li><a href="{tel}" dir="ltr">{e(cfg.get("phone",""))}</a><br><small>{e(cfg.get("manager",""))}</small></li>
-        <li><a href="{wa}" data-wa target="_blank" rel="noopener">WhatsApp</a></li>
-        <li><a href="{tg}" target="_blank" rel="noopener">Telegram @{cfg["telegram"]}</a></li>
+        {"".join(f'<li>{m["flag"]} <b>{m["mlang"]}</b> · {e(m["manager"])}<br><a href="tel:+{m["whatsapp"]}" dir="ltr">{m["phone"]}</a> · <a href="https://wa.me/{m["whatsapp"]}" target="_blank" rel="noopener">WhatsApp</a> · <a href="https://t.me/{m["telegram"]}" target="_blank" rel="noopener">@{m["telegram"]}</a></li>' for m in (__import__("content").MANAGERS["en"], __import__("content").MANAGERS["ru"]))}
         <li><a href="{ig}" target="_blank" rel="noopener">Instagram @{cfg["instagram"]}</a></li>
+        <li><a href="{yt}" target="_blank" rel="noopener">YouTube @{cfg["youtube_channel"]}</a></li>
         <li><a href="https://instagram.com/{cfg["parent_instagram"]}" target="_blank" rel="noopener">Moviy Travel @{cfg["parent_instagram"]}</a></li>
         <li><a href="services.html">{e(XX["nav_services"])}</a> · <a href="booking.html">{e(XX["bk_btn"])}</a></li>
         <li><a href="partners.html">{e(__import__("partners_i18n").S(lang)["eyebrow"])}</a> · <a href="partners.html#join">{e(__import__("partners_i18n").S(lang)["become"])}</a></li>
@@ -419,7 +422,9 @@ def render(lang):
       <a class="opt opt--ig" href="{ig}" target="_blank" rel="noopener"><span class="opt__ic">{ICON["ig"]}</span><span><strong>{e(t["opt_ig"][0])}</strong><small>{e(t["opt_ig"][1])}</small></span></a>
       {f'<a class="opt opt--mail" href="mailto:{cfg["email"]}?subject=Moviy%20Nomad"><span class="opt__ic">{ICON["mail"] if "mail" in ICON else "@"}</span><span><strong>{e(t["opt_mail"][0])}</strong><small dir="ltr">{e(cfg["email"])}</small></span></a>' if cfg.get("email") else ""}
       <a class="opt opt--tel" href="{tel}"><span class="opt__ic">{ICON["phone"]}</span><span><strong dir="ltr">{e(cfg.get("phone",""))}</strong><small>{e(cfg.get("manager",""))}</small></span></a>
+      <a class="opt opt--yt" href="{yt}" target="_blank" rel="noopener"><span class="opt__ic">{ICON["yt"]}</span><span><strong>YouTube</strong><small>@{cfg["youtube_channel"]}</small></span></a>
     </div>
+    {pages.managers_html(ICON, True)}
   </div>
 </div>
 
@@ -454,7 +459,8 @@ SITE_LANG_NAMES = {l: T[l]["name"] for l in (["en", "ru"] + [x for x in T if x n
 
 def page_cfg(lang="en"):
     t = T[lang]
-    return json.dumps({"whatsapp": CONFIG["whatsapp"], "telegram": CONFIG["telegram"], "instagram": CONFIG["instagram"], "msgGeneral": t["msg_general"], "msgTour": t["msg_tour"],
+    _c = cfg_for(lang)
+    return json.dumps({"whatsapp": _c["whatsapp"], "telegram": _c["telegram"], "instagram": CONFIG["instagram"], "msgGeneral": t["msg_general"], "msgTour": t["msg_tour"],
                        "bookLabel": pages.X(lang)["bk_btn"], "bookReqLabel": pages.X(lang)["bk_req_btn"],
                        "email": CONFIG.get("email", ""), "siteLangs": SITE_LANG_NAMES}, ensure_ascii=False)
 
@@ -606,7 +612,7 @@ def render_agent(lang="en"):
       <div class="msg" id="m-register"></div>
       <div class="p-actions"><button class="btn btn--gold" type="submit">Send application</button></div>
       <div class="ag-help"><p class="p-sub">No WhatsApp or business e-mail? Write to our manager directly:</p>
-        <div class="p-actions"><a class="btn btn--outline" href="https://wa.me/{CONFIG["whatsapp"]}?text=Hello%2C%20I%20am%20a%20travel%20agency%20and%20would%20like%20to%20become%20a%20Moviy%20Nomad%20partner." target="_blank" rel="noopener">WhatsApp</a><a class="btn btn--outline" href="https://t.me/{CONFIG["telegram"]}" target="_blank" rel="noopener">Telegram</a><a class="btn btn--outline" href="mailto:{CONFIG["email"]}?subject=Partner%20agency%20application">E-mail</a></div></div>
+        <div class="p-actions"><a class="btn btn--outline" href="https://wa.me/{cfg_for(lang)["whatsapp"]}?text=Hello%2C%20I%20am%20a%20travel%20agency%20and%20would%20like%20to%20become%20a%20Moviy%20Nomad%20partner." target="_blank" rel="noopener">WhatsApp</a><a class="btn btn--outline" href="https://t.me/{cfg_for(lang)["telegram"]}" target="_blank" rel="noopener">Telegram</a><a class="btn btn--outline" href="mailto:{CONFIG["email"]}?subject=Partner%20agency%20application">E-mail</a></div></div>
     </form>
   </div></section>
 
@@ -619,7 +625,7 @@ def render_agent(lang="en"):
     <div class="msg" id="m-docs"></div>
     <div class="p-actions"><button class="btn btn--navy" id="doc-up">Upload document</button></div>
     <div class="ag-help"><p class="p-sub">Questions? Write to our manager directly:</p>
-      <div class="p-actions"><a class="btn btn--outline" href="https://wa.me/{CONFIG["whatsapp"]}" target="_blank" rel="noopener">WhatsApp</a><a class="btn btn--outline" href="https://t.me/{CONFIG["telegram"]}" target="_blank" rel="noopener">Telegram</a><a class="btn btn--outline" href="mailto:{CONFIG["email"]}">E-mail</a></div></div>
+      <div class="p-actions"><a class="btn btn--outline" href="https://wa.me/{cfg_for(lang)["whatsapp"]}" target="_blank" rel="noopener">WhatsApp</a><a class="btn btn--outline" href="https://t.me/{cfg_for(lang)["telegram"]}" target="_blank" rel="noopener">Telegram</a><a class="btn btn--outline" href="mailto:{CONFIG["email"]}">E-mail</a></div></div>
   </div></section>
 
   <section id="v-quote" class="hidden">
