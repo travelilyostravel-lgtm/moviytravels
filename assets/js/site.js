@@ -91,10 +91,10 @@
   function openModal(tour) {
     tourLabel.textContent = tour || '';
     waLink.href = waUrl(tour);
-    modal.classList.add('is-open');
+    modal.classList.add('is-open'); document.documentElement.classList.add('mn-lock');
     modal.querySelector('.opt').focus();
   }
-  function closeModal() { modal.classList.remove('is-open'); }
+  function closeModal() { modal.classList.remove('is-open'); document.documentElement.classList.remove('mn-lock'); }
   document.querySelectorAll('[data-contact]').forEach(function (b) {
     b.addEventListener('click', function (e) { e.preventDefault(); openModal(b.getAttribute('data-tour') || ''); });
   });
