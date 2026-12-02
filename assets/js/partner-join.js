@@ -72,7 +72,7 @@
   }
   function form(kind) {
     var slots = D.SLOTS[kind], g = kind === "guide", dr = kind === "driver", ho = kind === "hotel", ot = kind === "other";
-    var vk = (g || ho) && window.MNGV ? kind : "", vs = function (key) { return vk ? MNGV.step(key, vk) : ""; };   // video guide (guides and hotels)
+    var vk = (g || ho || dr) && window.MNGV ? kind : "", vs = function (key) { return vk ? MNGV.step(key, vk) : ""; };   // video guide (guides and hotels)
     var TGB = { uz: ["📲 Telegram orqali ro'yxatdan o'tish — osonroq", "Bot savollarni bittalab beradi: javob yozasiz, rasm tashlaysiz — kartochka o'zi to'ladi."],
       ru: ["📲 Регистрация через Telegram — проще", "Бот задаёт вопросы по одному: отвечаете, отправляете фото — карточка заполнится сама."],
       en: ["📲 Register via Telegram — easier", "The bot asks one question at a time: you reply and send photos — the card fills itself."] }[D.lang === "ru" ? "ru" : D.lang === "uz" ? "uz" : "en"];
@@ -101,7 +101,7 @@
         fld("r_meet", J.r_meet, 0, "number", ' min="0" max="1000"') + fld("r_out_of_town", J.r_out, 0, "number", ' min="0" max="5000"') + fld("r_tour_day", J.r_tour, 0, "number", ' min="0" max="5000"') + fld("r_big_group", J.r_big, 0, "number", ' min="0" max="1000"') +
         '</div></fieldset>' : "") +
       (ho ? '<fieldset><legend>' + esc(J.sec_amen) + vs("amen") + '</legend><div class="pchips jf-cities">' + Object.keys(J.amen).map(function (k) { return '<label><input type="checkbox" name="amen_x" value="' + k + '"> ' + esc(J.amen[k]) + '</label>'; }).join("") + '</div></fieldset>' : "") +
-      (ho || dr ? '<fieldset><legend>' + esc(ho ? J.sec_rooms : J.sec_cars) + (ho ? vs("rooms") : "") + '</legend><p class="jf-note">' + esc(J.netto_note) + '</p><div class="jf-units" id="jf-units"></div>' +
+      (ho || dr ? '<fieldset><legend>' + esc(ho ? J.sec_rooms : J.sec_cars) + vs(ho ? "rooms" : "cars") + '</legend><p class="jf-note">' + esc(J.netto_note) + '</p><div class="jf-units" id="jf-units"></div>' +
         '<button type="button" class="btn btn--outline btn--sm" id="jf-add">' + esc(ho ? J.room_add : J.car_add) + '</button></fieldset>' : "") +
       '<fieldset><legend>' + esc(J.sec_photo) + vs("photo") + '</legend>' + slots.map(function (s) {
         var t = J.ph[s[0]], hint = typeof t[1] === "string" ? t[1] : t[1][kind];

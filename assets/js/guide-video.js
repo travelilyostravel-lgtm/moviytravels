@@ -1,4 +1,4 @@
-/* Moviy Nomad — video guides «Gid kartochkasini to'ldirish» and «Mehmonxonani saytga qo'shish» (2026-12-02).
+/* Moviy Nomad — video guides for guides, hotels and transport partners (2026-12-02).
    Simple words:
    * A guide can watch the 3-minute video big, or open it in a small floating window and fill the form at the same time.
    * The small window can be moved with the finger / mouse, made big or small, paused, and closed. It stays on top of the form.
@@ -13,6 +13,9 @@
     guide: { src: "gid-qollanma", v: "20261202b", ch: [[0, "Kirish"], [9.2, "«Gid bo'lish» tugmasi"], [17.5, "Talablar"], [27.9, "Siz haqingizda"], [42.7, "Narxlar"], [50.5, "Rasmlar"], [61.6, "Arizani yuborish"],
       [71.6, "Kabinetga kirish"], [82.9, "Hujjatlar"], [92.0, "Tasdiqlangandan keyin"], [102.4, "Band kunlar"], [112.1, "Narxlaringiz"], [119.0, "Ma'lumotni o'zgartirish"], [131.8, "Yordam"]],
       step: { req: 17.5, about: 27.9, rates: 42.7, photo: 50.5, login: 61.6, cabinet: 71.6, docs: 82.9, edit: 119.0 } },
+    driver: { src: "transport-qollanma", v: "20261202", ch: [[0, "Kirish"], [10.2, "«Haydovchi-hamkor bo'lish»"], [18.9, "Talablar"], [29.3, "Siz haqingizda"], [42.8, "Guvohnoma"], [57.7, "Mashinalar va narxlar"], [74.7, "Rasmlar"],
+      [85.6, "Arizani yuborish"], [95.6, "Kabinetga kirish"], [106.9, "Telegram"], [113.5, "Mashina rasmlari"], [125.0, "Band kunlar"], [132.8, "Ma'lumotni o'zgartirish"], [145.8, "Yordam"]],
+      step: { req: 18.9, about: 29.3, cars: 57.7, photo: 74.7, login: 85.6, cabinet: 95.6, edit: 132.8 } },
     hotel: { src: "mehmonxona-qollanma", v: "20261202", ch: [[0, "Kirish"], [10.1, "«Mehmonxonamni qo'shish»"], [19.0, "Talablar"], [29.3, "Mehmonxona haqida"], [48.9, "Qulayliklar"], [58.8, "Xona turlari"], [75.4, "Rasmlar"],
       [87.6, "Arizani yuborish"], [97.6, "Kabinetga kirish"], [108.9, "Telegram"], [115.5, "Xona rasmlari"], [127.5, "Qoidalar"], [134.8, "Band kunlar"], [142.6, "Ma'lumotni o'zgartirish"], [155.5, "Yordam"]],
       step: { req: 19.0, about: 29.3, amen: 48.9, rooms: 58.8, photo: 75.4, login: 87.6, cabinet: 97.6, edit: 142.6 } }
@@ -23,9 +26,9 @@
   var lang = (document.documentElement.lang || "uz").slice(0, 2);
   var L = lang === "uz" ? "uz" : ["ru", "kk", "ky", "tg", "be", "uk"].indexOf(lang) > -1 ? "ru" : "en";
   var T = {
-    uz: { title: "Video qo'llanma", sub: "3 daqiqa · har bir qadam ko'rsatilgan", watch: "▶ Ko'rish", side: "▶ Ko'rib turib to'ldirish", step: "▶ Video", big: "Kattalashtirish", small: "Kichraytirish", pip: "Alohida oynada", close: "Yopish", ch: "Qadamlar", lang: "", hero: "🎥 Qanday ro'yxatdan o'tish (video)", hero_h: "🎥 Mehmonxonani qanday qo'shish (video)", hint: "Oynani barmoq bilan surib, istalgan joyga qo'ying. To'xtatib, qayta ko'rib to'ldiravering.", cab: "🎥 Video qo'llanma" },
-    ru: { title: "Видео-инструкция", sub: "3 минуты · каждый шаг на экране", watch: "▶ Смотреть", side: "▶ Смотреть и заполнять", step: "▶ Видео", big: "Увеличить", small: "Уменьшить", pip: "В отдельном окне", close: "Закрыть", ch: "Шаги", lang: " (на узбекском)", hero: "🎥 Как зарегистрироваться (видео)", hero_h: "🎥 Как добавить гостиницу (видео)", hint: "Окно можно перетащить пальцем. Ставьте на паузу и заполняйте по шагам.", cab: "🎥 Видео-инструкция" },
-    en: { title: "Video guide", sub: "3 min · every step on screen", watch: "▶ Watch", side: "▶ Watch while filling", step: "▶ Video", big: "Enlarge", small: "Make small", pip: "Separate window", close: "Close", ch: "Steps", lang: " (in Uzbek)", hero: "🎥 How to register (video)", hero_h: "🎥 How to add your hotel (video)", hint: "Drag the window anywhere. Pause and fill the form step by step.", cab: "🎥 Video guide" }
+    uz: { title: "Video qo'llanma", sub: "3 daqiqa · har bir qadam ko'rsatilgan", watch: "▶ Ko'rish", side: "▶ Ko'rib turib to'ldirish", step: "▶ Video", big: "Kattalashtirish", small: "Kichraytirish", pip: "Alohida oynada", close: "Yopish", ch: "Qadamlar", lang: "", hero: "🎥 Qanday ro'yxatdan o'tish (video)", hero_h: "🎥 Mehmonxonani qanday qo'shish (video)", hero_d: "🎥 Transportni qanday qo'shish (video)", hint: "Oynani barmoq bilan surib, istalgan joyga qo'ying. To'xtatib, qayta ko'rib to'ldiravering.", cab: "🎥 Video qo'llanma" },
+    ru: { title: "Видео-инструкция", sub: "3 минуты · каждый шаг на экране", watch: "▶ Смотреть", side: "▶ Смотреть и заполнять", step: "▶ Видео", big: "Увеличить", small: "Уменьшить", pip: "В отдельном окне", close: "Закрыть", ch: "Шаги", lang: " (на узбекском)", hero: "🎥 Как зарегистрироваться (видео)", hero_h: "🎥 Как добавить гостиницу (видео)", hero_d: "🎥 Как добавить транспорт (видео)", hint: "Окно можно перетащить пальцем. Ставьте на паузу и заполняйте по шагам.", cab: "🎥 Видео-инструкция" },
+    en: { title: "Video guide", sub: "3 min · every step on screen", watch: "▶ Watch", side: "▶ Watch while filling", step: "▶ Video", big: "Enlarge", small: "Make small", pip: "Separate window", close: "Close", ch: "Steps", lang: " (in Uzbek)", hero: "🎥 How to register (video)", hero_h: "🎥 How to add your hotel (video)", hero_d: "🎥 How to add your vehicles (video)", hint: "Drag the window anywhere. Pause and fill the form step by step.", cab: "🎥 Video guide" }
   }[L];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function fmt(s) { s = Math.floor(s); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
@@ -155,8 +158,9 @@
   function hero() {
     var j = document.querySelector('.hero [data-join="guide"], .page-hero [data-join="guide"], main [data-join="guide"]'), k = "guide";
     if (!j) { j = document.querySelector('.hero [data-join="hotel"], .page-hero [data-join="hotel"], main [data-join="hotel"]'); k = "hotel"; }
+    if (!j) { j = document.querySelector('.hero [data-join="driver"], .page-hero [data-join="driver"], main [data-join="driver"]'); k = "driver"; }
     if (!j || document.querySelector(".gv-hero")) return;
-    var b = document.createElement("button"); b.type = "button"; b.className = (j.className || "btn") + " gv-hero"; b.setAttribute("data-gv-open", "big"); b.setAttribute("data-gv-k", k); b.setAttribute("data-free", ""); b.setAttribute("data-gv-t", "0"); b.textContent = k === "hotel" ? T.hero_h : T.hero;
+    var b = document.createElement("button"); b.type = "button"; b.className = (j.className || "btn") + " gv-hero"; b.setAttribute("data-gv-open", "big"); b.setAttribute("data-gv-k", k); b.setAttribute("data-free", ""); b.setAttribute("data-gv-t", "0"); b.textContent = k === "hotel" ? T.hero_h : k === "driver" ? T.hero_d : T.hero;
     j.parentNode.insertBefore(b, j.nextSibling);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hero); else hero();
