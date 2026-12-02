@@ -10,15 +10,15 @@
   var BASE = (function () { var s = document.currentScript && document.currentScript.src; return s ? s.replace(/assets\/js\/guide-video\.js.*$/, "") : "/"; })();
   // two videos: guides and hotels. Each has its own chapters, «▶ Video» steps and remembered place.
   var VIDS = {
-    guide: { src: "gid-qollanma", ch: [[0, "Kirish"], [10.7, "«Gid bo'lish» tugmasi"], [19.6, "Talablar"], [32.6, "Siz haqingizda"], [53.4, "Narxlar"], [64.7, "Rasmlar"], [76.2, "Arizani yuborish"],
-      [92.2, "Kabinetga kirish"], [106.2, "Hujjatlar"], [116.9, "Tasdiqlangandan keyin"], [126.0, "Band kunlar"], [133.5, "Narxlaringiz"], [141.2, "Ma'lumotni o'zgartirish"], [158.7, "Yordam"]],
-      step: { req: 19.6, about: 32.6, rates: 53.4, photo: 64.7, login: 76.2, cabinet: 92.2, docs: 106.2, edit: 141.2 } },
-    hotel: { src: "mehmonxona-qollanma", ch: [[0, "Kirish"], [10.1, "«Mehmonxonamni qo'shish»"], [19.0, "Talablar"], [29.3, "Mehmonxona haqida"], [48.9, "Qulayliklar"], [58.8, "Xona turlari"], [75.4, "Rasmlar"],
+    guide: { src: "gid-qollanma", v: "20261202b", ch: [[0, "Kirish"], [9.2, "«Gid bo'lish» tugmasi"], [17.5, "Talablar"], [27.9, "Siz haqingizda"], [42.7, "Narxlar"], [50.5, "Rasmlar"], [61.6, "Arizani yuborish"],
+      [71.6, "Kabinetga kirish"], [82.9, "Hujjatlar"], [92.0, "Tasdiqlangandan keyin"], [102.4, "Band kunlar"], [112.1, "Narxlaringiz"], [119.0, "Ma'lumotni o'zgartirish"], [131.8, "Yordam"]],
+      step: { req: 17.5, about: 27.9, rates: 42.7, photo: 50.5, login: 61.6, cabinet: 71.6, docs: 82.9, edit: 119.0 } },
+    hotel: { src: "mehmonxona-qollanma", v: "20261202", ch: [[0, "Kirish"], [10.1, "«Mehmonxonamni qo'shish»"], [19.0, "Talablar"], [29.3, "Mehmonxona haqida"], [48.9, "Qulayliklar"], [58.8, "Xona turlari"], [75.4, "Rasmlar"],
       [87.6, "Arizani yuborish"], [97.6, "Kabinetga kirish"], [108.9, "Telegram"], [115.5, "Xona rasmlari"], [127.5, "Qoidalar"], [134.8, "Band kunlar"], [142.6, "Ma'lumotni o'zgartirish"], [155.5, "Yordam"]],
       step: { req: 19.0, about: 29.3, amen: 48.9, rooms: 58.8, photo: 75.4, login: 87.6, cabinet: 97.6, edit: 142.6 } }
   };
   var KIND = "guide", CH, STEP, SRC, POSTER, TK;
-  function kind(k) { KIND = VIDS[k] ? k : "guide"; var v = VIDS[KIND]; CH = v.ch; STEP = v.step; SRC = BASE + "assets/video/" + v.src + ".mp4?v=20261202"; POSTER = BASE + "assets/video/" + v.src + ".jpg?v=20261202"; TK = KIND === "guide" ? "mn_gv_t" : "mn_gv_t_" + KIND; }
+  function kind(k) { KIND = VIDS[k] ? k : "guide"; var v = VIDS[KIND]; CH = v.ch; STEP = v.step; SRC = BASE + "assets/video/" + v.src + ".mp4?v=" + v.v; POSTER = BASE + "assets/video/" + v.src + ".jpg?v=" + v.v; TK = "mn_gv_t_" + KIND + v.v; }
   kind("guide");
   var lang = (document.documentElement.lang || "uz").slice(0, 2);
   var L = lang === "uz" ? "uz" : ["ru", "kk", "ky", "tg", "be", "uk"].indexOf(lang) > -1 ? "ru" : "en";
@@ -140,7 +140,7 @@
 
   // the card at the top of the guide join form + «▶ Video» buttons next to each part
   function card(k) {
-    k = VIDS[k] ? k : "guide"; var P = BASE + "assets/video/" + VIDS[k].src + ".jpg?v=20261202", a = ' data-gv-k="' + k + '"';
+    k = VIDS[k] ? k : "guide"; var P = BASE + "assets/video/" + VIDS[k].src + ".jpg?v=" + VIDS[k].v, a = ' data-gv-k="' + k + '"';
     return '<div class="gv-card" data-free><img src="' + P + '" alt="" data-gv-open="big"' + a + '><div><b>🎥 ' + esc(T.title + T.lang) + '</b><small>' + esc(T.sub) + '</small>' +
       '<div class="gv-btns"><button type="button" data-gv-open="big"' + a + '>' + esc(T.watch) + '</button><button type="button" class="gv-alt" data-gv-open="mini"' + a + '>' + esc(T.side) + '</button></div></div></div>';
   }
