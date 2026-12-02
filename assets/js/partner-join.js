@@ -77,10 +77,11 @@
       en: ["📲 Register via Telegram — easier", "The bot asks one question at a time: you reply and send photos — the card fills itself."] }[D.lang === "ru" ? "ru" : D.lang === "uz" ? "uz" : "en"];
     if (J.tg_reg) TGB = J.tg_reg;
     var f = '<form class="jf mf" id="jn-form" novalidate data-noreg><h3>' + esc(J.title[kind]) + '</h3>' +
+      (g && window.MNGV ? MNGV.card() : '') +
       '<a class="jf-tg" href="https://t.me/moviynomad_partners_bot?start=join" target="_blank" rel="noopener"><b>' + esc(TGB[0]) + '</b><small>' + esc(TGB[1]) + '</small></a>' +
       '<p class="jf-note">' + esc(J.note) + '</p>' +
-      '<details style="margin:0 0 14px"><summary style="cursor:pointer;font-weight:700;color:var(--navy)">' + esc(J.req_t) + ' (' + D.REQ[kind].length + ')' + '</summary><ol style="font-size:13.5px;line-height:1.5;margin:8px 0 0">' + D.REQ[kind].map(function (r) { return '<li>' + esc(r) + '</li>'; }).join("") + '</ol></details>' +
-      '<fieldset><legend>' + esc(J.sec_about) + '</legend><div class="mf-grid">' +
+      '<details style="margin:0 0 14px"><summary style="cursor:pointer;font-weight:700;color:var(--navy)">' + esc(J.req_t) + ' (' + D.REQ[kind].length + ')' + (g && window.MNGV ? MNGV.step("req") : '') + '</summary><ol style="font-size:13.5px;line-height:1.5;margin:8px 0 0">' + D.REQ[kind].map(function (r) { return '<li>' + esc(r) + '</li>'; }).join("") + '</ol></details>' +
+      '<fieldset><legend>' + esc(J.sec_about) + (g && window.MNGV ? MNGV.step("about") : '') + '</legend><div class="mf-grid">' +
       fld("name", J.name[kind], 1, "text", ' maxlength="120"') + fld("phone", J.phone, 1, "tel", ' maxlength="40" placeholder="+998"') + fld("telegram", J.tg, 1, "text", ' maxlength="64" placeholder="@username"') +
       fld("whatsapp", J.whatsapp, 0, "tel", ' maxlength="40" placeholder="+998"') + citySel(J.city) +
       (ho ? "" : cityChips(g ? J.works : J.cities, g)) +
@@ -93,7 +94,7 @@
       (ot ? fld("spec", J.spec, 1, "text", ' maxlength="60"') + fld("inn", J.inn, 0, "text", ' maxlength="30"') : "") +
       (ho || dr || g ? "" : fld("price_day", J.price[kind], 1, "number", ' min="1" max="5000"')) + fld("bio", J.bio[kind], 1, "textarea") +
       (ho ? fld("policies", J.policies, 0, "textarea") : "") + '</div></fieldset>' +
-      (g ? '<fieldset><legend>' + esc(J.sec_rates) + '</legend><p class="jf-note">' + esc(J.rates_note) + '</p><div class="mf-grid">' +
+      (g ? '<fieldset><legend>' + esc(J.sec_rates) + (g && window.MNGV ? MNGV.step("rates") : '') + '</legend><p class="jf-note">' + esc(J.rates_note) + '</p><div class="mf-grid">' +
         '<label class="mf-f"><span>' + esc(J.gcat) + '</span><select name="guide_cat">' + Object.keys(J.gcats).map(function (k) { return '<option value="' + k + '">' + esc(J.gcats[k]) + '</option>'; }).join("") + '</select></label>' +
         fld("price_day", J.r_full, 1, "number", ' min="1" max="5000"') + fld("r_half_day", J.r_half, 0, "number", ' min="0" max="5000"') + fld("r_extra_hour", J.r_hour, 0, "number", ' min="0" max="1000"') +
         fld("r_meet", J.r_meet, 0, "number", ' min="0" max="1000"') + fld("r_out_of_town", J.r_out, 0, "number", ' min="0" max="5000"') + fld("r_tour_day", J.r_tour, 0, "number", ' min="0" max="5000"') + fld("r_big_group", J.r_big, 0, "number", ' min="0" max="1000"') +
@@ -101,12 +102,12 @@
       (ho ? '<fieldset><legend>' + esc(J.sec_amen) + '</legend><div class="pchips jf-cities">' + Object.keys(J.amen).map(function (k) { return '<label><input type="checkbox" name="amen_x" value="' + k + '"> ' + esc(J.amen[k]) + '</label>'; }).join("") + '</div></fieldset>' : "") +
       (ho || dr ? '<fieldset><legend>' + esc(ho ? J.sec_rooms : J.sec_cars) + '</legend><p class="jf-note">' + esc(J.netto_note) + '</p><div class="jf-units" id="jf-units"></div>' +
         '<button type="button" class="btn btn--outline btn--sm" id="jf-add">' + esc(ho ? J.room_add : J.car_add) + '</button></fieldset>' : "") +
-      '<fieldset><legend>' + esc(J.sec_photo) + '</legend>' + slots.map(function (s) {
+      '<fieldset><legend>' + esc(J.sec_photo) + (g && window.MNGV ? MNGV.step("photo") : '') + '</legend>' + slots.map(function (s) {
         var t = J.ph[s[0]], hint = typeof t[1] === "string" ? t[1] : t[1][kind];
         return '<label class="jf-ph"><b>' + esc(t[0]) + ' *</b><small>' + esc(hint) + (s[1] > 1 ? ' — ' + esc(J.min) + ' ' + s[1] : '') + '</small>' +
           '<input type="file" accept="image/*" data-slot="' + s[0] + '" data-min="' + s[1] + '"' + (s[1] > 1 ? " multiple" : "") + '><span class="jf-cnt" data-cnt="' + s[0] + '">0 / ' + s[1] + '</span><span class="jf-thumbs" data-th="' + s[0] + '"></span></label>';
       }).join("") + '</fieldset>' +
-      '<fieldset><legend>' + esc(J.sec_login) + '</legend><div class="mf-grid">' + fld("email", J.email, 1, "email", ' maxlength="160" autocomplete="email"') +
+      '<fieldset><legend>' + esc(J.sec_login) + (g && window.MNGV ? MNGV.step("login") : '') + '</legend><div class="mf-grid">' + fld("email", J.email, 1, "email", ' maxlength="160" autocomplete="email"') +
       fld("password", J.pw_opt || J.password, 0, "password", ' minlength="8" maxlength="72" autocomplete="new-password"') + '</div><p class="jf-note" style="margin:6px 0 0">' + esc(J.login_note2 || J.login_note) + '</p></fieldset>' +
       '<label class="jf-agree"><input type="checkbox" name="a1" required> ' + esc(J.agree1) + '</label><label class="jf-agree"><input type="checkbox" name="a2" required> ' + esc(J.agree2) + '</label>' +
       '<div class="mf-msg" role="status"></div><div class="jf-prog"><i></i></div><button class="btn btn--gold" type="submit">' + esc(J.send) + '</button></form>';

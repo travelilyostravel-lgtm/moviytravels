@@ -93,7 +93,7 @@
     b.onchange = function () { L = this.value; try { localStorage.setItem("mn_plang", L); } catch (e) {} render(); };
     document.documentElement.lang = L; document.documentElement.dir = ["ar", "fa", "ur"].indexOf(L) > -1 ? "rtl" : "ltr";
   }
-  function help() { return '<div class="ag-help"><p class="p-sub">' + t("contactUs") + '</p><div class="p-actions"><a class="btn btn--outline btn--sm" target="_blank" rel="noopener" href="https://wa.me/' + WA + '">WhatsApp</a><a class="btn btn--outline btn--sm" target="_blank" rel="noopener" href="https://t.me/' + TG + '">Telegram</a></div></div>'; }
+  function help() { return '<div class="ag-help"><p class="p-sub">' + t("contactUs") + '</p><div class="p-actions"><a class="btn btn--outline btn--sm" target="_blank" rel="noopener" href="https://wa.me/' + WA + '">WhatsApp</a><a class="btn btn--outline btn--sm" target="_blank" rel="noopener" href="https://t.me/' + TG + '">Telegram</a>' + (window.MNGV ? '<button type="button" class="btn btn--outline btn--sm" data-gv-open="big" data-gv-t="92.2">' + MNGV.label + '</button>' : '') + '</div></div>'; }
 
   // ---------------------------------------------------------------- not logged in
   function authView(tab) {
