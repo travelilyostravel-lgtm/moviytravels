@@ -53,8 +53,8 @@
   var box, vid, shade, mode = "";
   function build() {
     if (box) return;
-    shade = document.createElement("div"); shade.id = "gv-shade"; document.body.appendChild(shade);
-    box = document.createElement("div"); box.id = "gv"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", T.title);
+    shade = document.createElement("div"); shade.id = "gv-shade"; shade.setAttribute("data-free", ""); document.body.appendChild(shade);
+    box = document.createElement("div"); box.id = "gv"; box.setAttribute("data-free", "");   // the site sign-in prompt never blocks the video box.setAttribute("role", "dialog"); box.setAttribute("aria-label", T.title);
     var pip = document.pictureInPictureEnabled || (document.createElement("video").webkitSupportsPresentationMode);
     box.innerHTML = '<div class="gv-bar"><b>🎥 ' + esc(T.title + T.lang) + '</b>' +
       '<button type="button" data-gv="size" aria-label="' + esc(T.big) + '" title="' + esc(T.big) + '">⤢</button>' +
@@ -124,10 +124,10 @@
 
   // the card at the top of the guide join form + «▶ Video» buttons next to each part
   function card() {
-    return '<div class="gv-card"><img src="' + POSTER + '" alt="" data-gv-open="big"><div><b>🎥 ' + esc(T.title + T.lang) + '</b><small>' + esc(T.sub) + '</small>' +
+    return '<div class="gv-card" data-free><img src="' + POSTER + '" alt="" data-gv-open="big"><div><b>🎥 ' + esc(T.title + T.lang) + '</b><small>' + esc(T.sub) + '</small>' +
       '<div class="gv-btns"><button type="button" data-gv-open="big">' + esc(T.watch) + '</button><button type="button" class="gv-alt" data-gv-open="mini">' + esc(T.side) + '</button></div></div></div>';
   }
-  function stepBtn(key) { return STEP[key] != null ? '<button type="button" class="gv-step" data-gv-step="' + key + '">' + esc(T.step) + '</button>' : ''; }
+  function stepBtn(key) { return STEP[key] != null ? '<button type="button" class="gv-step" data-free data-gv-step="' + key + '">' + esc(T.step) + '</button>' : ''; }
   document.addEventListener("click", function (e) {
     var o = e.target.closest && e.target.closest("[data-gv-open]");
     if (o) { e.preventDefault(); open(o.getAttribute("data-gv-open"), o.hasAttribute("data-gv-t") ? +o.getAttribute("data-gv-t") : null); return; }
@@ -138,7 +138,7 @@
   function hero() {
     var j = document.querySelector('.hero [data-join="guide"], .page-hero [data-join="guide"], main [data-join="guide"]');
     if (!j || document.querySelector(".gv-hero")) return;
-    var b = document.createElement("button"); b.type = "button"; b.className = (j.className || "btn") + " gv-hero"; b.setAttribute("data-gv-open", "big"); b.setAttribute("data-gv-t", "0"); b.textContent = T.hero;
+    var b = document.createElement("button"); b.type = "button"; b.className = (j.className || "btn") + " gv-hero"; b.setAttribute("data-gv-open", "big"); b.setAttribute("data-free", ""); b.setAttribute("data-gv-t", "0"); b.textContent = T.hero;
     j.parentNode.insertBefore(b, j.nextSibling);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hero); else hero();
