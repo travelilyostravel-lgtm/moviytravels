@@ -1,4 +1,4 @@
-/* Moviy Nomad — video guide «Gid kartochkasini to'ldirish» (2026-12-02).
+/* Moviy Nomad — video guides «Gid kartochkasini to'ldirish» and «Mehmonxonani saytga qo'shish» (2026-12-02).
    Simple words:
    * A guide can watch the 3-minute video big, or open it in a small floating window and fill the form at the same time.
    * The small window can be moved with the finger / mouse, made big or small, paused, and closed. It stays on top of the form.
@@ -8,18 +8,25 @@
 (function () {
   if (window.MNGV) return;
   var BASE = (function () { var s = document.currentScript && document.currentScript.src; return s ? s.replace(/assets\/js\/guide-video\.js.*$/, "") : "/"; })();
-  var SRC = BASE + "assets/video/gid-qollanma.mp4?v=20261202", POSTER = BASE + "assets/video/gid-qollanma.jpg?v=20261202";
+  // two videos: guides and hotels. Each has its own chapters, «▶ Video» steps and remembered place.
+  var VIDS = {
+    guide: { src: "gid-qollanma", ch: [[0, "Kirish"], [10.7, "«Gid bo'lish» tugmasi"], [19.6, "Talablar"], [32.6, "Siz haqingizda"], [53.4, "Narxlar"], [64.7, "Rasmlar"], [76.2, "Arizani yuborish"],
+      [92.2, "Kabinetga kirish"], [106.2, "Hujjatlar"], [116.9, "Tasdiqlangandan keyin"], [126.0, "Band kunlar"], [133.5, "Narxlaringiz"], [141.2, "Ma'lumotni o'zgartirish"], [158.7, "Yordam"]],
+      step: { req: 19.6, about: 32.6, rates: 53.4, photo: 64.7, login: 76.2, cabinet: 92.2, docs: 106.2, edit: 141.2 } },
+    hotel: { src: "mehmonxona-qollanma", ch: [[0, "Kirish"], [10.1, "«Mehmonxonamni qo'shish»"], [19.0, "Talablar"], [29.3, "Mehmonxona haqida"], [48.9, "Qulayliklar"], [58.8, "Xona turlari"], [75.4, "Rasmlar"],
+      [87.6, "Arizani yuborish"], [97.6, "Kabinetga kirish"], [108.9, "Telegram"], [115.5, "Xona rasmlari"], [127.5, "Qoidalar"], [134.8, "Band kunlar"], [142.6, "Ma'lumotni o'zgartirish"], [155.5, "Yordam"]],
+      step: { req: 19.0, about: 29.3, amen: 48.9, rooms: 58.8, photo: 75.4, login: 87.6, cabinet: 97.6, edit: 142.6 } }
+  };
+  var KIND = "guide", CH, STEP, SRC, POSTER, TK;
+  function kind(k) { KIND = VIDS[k] ? k : "guide"; var v = VIDS[KIND]; CH = v.ch; STEP = v.step; SRC = BASE + "assets/video/" + v.src + ".mp4?v=20261202"; POSTER = BASE + "assets/video/" + v.src + ".jpg?v=20261202"; TK = KIND === "guide" ? "mn_gv_t" : "mn_gv_t_" + KIND; }
+  kind("guide");
   var lang = (document.documentElement.lang || "uz").slice(0, 2);
   var L = lang === "uz" ? "uz" : ["ru", "kk", "ky", "tg", "be", "uk"].indexOf(lang) > -1 ? "ru" : "en";
   var T = {
-    uz: { title: "Video qo'llanma", sub: "3 daqiqa · har bir qadam ko'rsatilgan", watch: "▶ Ko'rish", side: "▶ Ko'rib turib to'ldirish", step: "▶ Video", big: "Kattalashtirish", small: "Kichraytirish", pip: "Alohida oynada", close: "Yopish", ch: "Qadamlar", lang: "", hero: "🎥 Qanday ro'yxatdan o'tish (video)", hint: "Oynani barmoq bilan surib, istalgan joyga qo'ying. To'xtatib, qayta ko'rib to'ldiravering.", cab: "🎥 Video qo'llanma" },
-    ru: { title: "Видео-инструкция", sub: "3 минуты · каждый шаг на экране", watch: "▶ Смотреть", side: "▶ Смотреть и заполнять", step: "▶ Видео", big: "Увеличить", small: "Уменьшить", pip: "В отдельном окне", close: "Закрыть", ch: "Шаги", lang: " (на узбекском)", hero: "🎥 Как зарегистрироваться (видео)", hint: "Окно можно перетащить пальцем. Ставьте на паузу и заполняйте по шагам.", cab: "🎥 Видео-инструкция" },
-    en: { title: "Video guide", sub: "3 min · every step on screen", watch: "▶ Watch", side: "▶ Watch while filling", step: "▶ Video", big: "Enlarge", small: "Make small", pip: "Separate window", close: "Close", ch: "Steps", lang: " (in Uzbek)", hero: "🎥 How to register (video)", hint: "Drag the window anywhere. Pause and fill the form step by step.", cab: "🎥 Video guide" }
+    uz: { title: "Video qo'llanma", sub: "3 daqiqa · har bir qadam ko'rsatilgan", watch: "▶ Ko'rish", side: "▶ Ko'rib turib to'ldirish", step: "▶ Video", big: "Kattalashtirish", small: "Kichraytirish", pip: "Alohida oynada", close: "Yopish", ch: "Qadamlar", lang: "", hero: "🎥 Qanday ro'yxatdan o'tish (video)", hero_h: "🎥 Mehmonxonani qanday qo'shish (video)", hint: "Oynani barmoq bilan surib, istalgan joyga qo'ying. To'xtatib, qayta ko'rib to'ldiravering.", cab: "🎥 Video qo'llanma" },
+    ru: { title: "Видео-инструкция", sub: "3 минуты · каждый шаг на экране", watch: "▶ Смотреть", side: "▶ Смотреть и заполнять", step: "▶ Видео", big: "Увеличить", small: "Уменьшить", pip: "В отдельном окне", close: "Закрыть", ch: "Шаги", lang: " (на узбекском)", hero: "🎥 Как зарегистрироваться (видео)", hero_h: "🎥 Как добавить гостиницу (видео)", hint: "Окно можно перетащить пальцем. Ставьте на паузу и заполняйте по шагам.", cab: "🎥 Видео-инструкция" },
+    en: { title: "Video guide", sub: "3 min · every step on screen", watch: "▶ Watch", side: "▶ Watch while filling", step: "▶ Video", big: "Enlarge", small: "Make small", pip: "Separate window", close: "Close", ch: "Steps", lang: " (in Uzbek)", hero: "🎥 How to register (video)", hero_h: "🎥 How to add your hotel (video)", hint: "Drag the window anywhere. Pause and fill the form step by step.", cab: "🎥 Video guide" }
   }[L];
-  // chapters = start of each scene in the video (seconds)
-  var CH = [[0, "Kirish"], [10.7, "«Gid bo'lish» tugmasi"], [19.6, "Talablar"], [32.6, "Siz haqingizda"], [53.4, "Narxlar"], [64.7, "Rasmlar"], [76.2, "Arizani yuborish"],
-    [92.2, "Kabinetga kirish"], [106.2, "Hujjatlar"], [116.9, "Tasdiqlangandan keyin"], [126.0, "Band kunlar"], [133.5, "Narxlaringiz"], [141.2, "Ma'lumotni o'zgartirish"], [158.7, "Yordam"]];
-  var STEP = { req: 19.6, about: 32.6, rates: 53.4, photo: 64.7, login: 76.2, cabinet: 92.2, docs: 106.2, edit: 141.2 };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function fmt(s) { s = Math.floor(s); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -60,9 +67,9 @@
       '<button type="button" data-gv="size" aria-label="' + esc(T.big) + '" title="' + esc(T.big) + '">⤢</button>' +
       (pip ? '<button type="button" data-gv="pip" aria-label="' + esc(T.pip) + '" title="' + esc(T.pip) + '">⧉</button>' : '') +
       '<button type="button" data-gv="close" aria-label="' + esc(T.close) + '" title="' + esc(T.close) + '">✕</button></div>' +
-      '<video playsinline webkit-playsinline controls preload="metadata" poster="' + POSTER + '" src="' + SRC + '"></video>' +
+      '<video playsinline webkit-playsinline controls preload="metadata"></video>' +
       '<div class="gv-hint">' + esc(T.hint) + '</div>' +
-      '<div class="gv-ch" role="tablist" aria-label="' + esc(T.ch) + '">' + CH.map(function (c) { return '<button type="button" data-t="' + c[0] + '">' + fmt(c[0]) + ' ' + esc(c[1]) + '</button>'; }).join("") + '</div>';
+      '<div class="gv-ch" role="tablist" aria-label="' + esc(T.ch) + '"></div>';
     document.body.appendChild(box);
     vid = box.querySelector("video");
     box.querySelector('[data-gv="close"]').onclick = close;
@@ -74,15 +81,23 @@
     };
     vid.addEventListener("leavepictureinpicture", function () { show("mini"); });
     shade.onclick = function () { show("mini"); };
-    box.querySelectorAll(".gv-ch [data-t]").forEach(function (b) { b.onclick = function () { seek(+b.dataset.t); }; });
+    box.querySelector(".gv-ch").onclick = function (e) { var b = e.target.closest("[data-t]"); if (b) seek(+b.dataset.t); };
+    load();
     vid.addEventListener("timeupdate", function () {
-      if (Math.floor(vid.currentTime) % 2 === 0) ls("mn_gv_t", String(vid.currentTime));
+      if (Math.floor(vid.currentTime) % 2 === 0) ls(TK, String(vid.currentTime));
       var t = vid.currentTime, on = 0; CH.forEach(function (c, i) { if (t >= c[0] - 0.2) on = i; });
       box.querySelectorAll(".gv-ch [data-t]").forEach(function (b, i) { b.classList.toggle("is-on", i === on); });
     });
-    vid.addEventListener("ended", function () { ls("mn_gv_t", "0"); });
+    vid.addEventListener("ended", function () { ls(TK, "0"); });
     drag();
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && mode === "big") show("mini"); });
+  }
+  // put the chosen video (guide or hotel) into the window
+  var loaded = "";
+  function load() {
+    if (loaded === KIND) return; loaded = KIND;
+    vid.pause(); vid.poster = POSTER; vid.src = SRC;
+    box.querySelector(".gv-ch").innerHTML = CH.map(function (c) { return '<button type="button" data-t="' + c[0] + '">' + fmt(c[0]) + ' ' + esc(c[1]) + '</button>'; }).join("");
   }
   // move the small window with the finger / mouse; it remembers where it was put
   function drag() {
@@ -108,39 +123,42 @@
     box.style.top = (innerWidth < 700 ? 70 : Math.max(70, innerHeight - box.getBoundingClientRect().height - 16)) + "px";
   }
   function show(m) {
-    build(); mode = m;
+    build(); load(); mode = m;
     box.classList.add("is-on"); box.classList.toggle("is-big", m === "big"); box.classList.toggle("is-mini", m === "mini");
     shade.classList.toggle("is-on", m === "big");
     if (m === "mini") { box.style.transform = ""; place(); }
     var sb = box.querySelector('[data-gv="size"]'); sb.textContent = m === "big" ? "⤡" : "⤢"; sb.title = sb.ariaLabel = m === "big" ? T.small : T.big;
   }
   function seek(t) { build(); var go = function () { try { vid.currentTime = t; } catch (e) {} vid.play().catch(function () {}); }; if (vid.readyState >= 1) go(); else vid.addEventListener("loadedmetadata", go, { once: true }); }
-  function open(m, t) {
+  function open(m, t, k) {
+    if (k) kind(k);
     show(m || "big");
     if (t != null) seek(t);
-    else { var s = +(ls("mn_gv_t") || 0); if (s > 3 && s < 180 && !vid.currentTime) { vid.addEventListener("loadedmetadata", function () { vid.currentTime = s; }, { once: true }); } vid.play().catch(function () {}); }
+    else { var s = +(ls(TK) || 0); if (s > 3 && s < 185 && !vid.currentTime) { vid.addEventListener("loadedmetadata", function () { vid.currentTime = s; }, { once: true }); } vid.play().catch(function () {}); }
   }
   function close() { if (!box) return; vid.pause(); box.classList.remove("is-on"); shade.classList.remove("is-on"); mode = ""; }
 
   // the card at the top of the guide join form + «▶ Video» buttons next to each part
-  function card() {
-    return '<div class="gv-card" data-free><img src="' + POSTER + '" alt="" data-gv-open="big"><div><b>🎥 ' + esc(T.title + T.lang) + '</b><small>' + esc(T.sub) + '</small>' +
-      '<div class="gv-btns"><button type="button" data-gv-open="big">' + esc(T.watch) + '</button><button type="button" class="gv-alt" data-gv-open="mini">' + esc(T.side) + '</button></div></div></div>';
+  function card(k) {
+    k = VIDS[k] ? k : "guide"; var P = BASE + "assets/video/" + VIDS[k].src + ".jpg?v=20261202", a = ' data-gv-k="' + k + '"';
+    return '<div class="gv-card" data-free><img src="' + P + '" alt="" data-gv-open="big"' + a + '><div><b>🎥 ' + esc(T.title + T.lang) + '</b><small>' + esc(T.sub) + '</small>' +
+      '<div class="gv-btns"><button type="button" data-gv-open="big"' + a + '>' + esc(T.watch) + '</button><button type="button" class="gv-alt" data-gv-open="mini"' + a + '>' + esc(T.side) + '</button></div></div></div>';
   }
-  function stepBtn(key) { return STEP[key] != null ? '<button type="button" class="gv-step" data-free data-gv-step="' + key + '">' + esc(T.step) + '</button>' : ''; }
+  function stepBtn(key, k) { k = VIDS[k] ? k : "guide"; return VIDS[k].step[key] != null ? '<button type="button" class="gv-step" data-free data-gv-k="' + k + '" data-gv-step="' + key + '">' + esc(T.step) + '</button>' : ''; }
   document.addEventListener("click", function (e) {
     var o = e.target.closest && e.target.closest("[data-gv-open]");
-    if (o) { e.preventDefault(); open(o.getAttribute("data-gv-open"), o.hasAttribute("data-gv-t") ? +o.getAttribute("data-gv-t") : null); return; }
+    if (o) { e.preventDefault(); open(o.getAttribute("data-gv-open"), o.hasAttribute("data-gv-t") ? +o.getAttribute("data-gv-t") : null, o.getAttribute("data-gv-k")); return; }
     var s = e.target.closest && e.target.closest("[data-gv-step]");
-    if (s) { e.preventDefault(); open(mode === "big" ? "big" : "mini", STEP[s.getAttribute("data-gv-step")]); }
+    if (s) { e.preventDefault(); kind(s.getAttribute("data-gv-k")); open(mode === "big" ? "big" : "mini", STEP[s.getAttribute("data-gv-step")]); }
   });
   // guides page: a «how to register (video)» button next to «Gid bo'lish» in the top part of the page
   function hero() {
-    var j = document.querySelector('.hero [data-join="guide"], .page-hero [data-join="guide"], main [data-join="guide"]');
+    var j = document.querySelector('.hero [data-join="guide"], .page-hero [data-join="guide"], main [data-join="guide"]'), k = "guide";
+    if (!j) { j = document.querySelector('.hero [data-join="hotel"], .page-hero [data-join="hotel"], main [data-join="hotel"]'); k = "hotel"; }
     if (!j || document.querySelector(".gv-hero")) return;
-    var b = document.createElement("button"); b.type = "button"; b.className = (j.className || "btn") + " gv-hero"; b.setAttribute("data-gv-open", "big"); b.setAttribute("data-free", ""); b.setAttribute("data-gv-t", "0"); b.textContent = T.hero;
+    var b = document.createElement("button"); b.type = "button"; b.className = (j.className || "btn") + " gv-hero"; b.setAttribute("data-gv-open", "big"); b.setAttribute("data-gv-k", k); b.setAttribute("data-free", ""); b.setAttribute("data-gv-t", "0"); b.textContent = k === "hotel" ? T.hero_h : T.hero;
     j.parentNode.insertBefore(b, j.nextSibling);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hero); else hero();
-  window.MNGV = { open: open, close: close, card: card, step: stepBtn, label: T.cab, STEP: STEP };
+  window.MNGV = { open: open, close: close, card: card, step: stepBtn, label: T.cab, kinds: VIDS };
 })();

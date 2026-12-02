@@ -93,7 +93,7 @@
     b.onchange = function () { L = this.value; try { localStorage.setItem("mn_plang", L); } catch (e) {} render(); };
     document.documentElement.lang = L; document.documentElement.dir = ["ar", "fa", "ur"].indexOf(L) > -1 ? "rtl" : "ltr";
   }
-  function help() { return '<div class="ag-help"><p class="p-sub">' + t("contactUs") + '</p><div class="p-actions"><a class="btn btn--outline btn--sm" target="_blank" rel="noopener" href="https://wa.me/' + WA + '">WhatsApp</a><a class="btn btn--outline btn--sm" target="_blank" rel="noopener" href="https://t.me/' + TG + '">Telegram</a>' + (window.MNGV ? '<button type="button" class="btn btn--outline btn--sm" data-gv-open="big" data-gv-t="92.2">' + MNGV.label + '</button>' : '') + '</div></div>'; }
+  function help(k) { return '<div class="ag-help"><p class="p-sub">' + t("contactUs") + '</p><div class="p-actions"><a class="btn btn--outline btn--sm" target="_blank" rel="noopener" href="https://wa.me/' + WA + '">WhatsApp</a><a class="btn btn--outline btn--sm" target="_blank" rel="noopener" href="https://t.me/' + TG + '">Telegram</a>' + (window.MNGV ? (k ? [k] : ["guide", "hotel"]).filter(function (x) { return MNGV.kinds[x]; }).map(function (x) { return '<button type="button" class="btn btn--outline btn--sm" data-gv-open="big" data-gv-k="' + x + '" data-gv-t="' + MNGV.kinds[x].step.cabinet + '">' + MNGV.label + (k ? '' : ' · ' + esc(t("kinds")[x])) + '</button>'; }).join("") : '') + '</div></div>'; }
 
   // ---------------------------------------------------------------- not logged in
   function authView(tab) {
@@ -463,7 +463,7 @@
       else h += '<div class="p-card"><h2>' + t("approved") + '</h2><p class="p-sub">' + t("approvedTxt") + '</p><div class="kv"><div><small>' + t("rating") + '</small><b>' + (p.reviews_count ? "★ " + Number(p.rating).toFixed(1) + " · " + p.reviews_count + " " + t("reviews") : "—") + '</b></div><div><small>' + t("trips") + '</small><b>' + (p.trips_count || 0) + '</b></div><div><small>' + t("stats") + '</small><b>' + (p.views_count || 0) + ' · ' + (p.likes_count || 0) + ' · ' + (p.shares_count || 0) + '</b></div></div></div>';
       h += await payBlock() + inv + calCard() + profileForm() + await histBlock() + await docsBlock() + pwBlock();
     }
-    box.innerHTML = h + grpBlock() + '<div class="p-card">' + help() + '</div>';
+    box.innerHTML = h + grpBlock() + '<div class="p-card">' + help(p.kind) + '</div>';
     if ($("#f-prof")) bindProfile();
     if ($("#p-cal")) bindCal();
     if ($("#d-up")) bindDocs();
