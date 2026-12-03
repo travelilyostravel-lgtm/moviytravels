@@ -304,9 +304,7 @@ def render(lang):
         <p class="hero__sub">{e(t["hero_sub"])}</p>
         {videos.hero_button(lang)}
         <div class="hero__actions">
-          <a class="btn btn--wa" href="{wa}" data-wa target="_blank" rel="noopener">{ICON["wa"]}{e(t["btn_wa"])}</a>
-          <a class="btn btn--tg" href="{tg}" target="_blank" rel="noopener">{ICON["tg"]}{e(t["btn_tg"])}</a>
-          <a class="btn btn--ig" href="{ig}" target="_blank" rel="noopener">{ICON["ig"]}Instagram</a>
+          <button type="button" class="btn btn--gold" data-contact>{e(t["fab"])} →</button>
         </div>
         <div class="chips">{chips}</div>
         <div class="hcount" id="hcount" hidden>{"".join(f'<span class="hcount__i hcount__i--{k}"{(" ") }>{"<i class=\"hcount__dot\" aria-hidden=\"true\"></i>" if k == "o" else ""}<b data-hc="{k}">0</b> <small>{e(lbl)}</small></span>' for k, lbl in zip("vuo", HC.get(lang, HC["en"])))}</div>
@@ -361,12 +359,6 @@ def render(lang):
     <div class="container">
       <div class="cta reveal">
         <div><h2>{e(t["cta_title"])}</h2><p>{e(t["cta_sub"])}</p></div>
-        <div class="cta__actions">
-          <a class="btn btn--wa" href="{wa}" data-wa target="_blank" rel="noopener">{ICON["wa"]}{e(t["btn_wa"])}</a>
-          <a class="btn btn--tg" href="{tg}" target="_blank" rel="noopener">{ICON["tg"]}{e(t["btn_tg"])}</a>
-          <a class="btn btn--ig" href="{ig}" target="_blank" rel="noopener">{ICON["ig"]}Instagram</a>
-        </div>
-        <p class="cta__phone"><a href="{tel}">{ICON["phone"]}<span dir="ltr">{e(cfg.get("phone",""))}</span></a> · {e(cfg.get("manager",""))}</p>
         {pages.managers_html(ICON)}
       </div>
     </div>
