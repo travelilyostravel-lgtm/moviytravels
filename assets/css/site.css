@@ -1774,3 +1774,33 @@ html.mn-lock,html.mn-lock body{overflow:hidden}
 #contact .mgr__b span{overflow:hidden;text-overflow:ellipsis}
 #contact .mgr__b svg{width:14px;height:14px;flex:none}
 #contact .opt--tel strong{font-size:11.5px;letter-spacing:-.2px}
+
+/* ================= 03.12.2026 — Premium shrift va ranglar =================
+   Sarlavhalar: Playfair Display (nafis serif). Matn va tugmalar: Inter.
+   Ranglar: chuqur to'q ko'k + shampan oltin + iliq qum. */
+:root{
+  --navy:#0f2c4c; --navy-2:#163a62; --navy-3:#0a1f37;
+  --sky:#2b87a8; --sky-soft:#dcecf2;
+  --gold:#c9a45c; --gold-dark:#a8843f;
+  --sand:#f8f5ee; --ink:#13243a; --muted:#5f6b7a; --line:#e7e1d6;
+  --font-display:"Playfair Display",Georgia,"Times New Roman",serif;
+  --font-head:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+body{font-size:16px;line-height:1.65;letter-spacing:-.003em}
+h1,h2,.section-head h2,.mtours .section-head h2,.cta h2{font-family:var(--font-display);font-weight:600;letter-spacing:-.012em}
+h1{font-weight:600}
+h3,h4{font-family:var(--font-head);font-weight:600;letter-spacing:-.01em}
+.btn{font-family:var(--font-head);font-weight:600;letter-spacing:.005em}
+.eyebrow{font-family:var(--font-head);font-weight:600;letter-spacing:.2em;color:var(--gold-dark)}
+.section-head p{font-size:17px}
+/* tillar: Playfair bu yozuvlarni qo'llamaydi — ularning o'z shrifti qoladi */
+html[lang="ar"]{--font-display:"Tajawal",system-ui,sans-serif}
+html[lang="fa"]{--font-display:"Vazirmatn",system-ui,sans-serif}
+html[lang="ur"]{--font-display:"Noto Naskh Arabic",system-ui,serif}
+html[lang="hy"]{--font-display:"Noto Sans Armenian",sans-serif}
+html[lang="ka"]{--font-display:"Noto Sans Georgian",sans-serif}
+html[lang="zh"]{--font-head:"Inter","Noto Sans SC",sans-serif;--font-display:"Noto Sans SC",sans-serif}
+html[lang="hi"]{--font-head:"Inter","Noto Sans Devanagari",sans-serif;--font-display:"Noto Sans Devanagari",sans-serif}
+html[lang="ko"]{--font-head:"Inter","Noto Sans KR",sans-serif;--font-display:"Noto Sans KR",sans-serif}
+html[lang="ja"]{--font-head:"Inter","Noto Sans JP",sans-serif;--font-display:"Noto Sans JP",sans-serif}
