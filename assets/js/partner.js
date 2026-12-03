@@ -54,6 +54,8 @@
     }
   };
   var LANGS = ["English", "Русский", "O'zbek", "Türkçe", "Deutsch", "Français", "Español", "Italiano", "العربية", "中文", "한국어", "日本語", "हिन्दी", "Svenska"];
+  var LANG_ALIAS = { english: "English", russian: "Русский", uzbek: "O'zbek", turkish: "Türkçe", german: "Deutsch", french: "Français", spanish: "Español", italian: "Italiano", arabic: "العربية", chinese: "中文", korean: "한국어", japanese: "日本語", hindi: "हिन्दी", swedish: "Svenska" };
+  function normLangs(a) { var out = []; (a || []).forEach(function (x) { var v = String(x || "").replace(/^[^A-Za-zА-яЁёÀ-ž\u0600-\u06FF\u0900-\u097F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF']+/, "").trim(); v = LANG_ALIAS[v.toLowerCase()] || v; if (v && out.indexOf(v) < 0) out.push(v); }); return out; }
   var SPEC = ["History", "Culture", "Architecture", "Food", "Nature", "Photography", "Shopping", "Religion", "Adventure", "Family"];
   // 25.11.2026: e-mail code login, optional password, rooms / vehicles
   Object.assign(D.uz, { codeTab: "E-mail kodi", passTab: "Parol", codeSend: "Kod yuborish", codeSent: "E-mailingizga kirish kodi va havola yuborildi. Kodni yozing yoki xatdagi havolani bosing.", code: "Koddagi raqamlar", codeOk: "Kirish",
@@ -452,6 +454,9 @@
     if (!me.user) return authView(location.hash === "#reg" ? "reg" : "login");
     var r = await sb.from("partners").select("*").eq("user_id", me.user.id).maybeSingle();
     me.partner = r.data;
+    // 03.12.2026: the Telegram bot saves languages in English ("Russian", "Uzbek"…); the cabinet checkboxes use native names.
+    // Without this, opening the cabinet unticks them and the next saved change drops every language except English.
+    if (me.partner && Array.isArray(me.partner.languages)) me.partner.languages = normLangs(me.partner.languages);
     if (!me.partner) { box.innerHTML = '<div class="p-card"><h2>' + t("title") + '</h2><p class="p-sub">' + esc(me.user.email) + '</p><p>' + t("notP") + '</p>' + help() + '</div>'; return; }
     var p = me.partner, h = '';
     me.pending = null;
