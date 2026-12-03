@@ -403,11 +403,7 @@ def render(lang):
   </div>
 </footer>
 
-<div class="sbar" aria-label="{e(U["contact_us"])}">
-  <a class="sbar__wa" href="{wa}" data-wa target="_blank" rel="noopener" aria-label="WhatsApp">{ICON["wa"]}</a>
-  <a class="sbar__tg" href="{tg}" target="_blank" rel="noopener" aria-label="Telegram">{ICON["tg"]}</a>
-  <a class="sbar__ig" href="{ig}" target="_blank" rel="noopener" aria-label="Instagram">{ICON["ig"]}</a>
-</div>
+<!-- 03.12.2026: chetdagi WhatsApp/Telegram/Instagram tugmalari olib tashlandi — faqat «Bog'lanish» tugmasi qoldi -->
 
 <button class="fab" data-contact aria-label="{e(t["fab"])}"><img class="fab__girl" src="{A}img/ui/sticker-agent.svg" alt="Moviy Nomad" width="56" height="56"><span>{e(t["fab"])}</span></button>
 
