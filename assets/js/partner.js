@@ -15,7 +15,7 @@
       send: "Ro'yxatdan o'tish", done: "Tayyor! Endi kiring va hujjatlaringizni yuklang.",
       pending: "Arizangiz tekshirilmoqda", pendingTxt: "Hujjatlaringizni yuklang (litsenziya/guvohnoma, pasport yoki ID, transport uchun texpasport, mehmonxona uchun sertifikat). Odatda 1–2 ish kunida tekshiramiz.",
       rejected: "Ariza rad etildi", paused: "Profilingiz vaqtincha yopilgan", contactUs: "Savol bo'lsa menejerga yozing:",
-      docs: "Hujjatlar", docKind: "Hujjat turi", docKinds: { license: "Litsenziya / guvohnoma", id: "Pasport / ID", car: "Texpasport", cert: "Sertifikat", other: "Boshqa" }, file: "Fayl (PDF yoki rasm)", upload: "Yuklash",
+      docs: "Hujjatlar", docKind: "Hujjat turi", docKinds: { license: "Litsenziya / guvohnoma", id: "Pasport / ID", car: "Texpasport", registration: "Davlat ro'yxatidan o'tganlik guvohnomasi", insurance: "Sug'urta polisi", cert: "Sertifikat", other: "Boshqa" }, file: "Fayl (PDF yoki rasm)", upload: "Yuklash",
       approved: "Profilingiz tasdiqlangan ✅", approvedTxt: "Ma'lumotlarni to'ldiring va saqlang — saytda shu ko'rinishda chiqadi.",
       profile: "Profil", photo: "Asosiy rasm", gallery: "Qo'shimcha rasmlar", tripPh: "Sayyohlar bilan rasmlar (kamida 10 ta)", tripHint: "Faqat sayyohlar roziligi bilan. Saytdagi galereyangizda chiqadi. Rasm ustidagi × — o'chirish.", bio: "O'zingiz haqingizda (inglizcha yozsangiz yaxshi — mijozlar chet ellik)",
       cities: "Qaysi shaharlarda ishlaysiz (vergul bilan)", langs: "Tillar", spec: "Yo'nalishlar", price: "Narx, USD", perDay: "kuniga", perNight: "bir kechaga", priceNote: "Narx izohi (masalan: 8 soat, yoqilg'i bilan)",
@@ -39,7 +39,7 @@
       send: "Зарегистрироваться", done: "Готово! Теперь войдите и загрузите документы.",
       pending: "Заявка на проверке", pendingTxt: "Загрузите документы (лицензия/удостоверение, паспорт или ID, техпаспорт для транспорта, сертификат для гостиницы). Обычно проверяем за 1–2 рабочих дня.",
       rejected: "Заявка отклонена", paused: "Профиль временно скрыт", contactUs: "Вопросы — пишите менеджеру:",
-      docs: "Документы", docKind: "Тип документа", docKinds: { license: "Лицензия / удостоверение", id: "Паспорт / ID", car: "Техпаспорт", cert: "Сертификат", other: "Другое" }, file: "Файл (PDF или фото)", upload: "Загрузить",
+      docs: "Документы", docKind: "Тип документа", docKinds: { license: "Лицензия / удостоверение", id: "Паспорт / ID", car: "Техпаспорт", registration: "Свидетельство о госрегистрации", insurance: "Страховой полис", cert: "Сертификат", other: "Другое" }, file: "Файл (PDF или фото)", upload: "Загрузить",
       approved: "Профиль подтверждён ✅", approvedTxt: "Заполните данные и сохраните — так вас увидят на сайте.",
       profile: "Профиль", photo: "Главное фото", gallery: "Дополнительные фото", tripPh: "Фото с туристами (минимум 10)", tripHint: "Только с согласия туристов. Показываются в вашей галерее на сайте. × на фото — удалить.", bio: "О себе (лучше по-английски — клиенты иностранцы)",
       cities: "В каких городах работаете (через запятую)", langs: "Языки", spec: "Направления", price: "Цена, USD", perDay: "в день", perNight: "за ночь", priceNote: "Пояснение к цене (например: 8 часов, с топливом)",
@@ -525,7 +525,15 @@
   async function fixBlock() {
     var r = await sb.rpc("partner_my_fix"); var f = r.data; if (!f) return "";
     var X = FIXL[L] || ((window.MNP_TX || {})[L] || {}).F || FIXL.uz, miss = f.missing || [];
-    var lab = function (c) { var m = /^(pub|trip):(\d+)\/(\d+)$/.exec(c); return m ? X[m[1]] + ": " + m[2] + " / " + X.atleast + " " + m[3] : (X[c] || c); };
+    // 06.12.2026: transport — techpassport, interior / boot photos, company papers, vehicle standard, and defects the admin noted
+    var XT = L === "ru" ? { tech_doc: "Фото техпаспорта", salon: "Фото салона (передние и задние сиденья)", trunk: "Фото багажника (пустой и чистый)", reg_doc: "Свидетельство о госрегистрации компании",
+        ins_doc: "Страховой полис", inn: "ИНН компании", email: "E-mail компании", old_car: "Машина не соответствует стандарту (старше 2012 г., микроавтобус / автобус — 2010 г., или Matiz, Tico, Damas, Labo) — удалите или замените её", note: "Недостаток" }
+      : { tech_doc: "Texpasport rasmi", salon: "Salon rasmlari (old va orqa o'rindiqlar)", trunk: "Bagaj rasmi (bo'sh va toza)", reg_doc: "Kompaniyaning davlat ro'yxatidan o'tganlik guvohnomasi",
+        ins_doc: "Sug'urta polisi", inn: "Kompaniya STIR (INN)", email: "Kompaniya e-maili", old_car: "Mashina standartga to'g'ri kelmaydi (2012-yildan eski, mikroavtobus / avtobus 2010-yildan, yoki Matiz, Tico, Damas, Labo) — o'chiring yoki almashtiring", note: "Kamchilik" };
+    var lab = function (c) {
+      if (/^note:/.test(c)) return XT.note + ": " + c.slice(5);
+      var m = /^(pub|trip|salon):(\d+)\/(\d+)$/.exec(c); if (m) return (m[1] === "salon" ? XT.salon : X[m[1]]) + ": " + m[2] + " / " + X.atleast + " " + m[3];
+      return X[c] || XT[c] || c; };
     var list = miss.length ? '<ul class="pdocs">' + miss.map(function (c) { return '<li style="color:#b4541b">❌ ' + esc(lab(c)) + '</li>'; }).join("") + '</ul>' : '<p style="color:#23794a"><b>' + X.ok + '</b></p>';
     if (f.auto_paused) return '<div class="p-card" style="border:2px solid #efa5a5;background:#fff6f6"><h2>' + X.off + '</h2><p>' + X.offSub + '</p>' + list + '</div>';
     var dl = new Date(f.deadline), days = Math.ceil((dl - new Date()) / 864e5);

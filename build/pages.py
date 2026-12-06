@@ -440,7 +440,8 @@ def render_partners(lang, icon, logo, font, names, kind=""):
             f'<div class="pt-top" id="pt-top" hidden></div><div class="pt-grid" id="pt-grid"><p class="pt-empty">…</p></div><p class="pt-rules">ℹ️ {e(PT["rules"])}</p></div></section>'
             f'<section class="section section--sand section--tight"><div class="container"><div class="how">{how}</div>'
             f'<div class="pt-why"><h2 class="h2c">{e(PT["why_t"])}</h2><ul>{why}</ul></div></div></section>' + join + modal + jmodal)
-    jdata = {"lang": jl, "kind": kind, "J": JT, "group": CONFIG.get("partner_group", ""), "REQ": {k: join_i18n.req(lang, k) for k in join_i18n.SLOTS}, "SLOTS": join_i18n.SLOTS}
+    jdata = {"lang": jl, "kind": kind, "J": JT, "group": CONFIG.get("partner_group", ""), "REQ": {k: join_i18n.req(lang, k) for k in join_i18n.SLOTS}, "SLOTS": join_i18n.SLOTS,
+             "CAR_MIN_YEAR": join_i18n.CAR_MIN_YEAR, "BUS_MIN_YEAR": join_i18n.BUS_MIN_YEAR, "BANNED": join_i18n.BANNED_MODELS}
     import units_i18n
     js = (f'<script>window.MNPT={json.dumps(PT, ensure_ascii=False)};window.MNPT_KIND="{kind}";window.MNJ={json.dumps(jdata, ensure_ascii=False)};window.MNPT_U={json.dumps(units_i18n.U(lang), ensure_ascii=False)};</script>'
           f'<script src="{pre}assets/js/mn-cal.js" defer></script><script src="{pre}assets/js/mn-cities.js" defer></script><script src="{pre}assets/js/mn-countries.js" defer></script><script src="{pre}assets/js/mn-langs.js" defer></script><script src="{pre}assets/js/partners.js" defer></script><script src="{pre}assets/data/route-i18n.js" defer></script><script src="{pre}assets/js/partner-join.js?v=8" defer></script><script src="{pre}assets/js/guide-video.js?v=5" defer></script>')

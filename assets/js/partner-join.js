@@ -47,7 +47,7 @@
           uf("qty", J.r_qty, "number", ' min="1" max="999" value="1"') + uf("price_netto", J.r_price + " *", "number", ' min="1" max="20000"') +
           '<label class="mf-f"><span>&nbsp;</span><span style="font-weight:500"><input type="checkbox" data-u="breakfast" checked> ' + esc(J.r_bf) + '</span></label>'
         : '<label class="mf-f"><span>' + esc(J.v_class) + '</span><select data-u="class">' + opts(J.vc, "comfort") + '</select></label>' + uf("name", J.v_model + " *", "text", ' maxlength="120" placeholder="Chevrolet Malibu"') +
-          uf("capacity", J.v_seats, "number", ' min="1" max="60" value="4"') + uf("luggage", J.v_lug, "number", ' min="0" max="60" value="3"') + uf("year", J.v_year, "number", ' min="1990" max="2030"') +
+          uf("capacity", J.v_seats, "number", ' min="1" max="60" value="4"') + uf("luggage", J.v_lug, "number", ' min="0" max="60" value="3"') + uf("year", J.year_req || J.v_year, "number", ' min="1990" max="2030" inputmode="numeric"') +
           uf("plate", J.v_plate, "text", ' maxlength="20" placeholder="01 A 123 BC"') +
           '<label class="mf-f"><span>💱 ' + esc((J.cur_usd || "$") + " / " + (J.cur_uzs || "so'm")) + '</span><select data-u="cur"><option value="usd">' + esc(J.cur_usd || "$") + '</option><option value="uzs"' + (D.lang === "uz" || D.lang === "ru" ? " selected" : "") + '>' + esc(J.cur_uzs || "so'm") + '</option></select></label>' +
           uf("price_netto", (J.price_lbl || J.v_day) + " *", "number", ' min="1" max="50000000"') + uf("price_transfer", J.tr_lbl || J.v_tr, "number", ' min="1" max="20000000"') +
@@ -100,28 +100,49 @@
       (type === "textarea" ? '<textarea name="' + name + '" rows="4" maxlength="1500"' + (req ? " required" : "") + '></textarea>'
         : '<input name="' + name + '" type="' + (type || "text") + '"' + (req ? " required" : "") + (extra || "") + '>') + '</label>';
   }
-  function form(kind) {
-    var slots = D.SLOTS[kind], g = kind === "guide", dr = kind === "driver", ho = kind === "hotel", ot = kind === "other";
-    var vk = (g || ho || dr) && window.MNGV ? kind : "", vs = function (key) { return vk ? MNGV.step(key, vk) : ""; };   // video guide (guides and hotels)
+  // 06.12.2026: transport has two ways — local driver (person) and transport company; each its own requirements and video guide
+  var MODE = "";
+  function vidKey(mode) { return mode === "company" ? "driver" : "driver_local"; }
+  function driverChooser() {
+    var card = function (m) {
+      var rq = (D.REQ["driver_" + m] || []).slice(0, 3);
+      return '<div class="jm-opt" style="border:2px solid var(--line,#e5e0d5);border-radius:18px;padding:16px;margin:0 0 14px;background:#fff">' +
+        '<h4 style="margin:0 0 4px;font-size:18px;color:var(--navy,#12355b)">' + esc(J[m + "_t"]) + '</h4><p class="jf-note" style="margin:0 0 8px">' + esc(J[m + "_s"]) + '</p>' +
+        '<ul style="font-size:13px;line-height:1.45;margin:0 0 10px;padding-inline-start:18px">' + rq.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join("") + '</ul>' +
+        (window.MNGV ? MNGV.card(vidKey(m)) : '') +
+        '<button type="button" class="btn btn--gold" data-jmode="' + m + '" style="width:100%">' + esc(J.mode_go) + '</button></div>';
+    };
+    body.innerHTML = '<div class="jf mf"><h3>' + esc(J.mode_t) + '</h3><p class="jf-note">' + esc(J.mode_sub) + '</p>' + card("person") + card("company") + '</div>';
+    open();
+    $$("[data-jmode]", body).forEach(function (b) { b.onclick = function () { form("driver", b.getAttribute("data-jmode")); }; });
+  }
+  function form(kind, mode) {
+    var g = kind === "guide", dr = kind === "driver", ho = kind === "hotel", ot = kind === "other";
+    MODE = dr ? (mode === "company" ? "company" : "person") : "";
+    var pc = dr && MODE === "person", cc = dr && MODE === "company", MK = dr ? "driver_" + MODE : kind;
+    var slots = D.SLOTS[MK] || D.SLOTS[kind], REQL = D.REQ[MK] || D.REQ[kind];
+    var vk = (g || ho || dr) && window.MNGV ? (dr ? vidKey(MODE) : kind) : "", vs = function (key) { return vk ? MNGV.step(key, vk) : ""; };   // video guide
     var TGB = { uz: ["📲 Telegram orqali ro'yxatdan o'tish — osonroq", "Bot savollarni bittalab beradi: javob yozasiz, rasm tashlaysiz — kartochka o'zi to'ladi."],
       ru: ["📲 Регистрация через Telegram — проще", "Бот задаёт вопросы по одному: отвечаете, отправляете фото — карточка заполнится сама."],
       en: ["📲 Register via Telegram — easier", "The bot asks one question at a time: you reply and send photos — the card fills itself."] }[D.lang === "ru" ? "ru" : D.lang === "uz" ? "uz" : "en"];
     if (J.tg_reg) TGB = J.tg_reg;
-    var f = '<form class="jf mf" id="jn-form" novalidate data-noreg><h3>' + esc(J.title[kind]) + '</h3>' +
+    var f = '<form class="jf mf" id="jn-form" novalidate data-noreg data-mode="' + MODE + '">' + (dr ? '<button type="button" class="jf-back" data-jback style="background:none;border:0;color:var(--navy,#12355b);font-weight:700;cursor:pointer;padding:0;margin:0 0 6px">' + esc(J.mode_change) + '</button>' : '') +
+      '<h3>' + esc(J.title[MK] || J.title[kind]) + '</h3>' +
       (vk ? MNGV.card(vk) : '') +
       '<a class="jf-tg" href="https://t.me/moviynomad_partners_bot?start=join" target="_blank" rel="noopener"><b>' + esc(TGB[0]) + '</b><small>' + esc(TGB[1]) + '</small></a>' +
       '<p class="jf-note">' + esc(J.note) + '</p>' +
-      '<details style="margin:0 0 14px"><summary style="cursor:pointer;font-weight:700;color:var(--navy)">' + esc(J.req_t) + ' (' + D.REQ[kind].length + ')' + vs("req") + '</summary><ol style="font-size:13.5px;line-height:1.5;margin:8px 0 0">' + D.REQ[kind].map(function (r) { return '<li>' + esc(r) + '</li>'; }).join("") + '</ol></details>' +
+      '<details style="margin:0 0 14px"' + (dr ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700;color:var(--navy)">' + esc(J.req_t) + ' (' + REQL.length + ')' + vs("req") + '</summary><ol style="font-size:13.5px;line-height:1.5;margin:8px 0 0">' + REQL.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join("") + '</ol></details>' +
       '<fieldset><legend>' + esc(J.sec_about) + vs("about") + '</legend><div class="mf-grid">' +
-      fld("name", J.name[kind], 1, "text", ' maxlength="120"') + fld("phone", J.phone, 1, "tel", ' maxlength="40" placeholder="+998"') + fld("telegram", dr ? (J.tg_drv || J.tg) : J.tg, !dr, "text", ' maxlength="64" placeholder="@username"') +
+      fld("name", cc ? J.name_company : J.name[kind], 1, "text", ' maxlength="120"') + (cc ? fld("director", J.director, 1, "text", ' maxlength="120"') : "") +
+      fld("phone", J.phone, 1, "tel", ' maxlength="40" placeholder="+998"') + fld("telegram", pc ? (J.tg_drv || J.tg) : J.tg, !pc, "text", ' maxlength="64" placeholder="@username"') +
       fld("whatsapp", J.whatsapp, 0, "tel", ' maxlength="40" placeholder="+998"') + citySel(J.city) +
       (ho ? "" : cityChips(g ? J.works : J.cities, g)) +
-      (ho ? "" : fld("birth_year", J.birth, !dr, "number", ' min="1940" max="' + (new Date().getFullYear() - 18) + '"')) +
-      fld("home_area", ho ? J.area_h : J.area, !dr, "text", ' maxlength="120"') + fld("home_address", J.addr, !dr, "text", ' maxlength="250"') + langPick(J.languages, g || ot) +
+      (ho || cc ? "" : fld("birth_year", J.birth, !dr, "number", ' min="1940" max="' + (new Date().getFullYear() - 18) + '"')) +
+      (cc ? fld("home_address", J.legal_addr, 1, "text", ' maxlength="250"') : fld("home_area", ho ? J.area_h : J.area, !dr, "text", ' maxlength="120"') + fld("home_address", J.addr, !dr, "text", ' maxlength="250"')) + langPick(J.languages, g || ot) +
       (ho ? fld("inn", J.inn, 1, "text", ' maxlength="30"') + fld("license_no", J.registry || J.license.hotel, 0, "text", ' maxlength="80"') + fld("hotel_stars", J.stars, 0, "number", ' min="0" max="5"') +
             fld("check_in", J.check_in, 0, "time", ' value="14:00"') + fld("check_out", J.check_out, 0, "time", ' value="12:00"') + fld("map_url", J.map_url, 0, "url", ' maxlength="400" placeholder="https://maps.google.com/…"')
-          : fld("license_no", J.license[kind], g, "text", ' maxlength="80"') + fld("experience_years", J.exp, g, "number", ' min="0" max="60"')) +
-      (dr ? '<label class="mf-f"><span>' + esc(J.ctype) + ' *</span><select name="company_type" required><option value="person">' + esc(J.ct.person) + '</option><option value="company">' + esc(J.ct.company) + '</option></select></label>' + fld("inn", J.inn, 0, "text", ' maxlength="30"') : "") +
+          : cc ? fld("license_no", J.lic_company, 1, "text", ' maxlength="80"') : fld("license_no", J.license[kind], g, "text", ' maxlength="80"') + fld("experience_years", J.exp, g, "number", ' min="0" max="60"')) +
+      (dr ? '<input type="hidden" name="company_type" value="' + MODE + '">' + (cc ? fld("inn", J.inn_req || J.inn, 1, "text", ' maxlength="30"') : "") : "") +
       (ot ? fld("spec", J.spec, 1, "text", ' maxlength="60"') + fld("inn", J.inn, 0, "text", ' maxlength="30"') : "") +
       (ho || dr || g ? "" : fld("price_day", J.price[kind], 1, "number", ' min="1" max="5000"')) + fld("bio", J.bio[kind], !dr, "textarea") +
       (ho ? fld("policies", J.policies, 0, "textarea") : "") + '</div></fieldset>' +
@@ -134,18 +155,19 @@
       (ho || dr ? '<fieldset><legend>' + esc(ho ? J.sec_rooms : J.sec_cars) + vs(ho ? "rooms" : "cars") + '</legend><p class="jf-note">' + esc(J.netto_note) + '</p><div class="jf-units" id="jf-units"></div>' +
         '<button type="button" class="btn btn--outline btn--sm" id="jf-add">' + esc(ho ? J.room_add : J.car_add) + '</button></fieldset>' : "") +
       '<fieldset><legend>' + esc(J.sec_photo) + vs("photo") + '</legend>' + slots.map(function (s) {
-        var t = J.ph[s[0]], hint = typeof t[1] === "string" ? t[1] : t[1][kind];
+        var t = (J.phm && J.phm[MODE] && J.phm[MODE][s[0]]) || J.ph[s[0]], hint = typeof t[1] === "string" ? t[1] : t[1][kind];
         var many = s[1] !== 1;   // 06.12.2026: a slot with minimum 0 is optional
         return '<label class="jf-ph"><b>' + esc(t[0]) + (s[1] ? ' *' : ' <small style="font-weight:500">(' + esc(J.opt || "optional") + ')</small>') + '</b><small>' + esc(hint) + (s[1] > 1 ? ' — ' + esc(J.min) + ' ' + s[1] : '') + '</small>' +
           '<input type="file" accept="image/*" data-slot="' + s[0] + '" data-min="' + s[1] + '"' + (many ? " multiple" : "") + '><span class="jf-cnt" data-cnt="' + s[0] + '">0' + (s[1] ? ' / ' + s[1] : '') + '</span><span class="jf-thumbs" data-th="' + s[0] + '"></span></label>';
       }).join("") + '</fieldset>' +
-      '<fieldset><legend>' + esc(J.sec_login) + vs("login") + '</legend><div class="mf-grid">' + fld("email", dr ? (J.email_drv || J.email) : J.email, !dr, "email", ' maxlength="160" autocomplete="email"') +
+      '<fieldset><legend>' + esc(J.sec_login) + vs("login") + '</legend><div class="mf-grid">' + fld("email", pc ? (J.email_drv || J.email) : J.email, !pc, "email", ' maxlength="160" autocomplete="email"') +
       fld("password", J.pw_opt || J.password, 0, "password", ' minlength="8" maxlength="72" autocomplete="new-password"') + '</div><p class="jf-note" style="margin:6px 0 0">' + esc(J.login_note2 || J.login_note) + '</p></fieldset>' +
       '<label class="jf-agree"><input type="checkbox" name="a1" required> ' + esc(J.agree1) + '</label><label class="jf-agree"><input type="checkbox" name="a2" required> ' + esc(J.agree2) + '</label>' +
       '<div class="mf-msg" role="status"></div><div class="jf-prog"><i></i></div><button class="btn btn--gold" type="submit">' + esc(J.send) + '</button></form>';
     body.innerHTML = f; open();
     var fm = $("#jn-form");
-    if (ho || dr) { var add = function () { $("#jf-units", fm).insertAdjacentHTML("beforeend", unitRow(ho)); }; add(); $("#jf-add", fm).onclick = add;
+    var jb = $("[data-jback]", fm); if (jb) jb.onclick = driverChooser;
+    if (ho || dr) { var add = function () { $("#jf-units", fm).insertAdjacentHTML("beforeend", unitRow(ho)); if (dr) $$(".jf-unit [data-u=year]", fm).forEach(function (y) { y.required = true; }); }; add(); $("#jf-add", fm).onclick = add;
       $("#jf-units", fm).addEventListener("click", function (e) { var d = e.target.closest("[data-udel]"); if (d && $$(".jf-unit", fm).length > 1) d.closest(".jf-unit").remove(); }); }
     $$("input[type=file]", fm).forEach(function (inp) {
       inp.onchange = function () {
@@ -193,14 +215,21 @@
     var miss = $$("[required]", fm).filter(function (i) { return i.type === "checkbox" ? !i.checked : !String(i.value).trim() || (i.minLength > 0 && i.value.length < i.minLength) || (i.type === "email" && !/^\S+@\S+\.\S+$/.test(i.value.trim())); })
       .map(function (i) { var l = i.closest("label"); return l ? (l.querySelector("span") || l).textContent.replace(/\s*\*$/, "").trim() : i.name; });
     $$(".jf-cities[data-req]", fm).forEach(function (cc) { if (!$$("input:checked", cc).length && !(cc.classList.contains("jf-langs") && v0(fm, "languages"))) miss.push(cc.parentNode.querySelector("span").textContent.replace(/\s*\*$/, "")); });
-    if (kind === "driver" && !String(fm.elements.telegram.value).trim()) fm.elements.telegram.value = fm.elements.phone.value;   // drivers: phone number instead of @username
-    var tgv = normTg(fm.elements.telegram.value); if (!miss.length && !tgv && kind !== "driver") { msg(fm, J.tg_bad, "err"); fm.elements.telegram.focus(); return; }
+    if (kind === "driver" && MODE === "person" && !String(fm.elements.telegram.value).trim()) fm.elements.telegram.value = fm.elements.phone.value;   // drivers: phone number instead of @username
+    var tgv = normTg(fm.elements.telegram.value); if (!miss.length && !tgv && !(kind === "driver" && MODE === "person")) { msg(fm, J.tg_bad, "err"); fm.elements.telegram.focus(); return; }
     if (miss.length) { msg(fm, J.need + " " + miss.slice(0, 4).join(", ") + (miss.length > 4 ? "…" : ""), "err"); return; }
     var ph = $$("input[type=file]", fm).filter(function (i) { return i.files.length < +i.getAttribute("data-min"); })
-      .map(function (i) { return J.ph[i.getAttribute("data-slot")][0] + " (" + i.files.length + "/" + i.getAttribute("data-min") + ")"; });
+      .map(function (i) { var sl = i.getAttribute("data-slot"), t = (J.phm && J.phm[MODE] && J.phm[MODE][sl]) || J.ph[sl]; return t[0] + " (" + i.files.length + "/" + i.getAttribute("data-min") + ")"; });
     if (ph.length) { msg(fm, J.need_ph + " " + ph.join(", "), "err"); return; }
     var units = (kind === "hotel" || kind === "driver") ? readUnits(fm, kind === "hotel") : [];
     if ((kind === "hotel" || kind === "driver") && !units.length) { msg(fm, J.need_unit, "err"); return; }
+    if (kind === "driver") {   // vehicle standard: year (car / minivan 2012+, minibus / bus 2010+), no tiny or cargo models
+      var MINY = D.CAR_MIN_YEAR || 2012, MINB = D.BUS_MIN_YEAR || 2010, BAN = new RegExp("\\b(" + (D.BANNED || ["matiz", "tico", "damas", "labo"]).join("|") + ")\\b", "i");
+      for (var ui = 0; ui < units.length; ui++) { var uu = units[ui], my = /minibus|bus/.test(uu.class || "") ? MINB : MINY;
+        if (!uu.year) { msg(fm, J.year_need, "err"); return; }
+        if (uu.year < my) { msg(fm, J.year_bad.replace("{m}", uu.name).replace("{y}", uu.year).replace("{min}", my), "err"); return; }
+        if (BAN.test(uu.name)) { msg(fm, J.model_bad.replace("{m}", uu.name), "err"); return; } }
+    }
     if (usdBad(units)) { msg(fm, usdMsg(), "err"); var pi = $(".jf-unit [data-u=price_netto]", fm); if (pi) pi.focus(); return; }
     var pwIn = fm.elements.password.value; if (pwIn && pwIn.length < 8) { msg(fm, J.pw_opt, "err"); fm.elements.password.focus(); return; }
     var btn = $("button[type=submit]", fm), bar = $(".jf-prog", fm); btn.disabled = true; bar.style.display = "block"; msg(fm, J.sending);
@@ -209,13 +238,13 @@
     window.addEventListener("beforeunload", warnLeave);
     try {
       var email = v("email").replace(/\s+/g, "").toLowerCase(), pw = fm.elements.password.value, ownPw = !!pw, madeLogin = null;
-      if (!email && kind === "driver") {   // 06.12.2026: a driver without e-mail gets a login made from the phone number and a short password
+      if (!email && kind === "driver" && MODE === "person") {   // 06.12.2026: a driver without e-mail gets a login made from the phone number and a short password
         var dg = v("phone").replace(/\D/g, "") || String(Date.now()); email = "d" + dg + "@haydovchi.moviy-travel.uz";
         if (!ownPw) { var cs = "abcdefghjkmnpqrstuvwxyz23456789", rr = new Uint8Array(8); crypto.getRandomValues(rr); pw = Array.prototype.map.call(rr, function (x) { return cs[x % cs.length]; }).join(""); ownPw = true; }
         madeLogin = [email, pw];
       }
       if (!ownPw) { var rb = new Uint8Array(24); crypto.getRandomValues(rb); pw = Array.prototype.map.call(rb, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("") + "Aa1!"; }
-      var meta = { partner_kind: kind, partner_name: v("name"), phone: v("phone"), whatsapp: v("whatsapp"), city: v("city"), license_no: v("license_no"), company: kind === "hotel" ? v("name") : "", inn: v("inn") };
+      var meta = { partner_kind: kind, partner_name: v("name"), phone: v("phone"), whatsapp: v("whatsapp"), city: v("city"), license_no: v("license_no"), company: kind === "hotel" || (kind === "driver" && MODE === "company") ? v("name") : "", inn: v("inn") };
       // 1) account: new sign-up, or — if this e-mail was already used (e.g. a first try broke half way) — sign in with the same password and continue
       var r = await fetch(SB.url + "/auth/v1/signup", { method: "POST", headers: H(null, { "Content-Type": "application/json" }), body: JSON.stringify({ email: email, password: pw, data: meta }) });
       var a = await r.json().catch(function () { return {}; });
@@ -236,7 +265,7 @@
       }
       if (!pid) throw new Error(J.exists);
       var p = { telegram: normTg(v("telegram")) || (kind === "driver" ? normTg(v("phone")) : ""), name: v("name"), company: meta.company, inn: v("inn"), license_no: v("license_no"), phone: v("phone"), whatsapp: v("whatsapp"), city: v("city"),
-        cities: $$("[name=cities_x]:checked", fm).map(function (x) { return x.value; }), languages: $$("[name=lang_x]:checked", fm).map(function (x) { return x.value; }).concat(list(v("languages"))).slice(0, 12), specialties: v("spec") ? [v("spec")] : [], bio: v("bio") || (kind === "driver" && units.length ? units.map(function (u) { return u.name + (u.capacity ? " · " + u.capacity : "") + (u.year ? " · " + u.year : ""); }).join("; ") : ""),
+        cities: $$("[name=cities_x]:checked", fm).map(function (x) { return x.value; }), languages: $$("[name=lang_x]:checked", fm).map(function (x) { return x.value; }).concat(list(v("languages"))).slice(0, 12), specialties: v("spec") ? [v("spec")] : [], bio: (v("director") ? (J.director || "Director") + ": " + v("director") + (v("bio") ? "\n" : "") : "") + v("bio") || (kind === "driver" && units.length ? units.map(function (u) { return u.name + (u.capacity ? " · " + u.capacity : "") + (u.year ? " · " + u.year : ""); }).join("; ") : ""),
         photo: old.photo || null, photos: old.photos || [], docs: old.docs || [],
         price_day: units.length ? String(Math.min.apply(null, units.map(function (u) { return u.price_netto; }))) : v("price_day"), price_note: "",
         vehicle_type: kind === "driver" ? units[0].name : v("vehicle_type"), vehicle_seats: kind === "driver" ? String(units[0].capacity || "") : v("vehicle_seats"), vehicle_year: kind === "driver" ? String(units[0].year || "") : v("vehicle_year"),
@@ -269,13 +298,13 @@
       var files = []; $$("input[type=file]", fm).forEach(function (inp) { [].slice.call(inp.files).forEach(function (f) { files.push([inp.getAttribute("data-slot"), f]); }); });
       var lastErr = "", done = 0, failed = 0, next = 0, pubCount = p.photos.length, dirty = false;
       var one = async function (slot, file) {
-        var fl = await resize(file, slot === "main" ? 1280 : 1400), isPub = slot === "main" || (slot !== "lic" && slot !== "tech" && pubCount < 30);
+        var fl = await resize(file, slot === "main" ? 1280 : 1400), isPub = slot === "main" || (["lic", "tech", "reg", "ins"].indexOf(slot) < 0 && pubCount < 30);
         if (isPub && slot !== "main") pubCount++;
         for (var t = 0; t < 3; t++) {
           try {
             var path = await up(tok, isPub ? "partner-photos" : "partner-docs", pid, fl, slot);
             if (slot === "main") p.photo = path; else if (isPub) p.photos.push(path);
-            else p.docs.push({ kind: slot === "trip" ? "trip" : slot === "lic" ? "license" : slot === "tech" ? "vehicle" : "extra", path: path, name: file.name || slot, at: new Date().toISOString() });
+            else p.docs.push({ kind: slot === "trip" ? "trip" : slot === "lic" ? "license" : slot === "tech" ? "vehicle" : slot === "reg" ? "registration" : slot === "ins" ? "insurance" : "extra", path: path, name: file.name || slot, at: new Date().toISOString() });
             dirty = true; return true;
           } catch (e) { lastErr = slot + " " + Math.round((fl.size || 0) / 1024) + "KB " + (fl.type || "?") + ": " + String(e && e.message || e).slice(0, 160); await new Promise(function (ok) { setTimeout(ok, 1500 * (t + 1)); }); }
         }
@@ -310,7 +339,7 @@
 
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-join]"); if (!b) return;
-    e.preventDefault(); var k = b.getAttribute("data-join"); k ? form(k) : chooser();
+    e.preventDefault(); var k = b.getAttribute("data-join"); k === "driver" ? driverChooser() : k ? form(k) : chooser();
   });
-  if (location.hash === "#join") setTimeout(function () { D.kind ? form(D.kind) : chooser(); }, 400);
+  if (location.hash === "#join") setTimeout(function () { D.kind === "driver" ? driverChooser() : D.kind ? form(D.kind) : chooser(); }, 400);
 })();

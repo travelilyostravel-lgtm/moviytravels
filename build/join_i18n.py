@@ -346,3 +346,127 @@ for _l in list(J.keys()):
     J[_l].update({k: v for k, v in _DRVJ[_k].items() if k not in J[_l] or _l in _DRVJ})
     _ph = dict(J[_l]["ph"]); _m = _ph["main"]
     if isinstance(_m[1], dict): _ph["main"] = (_m[0], dict(_m[1], driver=_DRVJ[_k]["main_drv"])); J[_l]["ph"] = _ph
+
+
+# 06.12.2026 (founder, later the same day): transport registration splits into two ways —
+#   «Mahalliy shofyor» (local private driver, company_type = person) and «Transport kompaniyasi» (company_type = company).
+# Vehicle standard (both): car / minivan made in 2012 or later (older than ~15 years is not accepted — Uber Comfort asks 2013+,
+# the draft law on transport bans taxis older than 15 years); minibus / bus 2010 or later; Matiz, Tico, Damas, Labo are not taken.
+# Defects of the car seen on the photos (dirty interior, things in the boot, worn seats, no A/C…) do not stop registration:
+# the admin ticks them, the partner gets a warning in the cabinet and 3 working days to fix (supabase/transport_modes.sql).
+CAR_MIN_YEAR, BUS_MIN_YEAR = 2012, 2010
+BANNED_MODELS = ["matiz", "tico", "damas", "labo"]
+SLOTS["driver_person"] = [("main", 1), ("trip", 3), ("car", 1), ("salon", 2), ("trunk", 1), ("lic", 1), ("tech", 1)]
+SLOTS["driver_company"] = [("main", 1), ("car", 3), ("salon", 1), ("reg", 1), ("lic", 1), ("ins", 1), ("tech", 1), ("trip", 0)]
+SLOTS["driver"] = SLOTS["driver_person"]
+_TM = {
+ "uz": dict(
+   mode_t="Transport bo'yicha qanday hamkor bo'lasiz?", mode_sub="O'zingizga mosini tanlang — har birining o'z talablari va video qo'llanmasi bor.",
+   person_t="🚗 Mahalliy shofyor", person_s="O'z mashinangiz bilan sayyohlarni olib yurasiz. Ro'yxatdan o'tish oson: telefon, mashina va rasmlar.",
+   company_t="🏢 Transport kompaniyasi", company_s="Bir nechta mashina va haydovchilar, rasmiy hujjatlar (guvohnoma, litsenziya, sug'urta).",
+   mode_go="Shu variant bilan davom etish →", mode_change="← Boshqa variantni tanlash",
+   title_person="Mahalliy shofyor — ro'yxatdan o'tish", title_company="Transport kompaniyasi — ro'yxatdan o'tish",
+   name_company="Kompaniya nomi", director="Rahbar (F.I.Sh.)", inn_req="STIR (INN)", legal_addr="Yuridik manzil", lic_company="Yo'lovchi tashish litsenziyasi raqami",
+   year_req="Ishlab chiqarilgan yili *", year_bad="«{m}» — {y}-yil. Sayyohlar uchun mashina {min}-yildan eski bo'lmasligi kerak, shuning uchun qabul qilinmaydi.",
+   model_bad="«{m}» — bu model sayyohlar uchun qabul qilinmaydi (Matiz, Tico, Damas, Labo).", year_need="Har bir mashinaning ishlab chiqarilgan yilini yozing.",
+   ph_salon=("Salon rasmlari", "Old va orqa o'rindiqlar — toza, ortiqcha narsalarsiz"), ph_trunk=("Bagaj (yuk joyi)", "Bo'sh va toza bagaj — chamadonlar sig'ishi ko'rinsin"),
+   ph_reg=("Davlat ro'yxatidan o'tganlik guvohnomasi", "Kompaniya guvohnomasi rasmi yoki PDF (faqat biz ko'ramiz)"),
+   ph_ins=("Sug'urta polisi", "Yo'lovchilar / transport sug'urtasi (faqat biz ko'ramiz)"),
+   ph_lic_c=("Litsenziya", "Yo'lovchi tashish litsenziyasi (faqat biz ko'ramiz)"), ph_trip_p=("Sayyohlar bilan rasmlar", "Mashinangiz yonida sayyohlar bilan — kamida 3 ta (ularning roziligi bilan)"),
+   ph_main_p2=("Asosiy rasm", "O'zingizning rasmingiz — yuz aniq ko'rinsin (telefonda olingani ham bo'ladi)"), ph_main_c=("Asosiy rasm", "Kompaniya logotipi, ofis yoki mashinalar parki"),
+   ph_car_p=("Mashinaning tashqi ko'rinishi", "Oldidan yoki yon tomondan, toza holatda"), ph_car_c=("Mashinalar rasmlari", "Tashqi ko'rinish — kamida 3 ta"),
+   ph_tech_p=("Texpasport", "Mashina yilini tasdiqlash uchun (faqat biz ko'ramiz)"), ph_lic_p=("Haydovchilik guvohnomasi", "Aniq rasm, raqami o'qilsin (faqat biz ko'ramiz)")),
+ "ru": dict(
+   mode_t="Каким партнёром по транспорту вы станете?", mode_sub="Выберите свой вариант — у каждого свои требования и видео-инструкция.",
+   person_t="🚗 Частный водитель", person_s="Возите туристов на своей машине. Регистрация простая: телефон, машина и фото.",
+   company_t="🏢 Транспортная компания", company_s="Несколько машин и водителей, официальные документы (свидетельство, лицензия, страховка).",
+   mode_go="Продолжить с этим вариантом →", mode_change="← Выбрать другой вариант",
+   title_person="Частный водитель — регистрация", title_company="Транспортная компания — регистрация",
+   name_company="Название компании", director="Руководитель (Ф.И.О.)", inn_req="ИНН", legal_addr="Юридический адрес", lic_company="Номер лицензии на перевозку пассажиров",
+   year_req="Год выпуска *", year_bad="«{m}» — {y} год. Машина для туристов должна быть не старше {min} года, поэтому не принимается.",
+   model_bad="«{m}» — эта модель для туристов не принимается (Matiz, Tico, Damas, Labo).", year_need="Укажите год выпуска каждой машины.",
+   ph_salon=("Фото салона", "Передние и задние сиденья — чисто, без лишних вещей"), ph_trunk=("Багажник", "Пустой и чистый — видно, что чемоданы поместятся"),
+   ph_reg=("Свидетельство о госрегистрации", "Фото или PDF свидетельства компании (видим только мы)"),
+   ph_ins=("Страховой полис", "Страхование пассажиров / транспорта (видим только мы)"),
+   ph_lic_c=("Лицензия", "Лицензия на перевозку пассажиров (видим только мы)"), ph_trip_p=("Фото с туристами", "Рядом с вашей машиной с туристами — минимум 3 (с их согласия)"),
+   ph_main_p2=("Главное фото", "Ваше фото — хорошо видно лицо (можно снять на телефон)"), ph_main_c=("Главное фото", "Логотип компании, офис или автопарк"),
+   ph_car_p=("Машина снаружи", "Спереди или сбоку, в чистом виде"), ph_car_c=("Фото машин", "Снаружи — минимум 3"),
+   ph_tech_p=("Техпаспорт", "Чтобы подтвердить год машины (видим только мы)"), ph_lic_p=("Водительское удостоверение", "Чёткое фото, номер читается (видим только мы)")),
+ "en": dict(
+   mode_t="How will you partner with us on transport?", mode_sub="Choose yours — each has its own requirements and video guide.",
+   person_t="🚗 Local driver", person_s="You drive travellers in your own car. Easy sign-up: phone, car and photos.",
+   company_t="🏢 Transport company", company_s="Several vehicles and drivers, official documents (registration, licence, insurance).",
+   mode_go="Continue with this option →", mode_change="← Choose the other option",
+   title_person="Local driver — registration", title_company="Transport company — registration",
+   name_company="Company name", director="Director (full name)", inn_req="Tax number (INN)", legal_addr="Legal address", lic_company="Passenger transport licence number",
+   year_req="Year of manufacture *", year_bad="«{m}» — {y}. A car for travellers must not be older than {min}, so it cannot be accepted.",
+   model_bad="«{m}» — this model is not accepted for travellers (Matiz, Tico, Damas, Labo).", year_need="Enter the year of every vehicle.",
+   ph_salon=("Interior photos", "Front and rear seats — clean, nothing extra"), ph_trunk=("Boot (luggage space)", "Empty and clean — show that suitcases fit"),
+   ph_reg=("State registration certificate", "Photo or PDF of the company certificate (only we see it)"),
+   ph_ins=("Insurance policy", "Passenger / vehicle insurance (only we see it)"),
+   ph_lic_c=("Licence", "Passenger transport licence (only we see it)"), ph_trip_p=("Photos with travellers", "Next to your car with travellers — at least 3 (with their consent)"),
+   ph_main_p2=("Main photo", "Your own photo — face clearly visible (a phone photo is fine)"), ph_main_c=("Main photo", "Company logo, office or fleet"),
+   ph_car_p=("The car outside", "Front or side view, clean"), ph_car_c=("Vehicle photos", "Outside — at least 3"),
+   ph_tech_p=("Registration papers (techpassport)", "To confirm the car's year (only we see it)"), ph_lic_p=("Driving licence", "A clear photo, number readable (only we see it)")),
+}
+_TREQ = {
+ "uz": {"person": [
+   "Haydovchilik guvohnomasi va texpasport — rasmlarini yuborasiz (faqat biz ko'ramiz).",
+   "Mashina 2012-yil va undan yangi (mikroavtobus / avtobus — 2010-yildan). Eskiroq mashina qabul qilinmaydi. Matiz, Tico, Damas, Labo qabul qilinmaydi.",
+   "Konditsioner ishlaydi, salon toza, bagaj bo'sh (chamadonlar sig'adi), salonda chekilmaydi.",
+   "Rasmlar: o'zingizning 1 ta rasmingiz, sayyohlar bilan 3 ta rasm, mashina tashqi ko'rinishi, salon (old va orqa o'rindiqlar) va bagaj.",
+   "Narxni dollarda yoki so'mda yozasiz — so'mni o'zimiz dollarga aylantiramiz.",
+   "E-mail shart emas. Telegram orqali ro'yxatdan o'tish eng oson yo'l.",
+   "Rasmlarda kamchilik ko'rinsa (salon kir, bagajda ortiqcha narsa, o'rindiqlar eskirgan, konditsioner yo'q), ariza qabul qilinadi, lekin kabinetingizga ogohlantirish keladi: 3 ish kunida tuzatib, yangi rasm yuklamasangiz, kartochka saytdan olinadi."],
+  "company": [
+   "Kompaniya: nomi, STIR (INN), yuridik manzil, rahbar, telefon, Telegram va e-mail.",
+   "Hujjatlar (faqat biz ko'ramiz): davlat ro'yxatidan o'tganlik guvohnomasi, yo'lovchi tashish litsenziyasi, sug'urta polisi, texpasport.",
+   "Mashinalar parki: har bir mashina — klassi, modeli, o'rinlari, yili va narxi. Mashina 2012-yildan (mikroavtobus / avtobus — 2010-yildan); Matiz, Tico, Damas, Labo qabul qilinmaydi.",
+   "Har bir mashinada konditsioner, toza salon, xavfsizlik kamarlari, haydovchilarda kamida 3 yillik staj.",
+   "Rasmlar: logotip yoki ofis, mashinalarning tashqi ko'rinishi (kamida 3 ta) va saloni.",
+   "Talablar to'liq bajarilsa kartochka saytga chiqadi. Biror narsa yetishmasa, 3 ish kuni muhlat beriladi — shu muddatda to'ldirilmasa, kartochka saytdan olinadi."]},
+ "ru": {"person": [
+   "Водительское удостоверение и техпаспорт — отправляете фото (видим только мы).",
+   "Машина 2012 года и новее (микроавтобус / автобус — с 2010 года). Старше — не принимается. Matiz, Tico, Damas, Labo не принимаются.",
+   "Кондиционер работает, салон чистый, багажник пустой (чемоданы помещаются), в салоне не курят.",
+   "Фото: 1 ваше фото, 3 фото с туристами, машина снаружи, салон (передние и задние сиденья) и багажник.",
+   "Цену пишете в долларах или в сумах — сумы переведём в доллары сами.",
+   "E-mail не обязателен. Самый простой путь — регистрация через Telegram.",
+   "Если на фото видны недостатки (грязный салон, лишние вещи в багажнике, изношенные сиденья, нет кондиционера), заявку примем, но в кабинет придёт предупреждение: если за 3 рабочих дня не исправите и не загрузите новые фото, карточку уберём с сайта."],
+  "company": [
+   "Компания: название, ИНН, юридический адрес, руководитель, телефон, Telegram и e-mail.",
+   "Документы (видим только мы): свидетельство о госрегистрации, лицензия на перевозку пассажиров, страховой полис, техпаспорт.",
+   "Автопарк: каждая машина — класс, модель, места, год и цена. Машина с 2012 года (микроавтобус / автобус — с 2010); Matiz, Tico, Damas, Labo не принимаются.",
+   "В каждой машине кондиционер, чистый салон, ремни безопасности; у водителей стаж не меньше 3 лет.",
+   "Фото: логотип или офис, машины снаружи (минимум 3) и салон.",
+   "Если требования выполнены полностью, карточка выходит на сайт. Если чего-то не хватает, даём 3 рабочих дня — не дополните, карточку уберём с сайта."]},
+ "en": {"person": [
+   "Driving licence and registration papers — you send photos (only we see them).",
+   "The car is from 2012 or newer (minibus / bus — from 2010). Older cars are not accepted. Matiz, Tico, Damas, Labo are not accepted.",
+   "Working air conditioning, clean interior, empty boot (suitcases fit), no smoking in the car.",
+   "Photos: 1 photo of you, 3 photos with travellers, the car outside, the interior (front and rear seats) and the boot.",
+   "Write the price in dollars or in so'm — we convert so'm to dollars.",
+   "E-mail is optional. The easiest way is to register via Telegram.",
+   "If the photos show a problem (dirty interior, things in the boot, worn seats, no A/C), we still accept you, but a warning comes to your cabinet: fix it and upload new photos within 3 working days, or the card is removed from the site."],
+  "company": [
+   "Company: name, tax number (INN), legal address, director, phone, Telegram and e-mail.",
+   "Documents (only we see them): state registration certificate, passenger transport licence, insurance policy, registration papers.",
+   "Fleet: every vehicle — class, model, seats, year and price. Vehicles from 2012 (minibus / bus — from 2010); Matiz, Tico, Damas, Labo are not accepted.",
+   "Air conditioning, clean interior and seat belts in every vehicle; drivers with at least 3 years of experience.",
+   "Photos: logo or office, vehicles outside (at least 3) and interior.",
+   "When all requirements are met, the card goes on the site. If something is missing you get 3 working days — otherwise the card is removed from the site."]},
+}
+for _l in list(J.keys()):
+    _k = _l if _l in _TM else "en"; _t = _TM[_k]
+    for _key, _val in _t.items():
+        if _key.startswith("ph_"): continue
+        J[_l][_key] = _val
+    _ph = dict(J[_l]["ph"])
+    _ph["salon"], _ph["trunk"], _ph["reg"], _ph["ins"] = _t["ph_salon"], _t["ph_trunk"], _t["ph_reg"], _t["ph_ins"]
+    J[_l]["ph"] = _ph
+    # mode-specific photo texts (the form picks J.phm[mode][slot] first)
+    J[_l]["phm"] = {"person": {"main": _t["ph_main_p2"], "trip": _t["ph_trip_p"], "car": _t["ph_car_p"], "tech": _t["ph_tech_p"], "lic": _t["ph_lic_p"]},
+                    "company": {"main": _t["ph_main_c"], "car": _t["ph_car_c"], "lic": _t["ph_lic_c"]}}
+    REQ[_l]["driver_person"] = list(_TREQ[_k]["person"]); REQ[_l]["driver_company"] = list(_TREQ[_k]["company"])
+    REQ[_l]["driver"] = list(_TREQ[_k]["person"])
+    J[_l]["title"] = dict(J[_l]["title"]); J[_l]["title"]["driver_person"] = _t["title_person"]; J[_l]["title"]["driver_company"] = _t["title_company"]

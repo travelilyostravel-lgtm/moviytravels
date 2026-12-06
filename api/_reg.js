@@ -39,7 +39,7 @@ const BEDS = [["1 double", "1 ta ikki kishilik", "1 двуспальная"], ["
 const VCLASS = [["economy", "Ekonom (Cobalt, Nexia)", "Эконом (Cobalt, Nexia)"], ["comfort", "Komfort (Malibu, Camry)", "Комфорт (Malibu, Camry)"],
   ["business", "Biznes (Mercedes E, BMW 5)", "Бизнес (Mercedes E, BMW 5)"], ["premium", "Premium (Mercedes S, V-Class)", "Премиум (Mercedes S, V-Class)"],
   ["minivan", "Miniven (4–7 kishi)", "Минивэн (4–7 чел.)"], ["minibus", "Mikroavtobus (8–19 kishi)", "Микроавтобус (8–19 чел.)"], ["bus", "Avtobus (20+ kishi)", "Автобус (20+ чел.)"]];
-const CTYPE = [["person", "🙋 Shaxsiy haydovchi", "🙋 Частный водитель"], ["company", "🏢 Transport kompaniyasi", "🏢 Транспортная компания"]];
+const CTYPE = [["person", "🚗 Mahalliy shofyor (o'z mashinam bilan)", "🚗 Частный водитель (на своей машине)"], ["company", "🏢 Transport kompaniyasi", "🏢 Транспортная компания"]];
 const KINDS = [["guide", "🧑‍🏫 Gid", "🧑‍🏫 Гид"], ["driver", "🚐 Transport / haydovchi", "🚐 Транспорт / водитель"], ["hotel", "🏨 Mehmonxona / mehmon uyi", "🏨 Отель / гостевой дом"], ["other", "✨ Boshqa xizmat", "✨ Другая услуга"]];
 const Y = new Date().getFullYear();
 
@@ -92,6 +92,20 @@ const Q = {
   ph_car_d: { k: "car", t: "photos", slot: "car", min: 2, max: 20, uz: "📷 Mashina rasmlari — kamida 2 ta: tashqi ko'rinish va salon.", ru: "📷 Фото машины — минимум 2: снаружи и салон." },
   ph_tech_o: { k: "tech", t: "photos", slot: "tech", min: 0, max: 3, priv: 1, opt: 1, uz: "📄 Texpasport rasmi (ixtiyoriy, faqat biz ko'ramiz). Bo'lmasa — «O'tkazib yuborish».", ru: "📄 Фото техпаспорта (необязательно, видим только мы). Если нет — «Пропустить»." },
   ph_trip_o: { k: "trip", t: "photos", slot: "trip", min: 0, max: 30, opt: 1, uz: "📷 Sayyohlar bilan rasmlar (ixtiyoriy). Bo'lmasa — «O'tkazib yuborish».", ru: "📷 Фото с туристами (необязательно). Если нет — «Пропустить»." },
+  // 06.12.2026: two ways — local driver (person) and transport company
+  name_co: { k: "name", t: "text", min: 2, max: 120, uz: "Kompaniya nomi:", ru: "Название компании:" },
+  director: { k: "director", t: "text", min: 5, max: 120, uz: "Rahbarning F.I.Sh.:", ru: "Ф.И.О. руководителя:" },
+  addr_legal: { k: "home_address", t: "text", min: 5, max: 250, uz: "Kompaniyaning yuridik manzili:", ru: "Юридический адрес компании:" },
+  lic_co: { k: "license_no", t: "text", min: 3, max: 80, uz: "Yo'lovchi tashish litsenziyasi raqami:", ru: "Номер лицензии на перевозку пассажиров:" },
+  email_co: { k: "email", t: "email", uz: "Kompaniya e-maili (hujjatlar va bronlar shu manzilga keladi):", ru: "E-mail компании (документы и брони приходят сюда):" },
+  ph_main_c: { k: "main", t: "photos", slot: "main", min: 1, max: 1, uz: "📷 Asosiy rasm: kompaniya logotipi, ofis yoki mashinalar parki — 1 ta.", ru: "📷 Главное фото: логотип компании, офис или автопарк — 1." },
+  ph_trip3: { k: "trip", t: "photos", slot: "trip", min: 3, max: 30, uz: "📷 Mashinangiz yonida sayyohlar bilan tushgan rasmlar — kamida 3 ta (ularning roziligi bilan).", ru: "📷 Фото с туристами у вашей машины — минимум 3 (с их согласия)." },
+  ph_salon: { k: "salon", t: "photos", slot: "salon", min: 2, max: 10, uz: "📷 Salon rasmlari — kamida 2 ta: old o'rindiqlar va orqa o'rindiqlar. Toza, ortiqcha narsalarsiz.", ru: "📷 Фото салона — минимум 2: передние и задние сиденья. Чисто, без лишних вещей." },
+  ph_trunk: { k: "trunk", t: "photos", slot: "trunk", min: 1, max: 4, uz: "📷 Bagaj (yuk joyi) rasmi — bo'sh va toza, chamadonlar sig'ishi ko'rinsin.", ru: "📷 Фото багажника — пустой и чистый, видно, что чемоданы поместятся." },
+  ph_tech_r: { k: "tech", t: "photos", slot: "tech", min: 1, max: 6, priv: 1, uz: "📄 Texpasport rasmi — mashina yilini tasdiqlash uchun (faqat biz ko'ramiz).", ru: "📄 Фото техпаспорта — чтобы подтвердить год машины (видим только мы)." },
+  ph_reg: { k: "reg", t: "photos", slot: "reg", min: 1, max: 4, priv: 1, uz: "📄 Kompaniyaning davlat ro'yxatidan o'tganlik guvohnomasi (rasm yoki PDF, faqat biz ko'ramiz).", ru: "📄 Свидетельство о госрегистрации компании (фото или PDF, видим только мы)." },
+  ph_lic_c: { k: "lic", t: "photos", slot: "lic", min: 1, max: 4, priv: 1, uz: "📄 Yo'lovchi tashish litsenziyasi (rasm yoki PDF, faqat biz ko'ramiz).", ru: "📄 Лицензия на перевозку пассажиров (фото или PDF, видим только мы)." },
+  ph_ins: { k: "ins", t: "photos", slot: "ins", min: 1, max: 4, priv: 1, uz: "📄 Sug'urta polisi — yo'lovchilar yoki transport sug'urtasi (faqat biz ko'ramiz).", ru: "📄 Страховой полис — пассажиров или транспорта (видим только мы)." },
   bio_d: { k: "bio", t: "text", min: 40, max: 1500, uz: "O'zingiz va xizmatingiz haqida qisqacha (kamida 1–2 gap).", ru: "Коротко о себе и услуге (1–2 предложения минимум)." },
   bio_h: { k: "bio", t: "text", min: 60, max: 1500, uz: "Mehmonxona haqida yozing: joylashuvi, xonalardagi qulayliklar, nonushta, nimasi bilan yaxshi.", ru: "Опишите отель: расположение, удобства в номерах, завтрак, чем хорош." },
   email: { k: "email", t: "email", opt: 1, uz: "E-mail manzilingiz (ixtiyoriy). Bo'lmasa — «O'tkazib yuborish».", ru: "E-mail (необязательно). Если нет — «Пропустить»." },
@@ -109,8 +123,21 @@ const Q = {
 };
 const FLOW = {
   guide: ["name_p", "phone", "whatsapp", "city", "cities", "birth", "area", "addr", "langs", "gcat", "lic_g", "exp_g", "price_g", "half_g", "bio_g", "ph_main_p", "ph_lic_g", "ph_solo", "ph_trip", "email"],
-  driver: ["ctype", "name_c", "phone", "whatsapp", "city", "cities", ["birth_o", function (d) { return d.company_type !== "company"; }], "area_o", "addr_o", "langs_o", "lic_do", "exp_do",
-    ["inn", function (d) { return d.company_type === "company"; }], "bio_do", "cars", "ph_main_d", "ph_lic_d", "ph_tech_o", "ph_trip_o", "email"],   // car photos: asked for each vehicle
+  // 06.12.2026: local driver (person) and transport company (company) — different questions, papers and photos
+  driver: [
+    "ctype",
+    ["name_c", function (d) { return d.company_type !== "company"; }], ["name_co", function (d) { return d.company_type === "company"; }], ["director", function (d) { return d.company_type === "company"; }],
+    "phone", "whatsapp", "city", "cities",
+    ["birth_o", function (d) { return d.company_type !== "company"; }], ["area_o", function (d) { return d.company_type !== "company"; }], ["addr_o", function (d) { return d.company_type !== "company"; }],
+    ["addr_legal", function (d) { return d.company_type === "company"; }], ["inn", function (d) { return d.company_type === "company"; }], ["lic_co", function (d) { return d.company_type === "company"; }],
+    ["langs_o", function (d) { return d.company_type !== "company"; }], ["lic_do", function (d) { return d.company_type !== "company"; }], ["exp_do", function (d) { return d.company_type !== "company"; }],
+    "bio_do", "cars",
+    ["ph_main_d", function (d) { return d.company_type !== "company"; }], ["ph_main_c", function (d) { return d.company_type === "company"; }],
+    ["ph_trip3", function (d) { return d.company_type !== "company"; }], ["ph_salon", function (d) { return d.company_type !== "company"; }], ["ph_trunk", function (d) { return d.company_type !== "company"; }],
+    ["ph_lic_d", function (d) { return d.company_type !== "company"; }],
+    ["ph_reg", function (d) { return d.company_type === "company"; }], ["ph_lic_c", function (d) { return d.company_type === "company"; }], ["ph_ins", function (d) { return d.company_type === "company"; }],
+    "ph_tech_r",
+    ["email", function (d) { return d.company_type !== "company"; }], ["email_co", function (d) { return d.company_type === "company"; }]],
   hotel: ["name_h", "phone", "whatsapp", "city_h", "area_h", "addr", "loc", "inn", "reg", "stars", "cin", "cout", "amen", "langs_h", "bio_h", "policy", "rooms", "ph_main_h", "ph_rooms", "email"],
   other: ["name_c", "spec", "phone", "whatsapp", "city", "cities", "birth", "area", "addr", "langs", "inn_o", "price_o", "bio_d", "ph_main_p", "ph_solo", "ph_trip", "email"],
 };
@@ -128,8 +155,12 @@ const SUB = {
   ],
   vehicle: [
     { k: "class", t: "choice", opts: VCLASS, uz: "🚗 Mashina klassi:", ru: "🚗 Класс машины:" },
-    { k: "name", t: "text", min: 2, max: 120, uz: "Marka va model (masalan: Chevrolet Malibu 2).", ru: "Марка и модель (например: Chevrolet Malibu 2)." },
-    { k: "year", t: "int", min: 1985, max: Y + 1, opt: 1, uz: "Ishlab chiqarilgan yili (ixtiyoriy):", ru: "Год выпуска (необязательно):" },
+    { k: "name", t: "text", min: 2, max: 120, check: function (v, st, l) { return /\b(matiz|tico|damas|labo)\b/i.test(v) ? (l === "ru" ? "❗ Эта модель для туристов не принимается (Matiz, Tico, Damas, Labo). Добавьте другую машину." : "❗ Bu model sayyohlar uchun qabul qilinmaydi (Matiz, Tico, Damas, Labo). Boshqa mashina qo'shing.") : ""; },
+      uz: "Marka va model (masalan: Chevrolet Malibu 2).", ru: "Марка и модель (например: Chevrolet Malibu 2)." },
+    // 06.12.2026 vehicle standard: car / minivan from 2012, minibus / bus from 2010 — older is not accepted
+    { k: "year", t: "int", min: 1985, max: Y + 1, check: function (v, st, l) { var my = /minibus|bus/.test((st.cur || {}).class || "") ? 2010 : 2012;
+        return v < my ? (l === "ru" ? "❗ Машина для туристов должна быть " + my + " года или новее. Эта машина не принимается — добавьте другую или нажмите «Назад»." : "❗ Sayyohlar uchun mashina " + my + "-yil va undan yangi bo'lishi kerak. Bu mashina qabul qilinmaydi — boshqasini kiriting yoki «Orqaga» ni bosing.") : ""; },
+      uz: "Ishlab chiqarilgan yili (masalan: 2018). Mashina 2012-yildan (mikroavtobus / avtobus 2010-yildan) eski bo'lmasin.", ru: "Год выпуска (например: 2018). Не старше 2012 года (микроавтобус / автобус — 2010)." },
     { k: "capacity", t: "int", min: 1, max: 60, uz: "Nechta yo'lovchi o'rni bor? (haydovchisiz)", ru: "Сколько пассажирских мест? (без водителя)" },
     { k: "luggage", t: "int", min: 0, max: 60, opt: 1, uz: "Nechta chamadon sig'adi? (ixtiyoriy)", ru: "Сколько чемоданов помещается? (необязательно)" },
     { k: "plate", t: "text", min: 5, max: 20, opt: 1, uz: "Davlat raqami (faqat biz ko'ramiz, ixtiyoriy):", ru: "Госномер (видим только мы, необязательно):" },
@@ -138,7 +169,7 @@ const SUB = {
     { k: "price_transfer", t: "usd", uzs: 1, min: 3, max: 1000, opt: 1, uz: "💵 Aeroport transferi narxi, $ (ixtiyoriy).", ru: "💵 Цена трансфера из аэропорта, $ (необязательно)." },
     // 06.12.2026: price for the whole «Qishki O'zbekiston» route (5 days) — feeds the tour configurator after approval
     { k: "route_winter", t: "usd", uzs: 1, min: 20, max: 50000, opt: 1, uz: "❄ «Qishki O'zbekiston» turi — 5 kunlik BUTUN MARSHRUT narxi (haydovchi bilan), dollarda yoki so'mda. Masalan: 450 yoki 5400000\n(Aeroportda kutib olish, Magic City, vokzalga 2 marta, tog'lar — Amirsoy, Chorvoq, Chimyon, shahar bo'ylab sayohat, «Besh Qozon» va aeroport.) Ixtiyoriy.", ru: "❄ Тур «Зимний Узбекистан» — цена за ВЕСЬ МАРШРУТ 5 дней (с водителем), НЕТТО, в долларах США. Например: 450\n(Встреча в аэропорту, Magic City, вокзал 2 раза, горы — Амирсой, Чарвак, Чимган, обзорная по городу, «Беш Козон» и аэропорт.) Необязательно." },
-    { k: "_ph", t: "photos", slot: "unit", min: 2, max: 8, uz: "📷 Shu mashinaning rasmlari — kamida 2 ta (tashqi, salon).", ru: "📷 Фото этой машины — минимум 2 (снаружи, салон)." },
+    { k: "_ph", t: "photos", slot: "unit", min: 3, max: 10, uz: "📷 Shu mashinaning rasmlari — kamida 3 ta: tashqi ko'rinish, old salon, orqa o'rindiqlar. Salon toza, ortiqcha narsalarsiz bo'lsin.", ru: "📷 Фото этой машины — минимум 3: снаружи, передний салон, задние сиденья. Салон чистый, без лишних вещей." },
   ],
 };
 const T = {
@@ -337,6 +368,7 @@ async function onText(api, chat, st, msg) {
   }
   else if (q.t === "photos") { var n0 = await fileCount(chat, q.slot, q.slot === "unit" ? (st.units || []).length : null); r = { err: tf(T[l].bad_photo, { n: n0, min: q.min }) }; }
   else r = { err: T[l].bad_choice };
+  if (!r.err && q.check) { var ce = q.check(r.v, st, l); if (ce) r = { err: ce }; }
   if (r.err) return api("sendMessage", { chat_id: chat, text: r.err, reply_markup: kb([navRow(st, q)]) });
   setVal(st, q, r.v);
   if (q.t === "phone" || q.t === "loc") await api("sendMessage", { chat_id: chat, text: "✅", reply_markup: { remove_keyboard: true } });
@@ -472,10 +504,10 @@ async function submit(api, chat, st) {
     // 2) photos: Telegram → storage
     var files = await sb("/rest/v1/tg_reg_files?select=*&chat=eq." + chat + "&order=id"), photo = null, photos = [], docs = [], unitPh = {};
     var jobs = files.map(function (f) { return async function () {
-      var buf = await tgFile(token, f.file_id), priv = f.slot === "lic" || f.slot === "tech", pdf = f.mime === "application/pdf";
+      var buf = await tgFile(token, f.file_id), priv = ["lic", "tech", "reg", "ins"].indexOf(f.slot) > -1, pdf = f.mime === "application/pdf";
       var ext = pdf ? ".pdf" : /png/.test(f.mime || "") ? ".png" : ".jpg", tag = f.slot === "unit" ? "u" : f.slot;
       var path = await upload(priv ? "partner-docs" : "partner-photos", pid + "/" + tag + "-" + rnd() + ext, buf, f.mime || "image/jpeg");
-      if (priv) docs.push({ kind: f.slot === "lic" ? "license" : "vehicle", path: path, name: f.slot + ext, at: new Date().toISOString() });
+      if (priv) docs.push({ kind: f.slot === "lic" ? "license" : f.slot === "reg" ? "registration" : f.slot === "ins" ? "insurance" : "vehicle", path: path, name: f.slot + ext, at: new Date().toISOString() });
       else if (f.slot === "main") photo = path;
       else if (f.slot === "unit") (unitPh[f.unit_idx] = unitPh[f.unit_idx] || []).push(path);
       else photos.push(path);
@@ -486,7 +518,7 @@ async function submit(api, chat, st) {
     var p = {
       kind: st.kind, status: "pending", name: d.name, company: st.kind === "hotel" || d.company_type === "company" ? d.name : null, inn: d.inn || null, license_no: d.license_no || null,
       phone: d.phone, whatsapp: d.whatsapp || null, email: d.email || null, telegram: st.username ? "@" + st.username : null, city: d.city,
-      cities: d.cities && d.cities.length ? d.cities : (d.city ? [d.city] : []), languages: d.languages || [], specialties: d.spec ? [d.spec] : [], bio: d.bio,
+      cities: d.cities && d.cities.length ? d.cities : (d.city ? [d.city] : []), languages: d.languages || [], specialties: d.spec ? [d.spec] : [], bio: (d.director ? (L(st) === "ru" ? "Руководитель: " : "Rahbar: ") + d.director + (d.bio ? "\n" : "") : "") + (d.bio || "") || null,
       photo: photo, photos: photos.slice(0, 30), docs: docs,
       price_day: units.length ? Math.min.apply(null, units.map(function (u) { return u.price_netto; })) : (d.price_day || null),
       hotel_stars: st.kind === "hotel" && d.hotel_stars ? +d.hotel_stars : null, hotel_rooms: st.kind === "hotel" ? units.reduce(function (s, u) { return s + (+u.qty || 1); }, 0) : null,

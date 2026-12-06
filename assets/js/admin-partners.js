@@ -4,14 +4,17 @@
   if (!sb) return;
   var KIND = { guide: "Gid", driver: "Haydovchi / transport", hotel: "Mehmonxona", other: "Boshqa xizmat" };
   var ST = { pending: "⏳ Tekshiruvda", approved: "✅ Saytda", rejected: "❌ Rad etilgan", paused: "⏸ Vaqtincha yopiq" };
-  var DK = { license: "Litsenziya / guvohnoma", id: "Pasport / ID", car: "Texpasport", vehicle: "Texpasport (arizadan)", cert: "Sertifikat", other: "Boshqa", trip: "Sayyohlar bilan rasm", extra: "Qo'shimcha rasm" };
+  var DK = { license: "Litsenziya / guvohnoma", id: "Pasport / ID", car: "Texpasport", vehicle: "Texpasport (arizadan)", cert: "Sertifikat", other: "Boshqa", trip: "Sayyohlar bilan rasm", extra: "Qo'shimcha rasm", registration: "Davlat ro'yxatidan o'tganlik guvohnomasi", insurance: "Sug'urta polisi" };
   A.fixLabel = function (c) {
-    var m = /^(pub|trip):(\d+)\/(\d+)$/.exec(c);
-    if (m) return (m[1] === "pub" ? "Kartochka rasmlari" : "Sayyohlar bilan rasmlar") + ": " + m[2] + " / kamida " + m[3];
-    return { photo: "Asosiy rasm (klassik yoki milliy kiyimda)", license_no: "Guvohnoma / diplom raqami (to'g'ri raqam)", license_doc: "Guvohnoma / diplom rasmi",
-      languages: "Tillar", cities: "Gidlik qiladigan shaharlar", birth_year: "Tug'ilgan yil", telegram: "Telegram", home: "Yashash joyi va to'liq manzil" }[c] || c;
+    var m = /^(pub|trip|salon):(\d+)\/(\d+)$/.exec(c);
+    if (m) return ({ pub: "Kartochka / mashina rasmlari", trip: "Sayyohlar bilan rasmlar", salon: "Salon rasmlari (old va orqa o'rindiqlar)" })[m[1]] + ": " + m[2] + " / kamida " + m[3];
+    if (/^note:/.test(c)) return "Kamchilik: " + c.slice(5);
+    return { photo: "Asosiy rasm", license_no: "Guvohnoma / litsenziya raqami (to'g'ri raqam)", license_doc: "Guvohnoma / litsenziya rasmi",
+      languages: "Tillar", cities: "Gidlik qiladigan shaharlar", birth_year: "Tug'ilgan yil", telegram: "Telegram", home: "Yashash joyi / yuridik manzil",
+      tech_doc: "Texpasport rasmi", trunk: "Bagaj rasmi (bo'sh va toza)", reg_doc: "Davlat ro'yxatidan o'tganlik guvohnomasi", ins_doc: "Sug'urta polisi",
+      inn: "STIR (INN)", email: "Kompaniya e-maili", old_car: "Mashina standarti: 2012-yildan eski (mikroavtobus / avtobus 2010-yildan) yoki qabul qilinmaydigan model — o'chirish yoki almashtirish kerak" }[c] || c;
   };
-  var NEED = { guide: { main: 1, pub: 3, trip: 10 }, driver: { main: 1, pub: 2, trip: 0 }, hotel: { main: 1, pub: 8, trip: 0 }, other: { main: 1, pub: 3, trip: 10 } };
+  var NEED = { guide: { main: 1, pub: 3, trip: 10 }, driver: { main: 1, pub: 4, trip: 3 }, driver_co: { main: 1, pub: 3, trip: 0 }, hotel: { main: 1, pub: 8, trip: 0 }, other: { main: 1, pub: 3, trip: 10 } };
   var flt = "pending";
   function tgBtn(v) {
     v = String(v || "").trim(); if (!v) return "";
@@ -146,7 +149,8 @@
     var hist = p.reject_history || [];
     if (hist.length) h += '<div class="p-card" style="border:2px solid #e9b949"><h3>↻ Qayta yuborilgan ariza (' + hist.length + '-marta)</h3><p class="p-sub">Oldin rad etilgan edi; hamkor tuzatib qayta yubordi. Oxirgi yuborilgan: ' + P.date(p.resubmitted_at) + '. Talablarni qayta tekshirib, qaror qiling.</p><table class="tbl"><thead><tr><th>Qayta yuborilgan</th><th>Bizning rad etish sababimiz</th><th>Hamkor: nimani tuzatdi</th></tr></thead><tbody>' +
       hist.slice().reverse().map(function (x) { return '<tr><td><small>' + P.date(x.resent_at) + '</small></td><td>' + esc(x.rejected_note || "—") + '</td><td>' + esc(x.comment || "—") + '</td></tr>'; }).join("") + '</tbody></table></div>';
-    var nd = NEED[p.kind] || NEED.other, docs = p.docs || [], trips = docs.filter(function (d) { return d.kind === "trip"; }), extra = docs.filter(function (d) { return d.kind === "extra"; });
+    var CO = p.kind === "driver" && ((p.extra || {}).company_type === "company" || (!(p.extra || {}).company_type && !!p.company));   // 06.12.2026: transport company vs local driver
+    var nd = (CO ? NEED.driver_co : NEED[p.kind]) || NEED.other, docs = p.docs || [], trips = docs.filter(function (d) { return d.kind === "trip"; }), extra = docs.filter(function (d) { return d.kind === "extra"; });
     var pubTrips = (p.photos || []).filter(function (x) { return /\/trip-/.test(x); });   // photos with travellers that are in the open gallery
     var lics = docs.filter(function (d) { return d.kind === "license"; });
     // automatic checks of the licence / diploma number (the state registry page is not available online)
@@ -157,12 +161,15 @@
     else if (ln.replace(/\W/g, "").length < 4) warn.push("raqam juda qisqa");
     if (ln) { var dup = (await sb.from("partners").select("name").eq("license_no", ln).neq("id", p.id)).data || []; if (dup.length) warn.push("shu raqam boshqa hamkorda ham bor: " + dup.map(function (x) { return x.name; }).join(", ")); }
     var npub = (p.photos || []).filter(function (x) { return !/\/trip-/.test(x); }).length + extra.length;
-    var DRV = p.kind === "driver";   // 06.12.2026: drivers — vehicle photos count, licence number / age / address / Telegram username are optional
-    if (DRV) { var vu = (await sb.from("partner_units").select("photos,status").eq("partner_id", p.id).eq("unit_kind", "vehicle")).data || [];
-      npub += vu.filter(function (u) { return u.status !== "rejected"; }).reduce(function (a, u) { return a + (u.photos || []).length; }, 0); }
+    var DRV = p.kind === "driver" && !CO;   // local driver: licence number / age / address / Telegram username are optional
+    var VU = [];
+    if (p.kind === "driver") { VU = ((await sb.from("partner_units").select("name,class,year,photos,status,ac").eq("partner_id", p.id).eq("unit_kind", "vehicle")).data || []).filter(function (u) { return u.status !== "rejected"; });
+      npub += VU.reduce(function (a, u) { return a + (u.photos || []).length; }, 0); }
+    var cntP = function (rx) { return (p.photos || []).filter(function (x) { return rx.test(x); }).length; }, dk = function (k) { return docs.filter(function (d) { return d.kind === k; }).length; };
+    var oldCars = VU.filter(function (u) { return !u.year || u.year < (/minibus|bus/.test(u.class || "") ? 2010 : 2012) || /\b(matiz|tico|damas|labo)\b/i.test(u.name || ""); });
     var opt = function (ok, txt) { return '<li style="color:' + (ok ? "#23794a" : "#7a8695") + '">' + (ok ? "✅ " : "▫️ ") + txt + ' <small>(haydovchi uchun ixtiyoriy)</small></li>'; };
     var chk = function (ok, txt) { return '<li style="color:' + (ok ? "#23794a" : "#b4541b") + '">' + (ok ? "✅ " : "❌ ") + txt + '</li>'; };
-    h += '<div class="p-card"><h3>Talablar tekshiruvi</h3><ul class="pdocs">' +
+    h += '<div class="p-card"><h3>Talablar tekshiruvi' + (p.kind === "driver" ? ' — ' + (CO ? "🏢 Transport kompaniyasi" : "🚗 Mahalliy shofyor") : '') + '</h3><ul class="pdocs">' +
       chk(!!p.photo, "Asosiy rasm (klassik yoki milliy kiyimda) — tepada, o'zingiz ko'ring") +
       chk(npub >= nd.pub, (p.kind === "driver" ? "Mashina rasmlari" : p.kind === "hotel" ? "Xona rasmlari" : "Yakka rasmlar") + ": " + npub + " / kamida " + (p.kind === "hotel" ? 10 : nd.pub)) +
       (nd.trip ? chk(trips.length + pubTrips.length >= nd.trip, "Sayyohlar bilan rasmlar: " + (trips.length + pubTrips.length) + " / kamida " + nd.trip + (pubTrips.length ? " (saytdagi galereyada " + pubTrips.length + " ta)" : "")) : "") +
@@ -170,11 +177,28 @@
       (p.kind === "guide" || p.kind === "driver" ? chk(lics.length > 0, "Guvohnoma / diplom rasmi: " + (lics.length ? lics.length + " ta yuklangan — pastda" : "yuklanmagan")) : "") +
       (p.kind === "guide" ? chk((p.languages || []).length > 0, "Tillar: " + esc((p.languages || []).join(", ") || "—")) : "") +
       (p.kind === "guide" ? chk((p.cities || []).length > 0 || !!p.city, "Gidlik qiladigan joylari: " + esc([p.city].concat(p.cities || []).filter(Boolean).join(", ") || "—")) : "") +
-      (p.kind !== "hotel" ? (DRV ? opt : chk)(!!p.birth_year, "Yoshi: " + (p.birth_year ? (new Date().getFullYear() - p.birth_year) : "—")) : "") +
+      (p.kind === "driver" ? chk(!!(dk("vehicle") + dk("car")), "Texpasport rasmi: " + ((dk("vehicle") + dk("car")) ? (dk("vehicle") + dk("car")) + " ta" : "yuklanmagan")) +
+        chk(!oldCars.length, "Mashina standarti (2012-yildan, mikroavtobus/avtobus 2010-yildan; Matiz, Tico, Damas, Labo emas): " + (VU.length ? VU.map(function (u) { return esc(u.name) + " " + (u.year || "yili yo'q"); }).join(", ") : "mashina yo'q")) +
+        (DRV ? chk(cntP(/\/salon-/) >= 2 || npub >= 8 || VU.reduce(function (a, u) { return a + (u.photos || []).length; }, 0) >= 4, "Salon rasmlari: " + cntP(/\/salon-/) + " / kamida 2") + chk(cntP(/\/trunk-/) >= 1 || npub >= 8 || VU.reduce(function (a, u) { return a + (u.photos || []).length; }, 0) >= 4, "Bagaj rasmi: " + cntP(/\/trunk-/)) : "") +
+        (CO ? chk(!!dk("registration"), "Davlat ro'yxatidan o'tganlik guvohnomasi") + chk(!!dk("insurance"), "Sug'urta polisi") + chk(!!p.inn, "STIR (INN): " + esc(p.inn || "—")) + chk(!!p.email && !/@haydovchi\./.test(p.email), "E-mail: " + esc(p.email || "—")) : "") : "") +
+      (p.kind !== "hotel" && !CO ? (DRV ? opt : chk)(!!p.birth_year, "Yoshi: " + (p.birth_year ? (new Date().getFullYear() - p.birth_year) : "—")) : "") +
       (DRV ? opt : chk)(!!p.telegram, "Telegram: " + esc(p.telegram || "—")) +
-      (DRV ? opt : chk)(!!p.home_area && !!p.home_address, "Yashash joyi va manzili: " + esc([p.home_area, p.home_address].filter(Boolean).join(" — ") || "—")) + '</ul>' +
+      (DRV ? opt : chk)(CO ? !!p.home_address : !!p.home_area && !!p.home_address, (CO ? "Yuridik manzil: " + esc(p.home_address || "—") + " · " : "") + "Yashash joyi va manzili: " + esc([p.home_area, p.home_address].filter(Boolean).join(" — ") || "—")) + '</ul>' +
       (lics.length ? '<p class="p-sub" style="margin-top:10px">Guvohnoma / diplom (bosib kattalashtiring, raqam va ismni rasmdagi bilan solishtiring):</p><div class="pgal" id="pp-lics"></div>' : '') +
       (trips.length ? '<p class="p-sub" style="margin-top:10px">Sayyohlar bilan rasmlar (faqat sizga ko\'rinadi):</p><div class="pgal" id="pp-trips"></div>' : '') + '</div>';
+    // 06.12.2026: car condition seen on the photos — tick the defects; the partner gets them in the cabinet with 3 working days to fix
+    if (p.kind === "driver") {
+      var DEF = ["Salon kir yoki chang — tozalab, yangi rasm yuklang", "Bagajda ortiqcha narsalar bor — bo'shatib, yangi rasm yuklang", "Salonda ortiqcha narsalar bor (osilgan buyumlar, qutilar, yopinchiqlar)",
+        "O'rindiqlar yirtilgan yoki juda eskirgan", "Konditsioner yo'q yoki ishlamaydi", "Mashina tashqi ko'rinishi yomon (urilgan, zanglagan, bo'yog'i ko'chgan)", "Rasmlar sifatsiz — mashina aniq ko'rinmaydi", "Salonda tamaki hidi / chekilgani seziladi"];
+      var cur = p.fix_notes || [], other = cur.filter(function (x) { return DEF.indexOf(x) < 0; });
+      h += '<div class="p-card" style="border:2px solid #e9b949"><h3>🚗 Mashina holati — rasmlarga qarab</h3><p class="p-sub">Rasmlarda sayyohga noqulaylik tug\'diradigan narsa ko\'rsangiz, belgilang. Hamkor kabinetida ogohlantirish chiqadi (Telegram ulangan bo\'lsa — botga ham). U 3 ish kunida tuzatib, yangi rasm yuborsa — kartochka saytda qoladi; yubormasa — avtomatik olib tashlanadi.</p>' +
+        '<div class="pchips" style="display:flex;flex-direction:column;gap:6px">' + DEF.map(function (d, i) { return '<label class="chk"><input type="checkbox" data-def="' + i + '"' + (cur.indexOf(d) > -1 ? " checked" : "") + '> ' + esc(d) + '</label>'; }).join("") + '</div>' +
+        '<div class="fld full" style="margin-top:8px"><label>Boshqa kamchilik (ixtiyoriy)</label><input id="pp-def-x" maxlength="200" value="' + esc(other.join("; ")) + '"></div>' +
+        (p.fix_notes_at && cur.length ? '<p class="p-sub">Oxirgi belgilangan: ' + P.date(p.fix_notes_at) + '</p>' : '') +
+        '<div class="msg" id="m-def"></div><div class="p-actions"><button class="btn btn--outline" id="pp-def" style="border-color:#e9b949;color:#8a5a00">⚠ Kamchiliklarni yuborish + 3 ish kuni muhlat</button>' +
+        (cur.length ? '<button class="btn btn--outline" id="pp-def-clear">✅ Kamchiliklar tuzatildi — tozalash</button>' : '') + '</div></div>';
+      A._DEF = DEF;
+    }
     h += '<div class="p-card"><h3>Hujjatlar</h3>' + ((p.docs || []).length ? '<ul class="pdocs">' + p.docs.map(function (d, i) { return '<li>📄 <a href="#" data-doc="' + i + '">' + esc(DK[d.kind] || d.kind) + ' — ' + esc(d.name || "") + '</a></li>'; }).join("") + '</ul>' : '<p class="p-sub">Hali hujjat yuklamagan.</p>') +
       (reg ? '<p class="p-sub">Davlat reyestri sahifasi (gov.uz) hozir ochilmayapti. Shubha bo\'lsa, Turizm qo\'mitasi ishonch telefoni: +99871 200-00-88 yoki 1163.</p>' : '') + '</div>';
     // «3 working days to fix»: the database checks the card every hour and hides it after the deadline
@@ -227,6 +251,23 @@
       P.msg("#m-pp", "Saqlandi", "ok"); A.partnersBadge(); setTimeout(function () { A.partner(id); }, 600);
     }
     $("#pp-save").onclick = function () { save(); };
+    if ($("#pp-def")) $("#pp-def").onclick = async function () {
+      var list = $$("[data-def]:checked", box).map(function (c) { return A._DEF[+c.dataset.def]; }), x = $("#pp-def-x").value.trim();
+      if (x) list = list.concat(x.split(/;\s*/).filter(Boolean));
+      if (!list.length) return P.msg("#m-def", "Kamida bitta kamchilikni belgilang", "err");
+      this.disabled = true;
+      var r1 = await sb.rpc("admin_partner_notes", { pid: p.id, notes: list });
+      if (r1.error) { this.disabled = false; return P.msg("#m-def", r1.error.message + " (supabase/transport_modes.sql bajarilganmi?)", "err"); }
+      var note = "Mashinangiz rasmlarida kamchilik bor. 3 ish kuni ichida tuzatib, kabinetda yangi rasm yuklang, aks holda kartochka saytdan avtomatik olib tashlanadi: " + list.join("; ") + ".";
+      var r2 = await sb.rpc("admin_partner_approve_fix", { pid: p.id, note: note, days: 3 });
+      if (r2.error) { this.disabled = false; return P.msg("#m-def", r2.error.message, "err"); }
+      P.msg("#m-def", "Yuborildi. Muddat: " + P.date(r2.data.deadline) + " 23:59", "ok"); setTimeout(function () { A.partner(p.id); }, 900);
+    };
+    if ($("#pp-def-clear")) $("#pp-def-clear").onclick = async function () {
+      var r = await sb.rpc("admin_partner_notes", { pid: p.id, notes: [] });
+      if (r.error) return P.msg("#m-def", r.error.message, "err");
+      P.msg("#m-def", "Tozalandi", "ok"); setTimeout(function () { A.partner(p.id); }, 700);
+    };
     $("#pp-fix").onclick = async function () {
       if (!FX.length) return P.msg("#m-pp", "Kartochkada kamchilik yo'q — oddiy «Tasdiqlash» ni bosing", "ok");
       var note = $("#pp-note").value.trim();
