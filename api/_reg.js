@@ -39,6 +39,14 @@ const BEDS = [["1 double", "1 ta ikki kishilik", "1 двуспальная"], ["
 const VCLASS = [["economy", "Ekonom (Cobalt, Nexia)", "Эконом (Cobalt, Nexia)"], ["comfort", "Komfort (Malibu, Camry)", "Комфорт (Malibu, Camry)"],
   ["business", "Biznes (Mercedes E, BMW 5)", "Бизнес (Mercedes E, BMW 5)"], ["premium", "Premium (Mercedes S, V-Class)", "Премиум (Mercedes S, V-Class)"],
   ["minivan", "Miniven (4–7 kishi)", "Минивэн (4–7 чел.)"], ["minibus", "Mikroavtobus (8–19 kishi)", "Микроавтобус (8–19 чел.)"], ["bus", "Avtobus (20+ kishi)", "Автобус (20+ чел.)"]];
+// 06.12.2026 20:53 (founder): vehicle data is picked from lists — make → model → year → seats (driver not counted)
+const VEH = require("../assets/data/vehicles.json");
+const VBRANDS = VEH.brands.map(function (x) { return [x.b, x.b, x.b]; }).concat([["_other", "✏️ Boshqa marka", "✏️ Другая марка"]]);
+function vBrand(st) { return VEH.brands.filter(function (x) { return x.b === (st.cur || {}).brand; })[0]; }
+function vOther(st) { var c = st.cur || {}; return c.brand === "_other" || c.model === "_other"; }
+function vMinYear(st) { return /minibus|bus/.test((st.cur || {}).class || "") ? (VEH.busMin || 2010) : Y - (VEH.carAge || 10); }
+const SEATS = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 15, 16, 17, 18, 20, 25, 27, 30, 33, 35, 40, 45, 49, 50, 55];
+function OPTS(q, st) { return typeof q.opts === "function" ? q.opts(st) : q.opts; }
 const CTYPE = [["person", "🚗 Mahalliy shofyor (o'z mashinam bilan)", "🚗 Частный водитель (на своей машине)"], ["company", "🏢 Transport kompaniyasi", "🏢 Транспортная компания"]];
 const KINDS = [["guide", "🧑‍🏫 Gid", "🧑‍🏫 Гид"], ["driver", "🚐 Transport / haydovchi", "🚐 Транспорт / водитель"], ["hotel", "🏨 Mehmonxona / mehmon uyi", "🏨 Отель / гостевой дом"], ["other", "✨ Boshqa xizmat", "✨ Другая услуга"]];
 const Y = new Date().getFullYear();
@@ -154,15 +162,25 @@ const SUB = {
     { k: "_ph", t: "photos", slot: "unit", min: 2, max: 8, uz: "📷 Shu xonaning rasmlari — kamida 2 ta (yotoq, hammom).", ru: "📷 Фото этого номера — минимум 2 (кровать, санузел)." },
   ],
   vehicle: [
-    { k: "class", t: "choice", opts: VCLASS, uz: "🚗 Mashina klassi:", ru: "🚗 Класс машины:" },
-    { k: "name", t: "text", min: 2, max: 120, check: function (v, st, l) { return /\b(matiz|tico|damas|labo)\b/i.test(v) ? (l === "ru" ? "❗ Эта модель для туристов не принимается (Matiz, Tico, Damas, Labo). Добавьте другую машину." : "❗ Bu model sayyohlar uchun qabul qilinmaydi (Matiz, Tico, Damas, Labo). Boshqa mashina qo'shing.") : ""; },
-      uz: "Marka va model (masalan: Chevrolet Malibu 2).", ru: "Марка и модель (например: Chevrolet Malibu 2)." },
+    { k: "brand", t: "choice", opts: VBRANDS, cols: 3, uz: "🚗 Mashina markasini tanlang:", ru: "🚗 Выберите марку машины:" },
+    { k: "model", t: "choice", cols: 1, when: function (st) { return (st.cur || {}).brand !== "_other"; },
+      opts: function (st) { var B = vBrand(st), lg = L(st) === "ru" ? "ru" : "uz"; return (B ? B.m.map(function (m, i) { var bt = (VEH.body[m.t] || {})[lg] || m.t; return [String(i), m.n + " — " + bt, m.n + " — " + bt]; }) : []).concat([["_other", "✏️ Boshqa model", "✏️ Другая модель"]]); },
+      after: function (v, st) { var B = vBrand(st), m = B && B.m[+v]; if (!m) return; st.cur.name = B.b + " " + m.n; st.cur.class = m.c; st.cur.capacity = m.s; st.cur.luggage = m.l; st.cur.body = m.t; },
+      uz: "Modelini tanlang:", ru: "Выберите модель:" },
+    { k: "class", t: "choice", opts: VCLASS, when: vOther, uz: "Mashina klassi:", ru: "Класс машины:" },
+    { k: "name", t: "text", min: 2, max: 120, when: vOther, check: function (v, st, l) { return /\b(matiz|tico|damas|labo)\b/i.test(v) ? (l === "ru" ? "❗ Эта модель для туристов не принимается (Matiz, Tico, Damas, Labo). Добавьте другую машину." : "❗ Bu model sayyohlar uchun qabul qilinmaydi (Matiz, Tico, Damas, Labo). Boshqa mashina qo'shing.") : ""; },
+      uz: "Marka va modelni yozing (masalan: Chevrolet Malibu 2).", ru: "Напишите марку и модель (например: Chevrolet Malibu 2)." },
     // 06.12.2026 vehicle standard: car / minivan no older than 10 years (Y - 10), minibus / bus from 2010 — older is not accepted
-    { k: "year", t: "int", min: 1985, max: Y + 1, check: function (v, st, l) { var my = /minibus|bus/.test((st.cur || {}).class || "") ? 2010 : Y - 10;
-        return v < my ? (l === "ru" ? "❗ Машина для туристов должна быть " + my + " года или новее. Эта машина не принимается — добавьте другую или нажмите «Назад»." : "❗ Sayyohlar uchun mashina " + my + "-yil va undan yangi bo'lishi kerak. Bu mashina qabul qilinmaydi — boshqasini kiriting yoki «Orqaga» ni bosing.") : ""; },
-      uz: "Ishlab chiqarilgan yili (masalan: 2019). Yengil mashina va miniven 10 yildan eski bo'lmasin (" + (Y - 10) + "-yildan), mikroavtobus / avtobus — 2010-yildan.", ru: "Год выпуска (например: 2019). Легковая и минивэн — не старше 10 лет (с " + (Y - 10) + " года), микроавтобус / автобус — с 2010 года." },
-    { k: "capacity", t: "int", min: 1, max: 60, uz: "Nechta yo'lovchi o'rni bor? (haydovchisiz)", ru: "Сколько пассажирских мест? (без водителя)" },
-    { k: "luggage", t: "int", min: 0, max: 60, opt: 1, uz: "Nechta chamadon sig'adi? (ixtiyoriy)", ru: "Сколько чемоданов помещается? (необязательно)" },
+    // car / minivan no older than 10 years (Y - 10), minibus / bus from 2010 — older years are simply not offered
+    { k: "year", t: "choice", cols: 4, opts: function (st) { var o = []; for (var y = Y + 1; y >= vMinYear(st); y--) o.push([String(y), String(y), String(y)]); return o; },
+      after: function (v, st) { st.cur.year = +v; },
+      uz: "📅 Ishlab chiqarilgan yilini tanlang. Yengil mashina va miniven 10 yildan eski bo'lmasin, mikroavtobus / avtobus — 2010-yildan.", ru: "📅 Выберите год выпуска. Легковая и минивэн — не старше 10 лет, микроавтобус / автобус — с 2010 года." },
+    { k: "capacity", t: "choice", cols: 6, opts: function (st) { var d = +(st.cur || {}).capacity || 0; return SEATS.map(function (n) { var t = (n === d ? "✅ " : "") + n; return [String(n), t, t]; }); },
+      after: function (v, st) { st.cur.capacity = +v; },
+      uz: "👥 Nechta YO'LOVCHI o'rni bor? HAYDOVCHINI HISOBLAMANG — sayyohlar shu raqamni ko'radi. (✅ — shu model uchun odatiy son)", ru: "👥 Сколько ПАССАЖИРСКИХ мест? ВОДИТЕЛЯ НЕ СЧИТАЙТЕ — туристы видят именно это число. (✅ — обычное число для этой модели)" },
+    { k: "luggage", t: "choice", cols: 6, opt: 1, opts: function (st) { var d = (st.cur || {}).luggage; return [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40].map(function (n) { var t = (n === +d ? "✅ " : "") + n; return [String(n), t, t]; }); },
+      after: function (v, st) { st.cur.luggage = +v; },
+      uz: "🧳 Nechta chamadon sig'adi?", ru: "🧳 Сколько чемоданов помещается?" },
     { k: "plate", t: "text", min: 5, max: 20, opt: 1, uz: "Davlat raqami (faqat biz ko'ramiz, ixtiyoriy):", ru: "Госномер (видим только мы, необязательно):" },
     { k: "ac", t: "choice", opts: YESNO, cols: 2, uz: "Konditsioner bormi?", ru: "Есть кондиционер?" },
     { k: "price_netto", t: "usd", uzs: 1, min: 5, max: 3000, uz: "💵 1 kunlik narx (haydovchi bilan) — dollarda yoki so'mda. Masalan: 70 yoki 850000", ru: "💵 НЕТТО-цена за день (с водителем) — В ДОЛЛАРАХ США. Например: 70" },
@@ -268,7 +286,7 @@ async function ask(api, chat, st, note) {
   var f = flow(st), head = T[l].step.replace("{i}", st.step + 1).replace("{n}", f.length);
   if (inUnit) head += " · " + tf(T[l][cur(st).room ? "unit_head_room" : "unit_head_car"], { n: (st.units || []).length + 1 });
   var text = (note ? note + "\n\n" : "") + "▫️ " + head + "\n\n" + X(l, q.uz, q.ru), markup;
-  if (q.t === "choice") markup = kb(chunk(q.opts.map(function (o) { return { text: lab(o, l), callback_data: "c:" + o[0] }; }), q.cols || 1).concat([navRow(st, q)]));
+  if (q.t === "choice") markup = kb(chunk(OPTS(q, st).map(function (o) { return { text: lab(o, l), callback_data: "c:" + o[0] }; }), q.cols || 1).concat([navRow(st, q)]));
   else if (q.t === "multi") {
     var sel = (inUnit ? st.cur : st.data)[q.k] || [];
     markup = kb(chunk(q.opts.map(function (o) { return { text: (sel.indexOf(o[0]) >= 0 ? "✅ " : "▫️ ") + lab(o, l), callback_data: "m:" + o[0] }; }), q.cols || 1)
@@ -297,6 +315,7 @@ async function next(api, chat, st, note) {
   if (q && q.t === "units" && st.cur) {
     var list = subList(st);
     st.sub++;
+    while (list[st.sub] && list[st.sub].when && !list[st.sub].when(st)) st.sub++;
     if (st.sub >= list.length) {                       // this room / vehicle is complete
       var u = st.cur, l = L(st); st.units = (st.units || []).concat([u]); st.cur = null; st.sub = 0;
       await putState(st);
@@ -314,7 +333,7 @@ async function next(api, chat, st, note) {
 
 async function back(api, chat, st) {
   var q = cur(st);
-  if (q && q.t === "units" && st.cur && st.sub > 0) { st.sub--; await putState(st); return ask(api, chat, st); }
+  if (q && q.t === "units" && st.cur && st.sub > 0) { var sl = subList(st); st.sub--; while (st.sub > 0 && sl[st.sub].when && !sl[st.sub].when(st)) st.sub--; await putState(st); return ask(api, chat, st); }
   if (q && q.t === "units" && !st.cur && (st.units || []).length) {        // on the «add another?» question → re-open the last one at its photos
     st.cur = st.units[st.units.length - 1]; st.units = st.units.slice(0, -1); st.sub = subList(st).length - 1; await putState(st); return ask(api, chat, st);
   }
@@ -411,8 +430,8 @@ async function onButton(api, chat, st, data, cbMsg) {
   if (!q) return showSummary(api, chat, st);
   if (data === "skip" && q.opt) { setVal(st, q, q.t === "usd" || q.t === "int" ? null : ""); if (q.t === "phone" || q.t === "loc") await api("sendMessage", { chat_id: chat, text: "➡️", reply_markup: { remove_keyboard: true } }); return next(api, chat, st); }
   if (data.indexOf("c:") === 0 && q.t === "choice") {
-    var v = data.slice(2); if (!q.opts.some(function (o) { return o[0] === v; })) return;
-    setVal(st, q, v); var o = q.opts.filter(function (x) { return x[0] === v; })[0];
+    var QO = OPTS(q, st), v = data.slice(2); if (!QO.some(function (o) { return o[0] === v; })) return;
+    setVal(st, q, v); if (q.after) q.after(v, st); var o = QO.filter(function (x) { return x[0] === v; })[0];
     if (cbMsg) await api("editMessageReplyMarkup", { chat_id: chat, message_id: cbMsg.message_id, reply_markup: kb([[{ text: "✅ " + lab(o, l), callback_data: "noop" }]]) });
     return next(api, chat, st);
   }
@@ -536,7 +555,7 @@ async function submit(api, chat, st) {
       var anyRoute = st.kind !== "hotel" && units.some(function (u) { return +u.route_winter > 0; });   // bulk insert: same keys in every row
       await sb("/rest/v1/partner_units", { method: "POST", headers: { Prefer: "return=minimal" }, body: units.map(function (u, i) {
         var room = st.kind === "hotel", row = { partner_id: pid, unit_kind: room ? "room" : "vehicle", class: u.class, name: u.name || pick(room ? RCLASS : VCLASS, u.class, "uz"), capacity: u.capacity ? +u.capacity : null,
-          beds: room ? u.beds || null : null, qty: +u.qty || 1, luggage: room ? null : (u.luggage != null ? +u.luggage : null), year: room ? null : (u.year || null), plate: room ? null : (u.plate || null),
+          beds: room ? u.beds || null : null, qty: +u.qty || 1, luggage: room ? null : (u.luggage != null ? +u.luggage : null), year: room ? null : (u.year ? +u.year : null), plate: room ? null : (u.plate || null),
           ac: room ? true : u.ac === "1", breakfast: room ? u.breakfast === "1" : false, price_netto: u.price_netto, price_transfer: room ? null : (u.price_transfer || null), photos: unitPh[i] || [], sort: i };
         if (anyRoute) row.route_prices = +u.route_winter > 0 ? { winter_tash_5: +u.route_winter } : {};
         return row;

@@ -338,6 +338,26 @@
   }
 
   // ---------------------------------------------------------------- rooms / vehicles
+  // 06.12.2026 20:53 (founder): vehicle data is picked from lists here too — make → model, year, seats without the driver
+  var VEH = null; try { fetch(new URL("../assets/data/vehicles.json", location.href)).then(function (r) { return r.json(); }).then(function (j) { VEH = j; document.querySelectorAll("[data-vpick]").forEach(vFill); }).catch(function () {}); } catch (e) {}
+  function vNum(a, b, sel) { var o = ""; for (var i = a; i <= b; i++) o += '<option value="' + i + '"' + (i === +sel ? " selected" : "") + '>' + i + '</option>'; return o; }
+  function vYears(cls, sel) { var Y = new Date().getFullYear(), min = /minibus|bus/.test(cls || "") ? 2010 : Y - 10, o = '<option value="">—</option>', had = false;
+    for (var y = Y + 1; y >= min; y--) { if (y === +sel) had = true; o += '<option value="' + y + '"' + (y === +sel ? " selected" : "") + '>' + y + '</option>'; }
+    if (sel && !had) o += '<option value="' + (+sel) + '" selected>' + (+sel) + ' ⚠</option>'; return o; }
+  function vFill(box) { if (!VEH) return; var bs = box.querySelector('[data-v="brand"]'); if (!bs || bs.options.length > 2) return;
+    bs.innerHTML = '<option value="">—</option>' + VEH.brands.map(function (x) { return '<option value="' + esc(x.b) + '">' + esc(x.b) + '</option>'; }).join(""); }
+  document.addEventListener("change", function (e) {
+    var t = e.target, box = t.closest && t.closest("[data-vpick]"); if (!box || !VEH) return; var card = box.closest(".p-grid") || box.parentNode;
+    if (t.matches('[data-v="brand"]')) { var B = VEH.brands.filter(function (x) { return x.b === t.value; })[0], ms = box.querySelector('[data-v="model"]'), lg = L === "ru" ? "ru" : "uz";
+      ms.innerHTML = '<option value="">—</option>' + (B ? B.m.map(function (m, i) { return '<option value="' + i + '">' + esc(m.n + " — " + ((VEH.body[m.t] || {})[lg] || m.t)) + '</option>'; }).join("") : ""); }
+    if (t.matches('[data-v="model"]')) { var B2 = VEH.brands.filter(function (x) { return x.b === box.querySelector('[data-v="brand"]').value; })[0], m = B2 && B2.m[+t.value]; if (!m) return;
+      var q = function (n) { return card.querySelector('[data-u="' + n + '"]'); };
+      q("name").value = B2.b + " " + m.n; q("class").value = m.c; q("capacity").value = String(m.s); q("luggage").value = String(Math.min(60, m.l));
+      var ys = q("year"); ys.innerHTML = vYears(m.c, ys.value); }
+  });
+  document.addEventListener("focusin", function (e) { var b = e.target.closest && e.target.closest("[data-vpick]"); if (b) vFill(b); });
+  document.addEventListener("pointerdown", function (e) { var b = e.target.closest && e.target.closest("[data-vpick]"); if (b) vFill(b); });
+  document.addEventListener("change", function (e) { var t = e.target; if (t.matches && t.matches('.p-grid [data-u="class"]')) { var ys = t.closest(".p-grid").querySelector('select[data-u="year"]'); if (ys) ys.innerHTML = vYears(t.value, ys.value); } });
   function uopt(o, sel) { return Object.keys(o || {}).map(function (k) { return '<option value="' + esc(k) + '"' + (k === sel ? " selected" : "") + '>' + esc(o[k]) + '</option>'; }).join(""); }
   function uForm(u, room) {
     var J2 = UJ[L] || UJ.uz || {}, f = function (n, lab, type, val, ex) { return '<div class="fld"><label>' + esc(lab) + '</label><input data-u="' + n + '" type="' + (type || "text") + '" value="' + esc(val == null ? "" : val) + '"' + (ex || "") + '></div>'; };
@@ -346,8 +366,12 @@
         f("capacity", J2.r_cap, "number", u.capacity || 2, ' min="1" max="20"') + '<div class="fld"><label>' + esc(J2.r_beds) + '</label><select data-u="beds">' + uopt(J2.beds, u.beds || "1 double") + '</select></div>' +
         f("qty", J2.r_qty, "number", u.qty || 1, ' min="1" max="999"') + f("price_netto", J2.r_price, "number", u.price_netto, ' min="1" max="20000"') +
         '<div class="fld"><label><input type="checkbox" data-u="breakfast"' + (u.breakfast !== false ? " checked" : "") + '> ' + esc(J2.r_bf) + '</label></div>'
-      : '<div class="fld"><label>' + esc(J2.v_class) + '</label><select data-u="class">' + uopt(J2.vc, u.class || "comfort") + '</select></div>' + f("name", J2.v_model, "text", u.name, ' maxlength="120"') +
-        f("capacity", J2.v_seats, "number", u.capacity || 4, ' min="1" max="60"') + f("luggage", J2.v_lug, "number", u.luggage == null ? 3 : u.luggage, ' min="0" max="60"') + f("year", J2.v_year, "number", u.year, ' min="1990" max="2030"') +
+      : '<div class="fld full" data-vpick style="display:flex;gap:8px;flex-wrap:wrap"><label style="flex:1 1 140px">' + esc(J2.v_brand || "Marka") + '<select data-v="brand"><option value="">—</option></select></label>' +
+          '<label style="flex:2 1 200px">' + esc(J2.v_model2 || "Model") + '<select data-v="model"><option value="">—</option></select></label></div>' +
+        '<div class="fld"><label>' + esc(J2.v_class) + '</label><select data-u="class">' + uopt(J2.vc, u.class || "comfort") + '</select></div>' + f("name", J2.v_model, "text", u.name, ' maxlength="120"') +
+        '<div class="fld"><label>' + esc(J2.v_seats2 || J2.v_seats) + '</label><select data-u="capacity">' + vNum(1, 60, u.capacity || 4) + '</select><small>' + esc(J2.v_seats_hint || "") + '</small></div>' +
+        '<div class="fld"><label>' + esc(J2.v_lug2 || J2.v_lug) + '</label><select data-u="luggage">' + vNum(0, 60, u.luggage == null ? 3 : u.luggage) + '</select></div>' +
+        '<div class="fld"><label>' + esc(J2.year_req || J2.v_year) + '</label><select data-u="year">' + vYears(u.class, u.year) + '</select></div>' +
         f("plate", J2.v_plate, "text", u.plate, ' maxlength="20"') + f("price_netto", J2.v_day, "number", u.price_netto, ' min="1" max="20000"') + f("price_transfer", J2.v_tr, "number", u.price_transfer, ' min="1" max="5000"') +
         '<div class="fld"><label><input type="checkbox" data-u="ac"' + (u.ac !== false ? " checked" : "") + '> ' + esc(J2.v_ac) + '</label></div>' + routeFlds(u)) +
       '<div class="fld full"><label>' + t("uPhotos") + '</label><div class="pgal">' + (u.photos || []).map(function (x, i) { return '<span><img src="' + esc(pub(x)) + '" alt=""><button type="button" data-urm="' + i + '">×</button></span>'; }).join("") + '</div><input type="file" data-uph accept="image/*" multiple></div></div>';

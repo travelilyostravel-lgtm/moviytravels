@@ -39,6 +39,52 @@
   }
   function opts(o, sel) { return Object.keys(o).map(function (k) { return '<option value="' + esc(k) + '"' + (k === sel ? " selected" : "") + '>' + esc(o[k]) + '</option>'; }).join(""); }
   function uf(n, label, type, extra, full) { return '<label class="mf-f"' + (full ? ' style="grid-column:1/-1"' : '') + '><span>' + esc(label) + '</span><input data-u="' + n + '" type="' + (type || "text") + '"' + (extra || "") + '></label>'; }
+
+  // 06.12.2026 20:53 (founder): vehicle data is picked from lists — make → model (assets/data/vehicles.json), body / class filled
+  // from the model, year from a list (car / minivan no older than 10 years, minibus / bus from 2010), seats WITHOUT the driver.
+  var VEH = (D && D.VEH) || { brands: [], body: {} }, BODYCLS = { sedan: "comfort", suv: "comfort", minivan: "minivan", minibus: "minibus", bus: "bus" };
+  function vLang() { var l = (document.documentElement.lang || "en").slice(0, 2); return l === "uz" || l === "ru" ? l : "en"; }
+  function numOpts(a, b, sel) { var o = ""; for (var i = a; i <= b; i++) o += '<option value="' + i + '"' + (i === sel ? " selected" : "") + '>' + i + '</option>'; return o; }
+  function yearOpts(cls, sel) {
+    var Y = new Date().getFullYear(), min = /minibus|bus/.test(cls || "") ? (VEH.busMin || 2010) : Y - (VEH.carAge || 10), o = '<option value="">' + esc(J.v_pick || "—") + '</option>';
+    for (var y = Y + 1; y >= min; y--) o += '<option value="' + y + '"' + (String(y) === String(sel) ? " selected" : "") + '>' + y + '</option>';
+    return o;
+  }
+  function vehPick() {
+    var b = '<option value="">' + esc(J.v_pick || "—") + '</option>' + VEH.brands.map(function (x) { return '<option value="' + esc(x.b) + '">' + esc(x.b) + '</option>'; }).join("") +
+      '<option value="_other">' + esc(J.v_other_b || "Other") + '</option>';
+    return '<label class="mf-f"><span>' + esc(J.v_brand || "Make") + '</span><select data-v="brand">' + b + '</select></label>' +
+      '<label class="mf-f"><span>' + esc(J.v_model2 || "Model") + '</span><select data-v="model" disabled><option value="">' + esc(J.v_pick || "—") + '</option></select></label>' +
+      '<label class="mf-f" data-v="namebox" style="grid-column:1/-1;display:none"><span>' + esc(J.v_name_other || J.v_model) + '</span><input data-u="name" type="text" maxlength="120" placeholder="Chevrolet Malibu"></label>' +
+      '<label class="mf-f"><span>' + esc(J.v_class) + '</span><select data-u="class">' + opts(J.vc, "comfort") + '</select></label>' +
+      '<label class="mf-f"><span>' + esc(J.year_req || J.v_year) + '</span><select data-u="year">' + yearOpts("comfort") + '</select></label>' +
+      '<label class="mf-f"><span>' + esc(J.v_seats2 || J.v_seats) + '</span><select data-u="capacity">' + numOpts(1, 60, 4) + '</select><small style="color:#6b7280">' + esc(J.v_seats_hint || "") + '</small></label>' +
+      '<label class="mf-f"><span>' + esc(J.v_lug2 || J.v_lug) + '</span><select data-u="luggage">' + numOpts(0, 60, 3) + '</select></label>';
+  }
+  function vehModels(u) {
+    var br = u.querySelector('[data-v="brand"]').value, ms = u.querySelector('[data-v="model"]'), box = u.querySelector('[data-v="namebox"]'), nm = u.querySelector('[data-u="name"]');
+    var B = VEH.brands.filter(function (x) { return x.b === br; })[0], L = vLang();
+    if (br === "_other" || !br) { ms.innerHTML = '<option value="">' + esc(J.v_pick || "—") + '</option>'; ms.disabled = true; box.style.display = br === "_other" ? "" : "none"; nm.value = ""; if (br === "_other") nm.focus(); return; }
+    box.style.display = "none"; nm.value = ""; ms.disabled = false;
+    ms.innerHTML = '<option value="">' + esc(J.v_pick || "—") + '</option>' + B.m.map(function (m, i) { var bt = (VEH.body[m.t] || {})[L] || m.t; return '<option value="' + i + '">' + esc(m.n + " — " + bt) + '</option>'; }).join("") +
+      '<option value="_other">' + esc(J.v_other_m || "Other") + '</option>';
+  }
+  function vehModel(u) {
+    var br = u.querySelector('[data-v="brand"]').value, mv = u.querySelector('[data-v="model"]').value, box = u.querySelector('[data-v="namebox"]'), nm = u.querySelector('[data-u="name"]');
+    if (mv === "_other") { box.style.display = ""; nm.value = br + " "; nm.focus(); return; }
+    box.style.display = "none"; if (mv === "") { nm.value = ""; return; }
+    var B = VEH.brands.filter(function (x) { return x.b === br; })[0], m = B && B.m[+mv]; if (!m) return;
+    nm.value = br + " " + m.n;
+    var cs = u.querySelector('[data-u="class"]'); cs.value = m.c || BODYCLS[m.t] || "comfort";
+    u.querySelector('[data-u="capacity"]').value = String(m.s); u.querySelector('[data-u="luggage"]').value = String(Math.min(60, m.l));
+    var ys = u.querySelector('[data-u="year"]'), keep = ys.value; ys.innerHTML = yearOpts(cs.value, keep);
+  }
+  document.addEventListener("change", function (e) {
+    var t = e.target; if (!t.closest || !t.closest(".jf-unit")) return; var u = t.closest(".jf-unit");
+    if (t.matches('[data-v="brand"]')) vehModels(u);
+    else if (t.matches('[data-v="model"]')) vehModel(u);
+    else if (t.matches('[data-u="class"]') && u.querySelector('[data-v="brand"]')) { var ys = u.querySelector('[data-u="year"]'); ys.innerHTML = yearOpts(t.value, ys.value); }
+  });
   function unitRow(room) {
     return '<div class="jf-unit" style="border:1px solid var(--line,#e5e0d5);border-radius:14px;padding:12px;margin:0 0 10px"><div class="mf-grid">' +
       (room
@@ -46,8 +92,7 @@
           uf("capacity", J.r_cap, "number", ' min="1" max="20" value="2"') + '<label class="mf-f"><span>' + esc(J.r_beds) + '</span><select data-u="beds">' + opts(J.beds, "1 double") + '</select></label>' +
           uf("qty", J.r_qty, "number", ' min="1" max="999" value="1"') + uf("price_netto", J.r_price + " *", "number", ' min="1" max="20000"') +
           '<label class="mf-f"><span>&nbsp;</span><span style="font-weight:500"><input type="checkbox" data-u="breakfast" checked> ' + esc(J.r_bf) + '</span></label>'
-        : '<label class="mf-f"><span>' + esc(J.v_class) + '</span><select data-u="class">' + opts(J.vc, "comfort") + '</select></label>' + uf("name", J.v_model + " *", "text", ' maxlength="120" placeholder="Chevrolet Malibu"') +
-          uf("capacity", J.v_seats, "number", ' min="1" max="60" value="4"') + uf("luggage", J.v_lug, "number", ' min="0" max="60" value="3"') + uf("year", J.year_req || J.v_year, "number", ' min="1990" max="2030" inputmode="numeric"') +
+        : vehPick() +
           uf("plate", J.v_plate, "text", ' maxlength="20" placeholder="01 A 123 BC"') +
           '<label class="mf-f"><span>💱 ' + esc((J.cur_usd || "$") + " / " + (J.cur_uzs || "so'm")) + '</span><select data-u="cur"><option value="usd">' + esc(J.cur_usd || "$") + '</option><option value="uzs"' + (D.lang === "uz" || D.lang === "ru" ? " selected" : "") + '>' + esc(J.cur_uzs || "so'm") + '</option></select></label>' +
           uf("price_netto", (J.price_lbl || J.v_day) + " *", "number", ' min="1" max="50000000"') + uf("price_transfer", J.tr_lbl || J.v_tr, "number", ' min="1" max="20000000"') +
@@ -226,6 +271,7 @@
     if (kind === "driver") {   // vehicle standard: car / minivan no older than 10 years (moves with the calendar), minibus / bus 2010+, no tiny or cargo models
       var MINY = new Date().getFullYear() - 10, MINB = D.BUS_MIN_YEAR || 2010, BAN = new RegExp("\\b(" + (D.BANNED || ["matiz", "tico", "damas", "labo"]).join("|") + ")\\b", "i");
       for (var ui = 0; ui < units.length; ui++) { var uu = units[ui], my = /minibus|bus/.test(uu.class || "") ? MINB : MINY;
+        if (!uu.name || uu.name.length < 3) { msg(fm, J.v_model_need || J.year_need, "err"); return; }
         if (!uu.year) { msg(fm, J.year_need, "err"); return; }
         if (uu.year < my) { msg(fm, J.year_bad.replace("{m}", uu.name).replace("{y}", uu.year).replace("{min}", my), "err"); return; }
         if (BAN.test(uu.name)) { msg(fm, J.model_bad.replace("{m}", uu.name), "err"); return; } }

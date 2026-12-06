@@ -474,3 +474,19 @@ for _l in list(J.keys()):
     REQ[_l]["driver_person"] = list(_TREQ[_k]["person"]); REQ[_l]["driver_company"] = list(_TREQ[_k]["company"])
     REQ[_l]["driver"] = list(_TREQ[_k]["person"])
     J[_l]["title"] = dict(J[_l]["title"]); J[_l]["title"]["driver_person"] = _t["title_person"]; J[_l]["title"]["driver_company"] = _t["title_company"]
+
+# 06.12.2026 20:53 (founder): vehicle data is picked, not typed — brand → model list (assets/data/vehicles.json), year, seats
+# and suitcases from lists. Seats are always counted WITHOUT the driver. «Boshqa» lets a driver type a car that is not listed.
+_VT = {
+  "uz": dict(v_brand="Marka *", v_model2="Model *", v_pick="— tanlang —", v_other_b="Boshqa marka (ro'yxatda yo'q)", v_other_m="Boshqa model (ro'yxatda yo'q)",
+             v_name_other="Marka va modelni yozing *", v_seats2="Yo'lovchi o'rni — haydovchidan tashqari *", v_lug2="Chamadon joyi", v_body="Ko'rinishi",
+             v_seats_hint="Haydovchini hisoblamang: sayyohlar shu raqamni ko'radi.", v_model_need="Har bir mashinaning markasi va modelini tanlang."),
+  "ru": dict(v_brand="Марка *", v_model2="Модель *", v_pick="— выберите —", v_other_b="Другая марка (нет в списке)", v_other_m="Другая модель (нет в списке)",
+             v_name_other="Напишите марку и модель *", v_seats2="Пассажирских мест — без водителя *", v_lug2="Чемоданов", v_body="Тип кузова",
+             v_seats_hint="Водителя не считайте: туристы видят именно это число.", v_model_need="Выберите марку и модель каждой машины."),
+  "en": dict(v_brand="Make *", v_model2="Model *", v_pick="— choose —", v_other_b="Other make (not listed)", v_other_m="Other model (not listed)",
+             v_name_other="Write the make and model *", v_seats2="Passenger seats — driver not counted *", v_lug2="Suitcases", v_body="Body type",
+             v_seats_hint="Do not count the driver: travellers see exactly this number.", v_model_need="Choose the make and model of every vehicle."),
+}
+for _l in list(J.keys()):
+    J[_l].update(_VT[_l if _l in _VT else "en"])
