@@ -17,7 +17,7 @@
       [85.6, "Arizani yuborish"], [95.6, "Kabinetga kirish"], [106.9, "Telegram"], [113.5, "Mashina rasmlari"], [125.0, "Band kunlar"], [132.8, "Ma'lumotni o'zgartirish"], [145.8, "Yordam"]],
       step: { req: 18.9, about: 29.3, cars: 57.7, photo: 74.7, login: 85.6, cabinet: 95.6, edit: 132.8 } },
     // 06.12.2026: local drivers (own car) — separate video; «driver» above stays for transport companies
-    driver_local: { src: "haydovchi-qollanma", v: "20261206", ch: [[0, "Kirish"]], step: {} },
+    driver_local: { src: "haydovchi-qollanma", v: "20261206", off: 1, ch: [[0, "Kirish"]], step: {} },   // off: the video is waiting for the founder's approval — no card until then
     hotel: { src: "mehmonxona-qollanma", v: "20261202", ch: [[0, "Kirish"], [10.1, "«Mehmonxonamni qo'shish»"], [19.0, "Talablar"], [29.3, "Mehmonxona haqida"], [48.9, "Qulayliklar"], [58.8, "Xona turlari"], [75.4, "Rasmlar"],
       [87.6, "Arizani yuborish"], [97.6, "Kabinetga kirish"], [108.9, "Telegram"], [115.5, "Xona rasmlari"], [127.5, "Qoidalar"], [134.8, "Band kunlar"], [142.6, "Ma'lumotni o'zgartirish"], [155.5, "Yordam"]],
       step: { req: 19.0, about: 29.3, amen: 48.9, rooms: 58.8, photo: 75.4, login: 87.6, cabinet: 97.6, edit: 142.6 } }
@@ -145,6 +145,7 @@
 
   // the card at the top of the guide join form + «▶ Video» buttons next to each part
   function card(k) {
+    if (VIDS[k] && VIDS[k].off) return "";
     k = VIDS[k] ? k : "guide"; var P = BASE + "assets/video/" + VIDS[k].src + ".jpg?v=" + VIDS[k].v, a = ' data-gv-k="' + k + '"';
     return '<div class="gv-card" data-free><img src="' + P + '" alt="" data-gv-open="big"' + a + '><div><b>🎥 ' + esc(T.title + T.lang) + '</b><small>' + esc(T.sub) + '</small>' +
       '<div class="gv-btns"><button type="button" data-gv-open="big"' + a + '>' + esc(T.watch) + '</button><button type="button" class="gv-alt" data-gv-open="mini"' + a + '>' + esc(T.side) + '</button></div></div></div>';
