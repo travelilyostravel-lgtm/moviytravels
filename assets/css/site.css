@@ -596,6 +596,7 @@ html[dir="rtl"] .fab{padding:6px 6px 6px 20px}
 .pt-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}.pt-bar select{padding:9px 12px;border-radius:10px;border:1px solid #d6dde6;background:#fff}
 .pt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
 .pt-card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 4px 18px rgba(12,36,65,.08);display:flex;flex-direction:column}
+.pt-card--click{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}.pt-card--click:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(12,36,65,.14)}.pt-card--click:focus-visible{outline:3px solid #c9a23f;outline-offset:2px}@media (prefers-reduced-motion:reduce){.pt-card--click,.pt-card--click:hover{transition:none;transform:none}}
 .pt-card__img{position:relative;aspect-ratio:4/3;background:#dfe6ee center/cover no-repeat}
 .pt-card__img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(10,25,45,.75))}
 .pt-card__name{position:absolute;left:14px;right:14px;bottom:12px;color:#fff;z-index:1}.pt-card__name b{display:block;font-size:18px;font-family:var(--font-head)}.pt-card__name small{opacity:.9}

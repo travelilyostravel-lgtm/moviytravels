@@ -445,7 +445,7 @@ def render_partners(lang, icon, logo, font, names, kind=""):
              "VEH": __import__("json").load(open(__import__("os").path.join(__import__("os").path.dirname(__file__), "..", "assets", "data", "vehicles.json"), encoding="utf-8"))}
     import units_i18n
     js = (f'<script>window.MNPT={json.dumps(PT, ensure_ascii=False)};window.MNPT_KIND="{kind}";window.MNJ={json.dumps(jdata, ensure_ascii=False)};window.MNPT_U={json.dumps(units_i18n.U(lang), ensure_ascii=False)};</script>'
-          f'<script src="{pre}assets/js/mn-cal.js" defer></script><script src="{pre}assets/js/mn-cities.js" defer></script><script src="{pre}assets/js/mn-countries.js" defer></script><script src="{pre}assets/js/mn-langs.js" defer></script><script src="{pre}assets/js/partners.js" defer></script><script src="{pre}assets/data/route-i18n.js" defer></script><script src="{pre}assets/js/partner-join.js?v=8" defer></script><script src="{pre}assets/js/guide-video.js?v=5" defer></script>')
+          f'<script src="{pre}assets/js/mn-cal.js" defer></script><script src="{pre}assets/js/mn-cities.js" defer></script><script src="{pre}assets/js/mn-countries.js" defer></script><script src="{pre}assets/js/mn-langs.js" defer></script><script src="{pre}assets/js/partners.js?v=2" defer></script><script src="{pre}assets/data/route-i18n.js" defer></script><script src="{pre}assets/js/partner-join.js?v=9" defer></script><script src="{pre}assets/js/guide-video.js?v=5" defer></script>')
     return shell(lang, PT_SLUG[kind], title, sub, body, icon, logo, font, names, extra_js=js)
 
 

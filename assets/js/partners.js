@@ -145,6 +145,14 @@
     $$("[data-prof]", root).forEach(function (b) { b.onclick = function () { open(b.getAttribute("data-prof"), "prof"); }; });
     $$("[data-like]", root).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); like(b.getAttribute("data-like")); }; });
     $$("[data-share]", root).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); share(b.getAttribute("data-share"), b); }; });
+    // 07.12.2026 (founder): people tap the photo or anywhere on the card, not only «Profil» — the whole card opens the profile;
+    // buttons inside the card (request, profile, like, share, links) keep their own action
+    $$(".pt-card", root).forEach(function (c) {
+      var id = (c.id || "").replace(/^p-/, ""); if (!id) return;
+      c.setAttribute("tabindex", "0"); c.setAttribute("role", "button"); c.classList.add("pt-card--click");
+      c.onclick = function (e) { if (e.target.closest("button, a, input, select, textarea, label, [data-free]")) return; open(id, "prof"); };
+      c.onkeydown = function (e) { if ((e.key === "Enter" || e.key === " ") && e.target === c) { e.preventDefault(); open(id, "prof"); } };
+    });
   }
   async function like(id) {
     var on = !liked(id); setLiked(id, on);
