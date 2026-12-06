@@ -129,6 +129,9 @@
     els[cur].scrollTop = 0;
     var dot = dots[cur]; if (dot.scrollIntoView) dot.scrollIntoView({ block: "nearest", inline: "center" });
     if (cur === 1) E.drawMap(document.getElementById("map"), route);
+    // 06.12.2026 drop-off statistics: which slide the visitor is on, and how far down the tour funnel they got
+    var ck = (slides[cur].cls || "").split(" ")[0].replace(/^s-/, ""); window.MN_SEC = "slide:" + ck + (ck === "day" ? cur : "");
+    if (window.MN_STEP) { if (cur > 0) window.MN_STEP("b2c", "program"); if (ck === "opt") window.MN_STEP("b2c", "price"); if (ck === "book") window.MN_STEP("b2c", "form"); }
   }
   document.addEventListener("click", function (e) { var b = e.target.closest("[data-go]"); if (b) go(b.getAttribute("data-go")); });
   document.getElementById("prev").onclick = function () { go(cur - 1); };

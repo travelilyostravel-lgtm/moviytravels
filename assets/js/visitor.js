@@ -19,8 +19,65 @@
   function hdr(tok) { return { "Content-Type": "application/json", apikey: SB.anonKey, Authorization: "Bearer " + (tok || SB.anonKey) }; }
   function rpc(fn, p, tok) { return fetch(SB.url + "/rest/v1/rpc/" + fn, { method: "POST", headers: hdr(tok), body: JSON.stringify({ p: p }), keepalive: true }).then(function (r) { return r.ok ? r.json() : r.text().then(function (t) { throw new Error(t); }); }); }
   var page = location.pathname + location.search;
-  function track(ev, detail) { rpc("track_event", { vid: vid, event: ev, detail: String(detail || "").slice(0, 300), page: page }).catch(function () {}); }
+  function track(ev, detail) {
+    if (STAFF0) return;
+    rpc("track_event", { vid: vid, event: ev, detail: String(detail || "").slice(0, 300), page: page }).catch(function () {});
+    if (ev === "partner_apply") step("p", "sent");
+    if (ev === "request" || ev === "contact") step(/\/(transport|guides|hotels|partners)\.html/.test(location.pathname) ? "p" : "b2c", ev === "request" ? "sent" : "contact");
+  }
   window.MN_TRACK = track;
+  var STAFF0 = get("mn_staff") === "1";
+
+  // ---------------------------------------------------------------- funnels and drop-off (06.12.2026)
+  // step: a stage of a funnel, sent once per browser session. b2c = traveller: tour → program → price → form → sent;
+  // p = partner: page → open (application) → fill → photos → submit → sent. On leaving a page: the section, scroll depth,
+  // seconds on the page, the funnel stage and the last form field touched — admin → Statistika → «Qayerda chiqib ketishyapti».
+  function step(f, k) {
+    if (STAFF0 || get("mn_st_" + f + k, SS)) return; put("mn_st_" + f + k, "1", SS); put("mn_st_last_" + f, k, SS);
+    rpc("track_event", { vid: vid, event: "step", detail: f + ":" + k, page: page }).catch(function () {});
+  }
+  window.MN_STEP = step;
+  (function () {
+    var pth = location.pathname, t0 = Date.now(), depth = 0, sec = "", field = "", sent = false;
+    var PARTNER = /\/(transport|guides|hotels|partners)\.html|\/partner\//.test(pth);
+    if (/\/(admin|agent)\//.test(pth)) return;
+    if (PARTNER) step("p", "page"); else step("b2c", "visit");
+    if (/\/tours\//.test(pth)) step("b2c", "tour");
+    if (/booking\.html|builder\.html/.test(pth)) step("b2c", "form");
+    // section in view: id of the section, else its first heading
+    function name(el) { var h = el.querySelector && el.querySelector("h1,h2,h3"); return el.id || (el.getAttribute("aria-label") || (h && h.textContent) || el.className || "").replace(/\s+/g, " ").trim().slice(0, 40); }
+    try {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && e.intersectionRatio >= 0.35) sec = name(e.target); }); }, { threshold: [0.35] });
+      setTimeout(function () { [].slice.call(document.querySelectorAll("main > section, section.section, section.hero, [data-sec]")).forEach(function (el) { io.observe(el); }); }, 800);
+    } catch (e) {}
+    window.addEventListener("scroll", function () { var h = document.documentElement, d = Math.round((h.scrollTop + innerHeight) / Math.max(h.scrollHeight, 1) * 100); if (d > depth) depth = Math.min(100, d); }, { passive: true });
+    // partner application (any partner page) and booking form: open → fill → photos → submit, and the last field touched
+    var opened = false;
+    setInterval(function () { if (!opened && document.getElementById("jn-form")) { opened = true; step("p", "open"); } }, 1000);
+    document.addEventListener("focusin", function (e) {
+      var el = e.target; if (!el || !el.closest) return;
+      var fm = el.closest("#jn-form, form"); if (!fm || fm.closest(".mng")) return;
+      var lab = el.closest("label"), fs = el.closest("fieldset"), lg = fs && fs.querySelector("legend");
+      field = ((lg ? lg.textContent.replace(/\s+/g, " ").trim().slice(0, 30) + " › " : "") + ((lab && (lab.querySelector("span,b") || lab).textContent) || el.name || el.getAttribute("data-u") || el.type || "")).replace(/\s+/g, " ").replace(/\s*\*$/, "").trim().slice(0, 90);
+      if (fm.id === "jn-form") step("p", "fill"); else if (/booking/.test(pth)) step("b2c", "fill");
+    });
+    document.addEventListener("change", function (e) { if (e.target && e.target.type === "file" && e.target.closest("#jn-form")) step("p", "photos"); });
+    document.addEventListener("submit", function (e) { if (e.target && e.target.id === "jn-form") step("p", "submit"); }, true);
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a,button"); if (!a) return;
+      if (a.classList.contains("jf-tg") || /moviynomad_partners_bot/.test(a.getAttribute("href") || "")) step("p", "tgbot");
+      if (a.closest(".cfg,.opt-block,[data-pax]")) step("b2c", "price");
+      if (a.hasAttribute("data-contact") || /booking\.html/.test(a.getAttribute("href") || "")) step(PARTNER ? "p" : "b2c", PARTNER ? "contact" : "form");
+    }, true);
+    function leave() {
+      if (sent || STAFF0) return; sent = true;
+      var f = PARTNER || opened ? "p" : "b2c", modal = document.getElementById("jn-form");
+      var d = ["sec=" + (modal ? "ariza" : (window.MN_SEC || sec || "top")), "d=" + depth, "t=" + Math.round((Date.now() - t0) / 1000), "st=" + f + ":" + (get("mn_st_last_" + f, SS) || ""), "f=" + (field || "")].join("|");
+      try { fetch(SB.url + "/rest/v1/rpc/track_event", { method: "POST", headers: hdr(), keepalive: true, body: JSON.stringify({ p: { vid: vid, event: "leave", detail: d.slice(0, 300), page: page } }) }); } catch (e) {}
+    }
+    window.addEventListener("pagehide", leave);
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") leave(); else sent = false; });
+  })();
 
   // ---------------------------------------------------------------- texts (10 languages)
   var TX = {
