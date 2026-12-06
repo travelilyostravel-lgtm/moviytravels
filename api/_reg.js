@@ -90,16 +90,16 @@ const Q = {
   bio_g: { k: "bio", t: "text", min: 60, max: 1500, uz: "O'zingiz haqingizda yozing (kamida 2–3 gap): tajriba, qaysi turlarni olib borasiz, nimasi bilan farq qilasiz.", ru: "Расскажите о себе (2–3 предложения минимум): опыт, какие туры ведёте, чем отличаетесь." },
   // drivers (06.12.2026): these are optional — a local driver can skip them and add later in the cabinet
   birth_o: { k: "birth_year", t: "int", min: 1940, max: Y - 18, opt: 1, uz: "Tug'ilgan yilingiz (ixtiyoriy).", ru: "Год рождения (необязательно)." },
-  area_o: { k: "home_area", t: "text", min: 2, max: 120, opt: 1, uz: "Qaysi tuman yoki mahallada yashaysiz? (ixtiyoriy)", ru: "В каком районе / махалле живёте? (необязательно)" },
+  area_o: { k: "home_area", t: "text", min: 2, max: 120, opt: 1, uz: "Qaysi tuman yoki mahallada yashaysiz? Hozir bo'lmasa — «O'tkazib yuborish», lekin 3 ish kuni ichida kabinetda to'ldirishingiz shart.", ru: "В каком районе / махалле живёте? Если сейчас нет — «Пропустить», но заполнить в кабинете нужно в течение 3 рабочих дней." },
   addr_o: { k: "home_address", t: "text", min: 5, max: 250, opt: 1, uz: "To'liq manzil (ko'cha, uy) — ixtiyoriy.", ru: "Полный адрес (улица, дом) — необязательно." },
-  langs_o: { k: "languages", t: "multi", opts: LANGS, cols: 2, min: 1, opt: 1, uz: "Qaysi tillarda gaplashasiz? Belgilang va «✅ Tayyor» (yoki «O'tkazib yuborish»).", ru: "На каких языках говорите? Отметьте и «✅ Готово» (или «Пропустить»)." },
+  langs_o: { k: "languages", t: "multi", opts: LANGS, cols: 2, min: 1, opt: 1, uz: "Qaysi tillarda gaplashasiz? Belgilang va «✅ Tayyor». Hozir bo'lmasa — «O'tkazib yuborish», lekin 3 ish kuni ichida kabinetda to'ldirishingiz shart.", ru: "На каких языках говорите? Отметьте и «✅ Готово». Если сейчас нет — «Пропустить», но заполнить в кабинете нужно в течение 3 рабочих дней." },
   lic_do: { k: "license_no", t: "text", min: 3, max: 80, opt: 1, uz: "Haydovchilik guvohnomasi raqami (ixtiyoriy — rasmini keyin yuborasiz).", ru: "Номер водительского удостоверения (необязательно — фото отправите дальше)." },
-  exp_do: { k: "experience_years", t: "int", min: 0, max: 60, opt: 1, uz: "Haydash stajingiz necha yil? (ixtiyoriy)", ru: "Стаж вождения, лет (необязательно)." },
+  exp_do: { k: "experience_years", t: "int", min: 0, max: 60, opt: 1, uz: "Haydash stajingiz necha yil? Hozir bo'lmasa — «O'tkazib yuborish», lekin 3 ish kuni ichida kabinetda to'ldirishingiz shart.", ru: "Стаж вождения, лет? Если сейчас нет — «Пропустить», но заполнить в кабинете нужно в течение 3 рабочих дней." },
   bio_do: { k: "bio", t: "text", min: 2, max: 1500, opt: 1, uz: "O'zingiz va mashinangiz haqida 1 gap (ixtiyoriy).", ru: "Пара слов о себе и машине (необязательно)." },
   ph_main_d: { k: "main", t: "photos", slot: "main", min: 1, max: 1, uz: "📷 Yuzingiz aniq ko'rinadigan oddiy rasm — 1 ta (telefonda olingani ham bo'ladi).", ru: "📷 Обычное фото, где хорошо видно лицо — 1 (можно снять на телефон)." },
   ph_car_d: { k: "car", t: "photos", slot: "car", min: 2, max: 20, uz: "📷 Mashina rasmlari — kamida 2 ta: tashqi ko'rinish va salon.", ru: "📷 Фото машины — минимум 2: снаружи и салон." },
-  ph_lic_do: { k: "lic", t: "photos", slot: "lic", min: 0, max: 2, priv: 1, opt: 1, uz: "🪪 Haydovchilik guvohnomasi rasmi (ixtiyoriy, faqat biz ko'ramiz). Hozir bo'lmasa — «O'tkazib yuborish».", ru: "🪪 Фото водительского удостоверения (необязательно, видим только мы). Если сейчас нет — «Пропустить»." },
-  ph_tech_o: { k: "tech", t: "photos", slot: "tech", min: 0, max: 3, priv: 1, opt: 1, uz: "📄 Texpasport rasmi (ixtiyoriy, faqat biz ko'ramiz). Bo'lmasa — «O'tkazib yuborish».", ru: "📄 Фото техпаспорта (необязательно, видим только мы). Если нет — «Пропустить»." },
+  ph_lic_do: { k: "lic", t: "photos", slot: "lic", min: 0, max: 2, priv: 1, opt: 1, uz: "🪪 Haydovchilik guvohnomasining aniq rasmi (faqat biz ko'ramiz). Hozir bo'lmasa — «O'tkazib yuborish», lekin 3 ish kuni ichida kabinetda to'ldirishingiz shart.", ru: "🪪 Чёткое фото водительского удостоверения (видим только мы). Если сейчас нет — «Пропустить», но заполнить в кабинете нужно в течение 3 рабочих дней." },
+  ph_tech_o: { k: "tech", t: "photos", slot: "tech", min: 0, max: 3, priv: 1, opt: 1, uz: "📄 Texpasport rasmi (faqat biz ko'ramiz). Hozir bo'lmasa — «O'tkazib yuborish», lekin 3 ish kuni ichida kabinetda to'ldirishingiz shart.", ru: "📄 Фото техпаспорта (видим только мы). Если сейчас нет — «Пропустить», но заполнить в кабинете нужно в течение 3 рабочих дней." },
   ph_trip_o: { k: "trip", t: "photos", slot: "trip", min: 0, max: 30, opt: 1, uz: "📷 Sayyohlar bilan rasmlar (ixtiyoriy). Bo'lmasa — «O'tkazib yuborish».", ru: "📷 Фото с туристами (необязательно). Если нет — «Пропустить»." },
   // 06.12.2026: two ways — local driver (person) and transport company
   name_co: { k: "name", t: "text", min: 2, max: 120, ph: ["Masalan: Samarqand Trans MChJ", "Например: ООО Samarqand Trans"], uz: "Kompaniya nomi:", ru: "Название компании:" },
@@ -482,6 +482,29 @@ async function onButton(api, chat, st, data, cbMsg) {
   }
 }
 
+// 07.12.2026 (founder): a local driver may skip steps, but everything except photos with travellers must be complete
+// within 3 working days — otherwise the application / card is cancelled. The bot lists what is still missing.
+async function drvMissing(chat, st) {
+  if (st.kind !== "driver" || st.data.company_type === "company") return [];
+  var l = L(st), d = st.data, m = [];
+  var cnt = async function (slot, ui) { return fileCount(chat, slot, ui == null ? null : ui); };
+  if (!(await cnt("main"))) m.push(X(l, "O'zingizning rasmingiz", "Ваше фото"));
+  if (!(st.units || []).length) m.push(X(l, "Kamida 1 ta mashina", "Хотя бы 1 машина"));
+  for (var i = 0; i < (st.units || []).length; i++) { var n = await cnt("unit", i); if (n < 3) m.push(X(l, "Mashina rasmlari (kamida 3 ta): ", "Фото машины (минимум 3): ") + (st.units[i].name || "#" + (i + 1)) + " — " + n); }
+  if (!(await cnt("lic"))) m.push(X(l, "Haydovchilik guvohnomasi rasmi", "Фото водительского удостоверения"));
+  if (!(await cnt("tech"))) m.push(X(l, "Texpasport rasmi", "Фото техпаспорта"));
+  if (!d.home_area) m.push(X(l, "Yashash joyi (tuman / mahalla)", "Место проживания (район / махалля)"));
+  if (!(d.languages || []).length) m.push(X(l, "Tillar", "Языки"));
+  if (d.experience_years == null || d.experience_years === "") m.push(X(l, "Haydash staji", "Стаж вождения"));
+  return m;
+}
+function drvMissingText(l, m) {
+  if (!m.length) return "";
+  return "\n\n⚠️ " + X(l, "Arizangizda hali yetishmayapti:", "В заявке пока не хватает:") + "\n" + m.map(function (x) { return "• " + x; }).join("\n") +
+    "\n\n" + X(l, "Bularni 3 ish kuni ichida kabinetingizda (/kabinet) to'ldiring. To'ldirilmasa, ariza bekor qilinadi va kartochka saytdan olib tashlanadi. (Sayyohlar bilan rasmlar — ixtiyoriy.)",
+                   "Заполните это в кабинете (/kabinet) в течение 3 рабочих дней. Иначе заявка будет отменена, а карточка снята с сайта. (Фото с туристами — необязательно.)");
+}
+
 // ------------------------------------------------------------------ summary + submit
 function pick(list, v, l) { var o = list.filter(function (x) { return x[0] === v; })[0]; return o ? lab(o, l) : (v || T[l].none); }
 async function showSummary(api, chat, st) {
@@ -507,7 +530,8 @@ async function showSummary(api, chat, st) {
   files.forEach(function (f) { cnt[f.slot] = (cnt[f.slot] || 0) + 1; });
   lines.push("📷 " + X(l, "Rasmlar", "Фото") + ": " + files.length);
   var bio = d.bio ? "\n\n📝 " + d.bio.slice(0, 600) : "";
-  return api("sendMessage", { chat_id: chat, text: T[l].summary + "\n\n" + lines.join("\n") + bio,
+  var miss = drvMissingText(l, await drvMissing(chat, st));
+  return api("sendMessage", { chat_id: chat, text: T[l].summary + "\n\n" + lines.join("\n") + bio + miss,
     reply_markup: kb([[{ text: T[l].send, callback_data: "send" }], [{ text: T[l].back, callback_data: "back" }, { text: T[l].restart, callback_data: "restart" }]]) });
 }
 
@@ -528,6 +552,7 @@ async function submit(api, chat, st) {
   var l = L(st), d = st.data, token = process.env.TELEGRAM_BOT_TOKEN;
   if (st.status === "sending" && Date.now() - new Date(st.updated_at).getTime() < 120000) return;   // double press
   st.status = "sending"; await putState(st);
+  var missAfter = ""; try { missAfter = drvMissingText(l, await drvMissing(chat, st)); } catch (e) {}
   await api("sendMessage", { chat_id: chat, text: T[l].sending });
   try {
     // 1) account (a bot-only e-mail; the partner signs in through the bot's /kabinet link)
@@ -591,7 +616,7 @@ async function submit(api, chat, st) {
     // 5) done
     st.status = "done"; st.partner_id = pid; await putState(st);
     await sb("/rest/v1/tg_reg_files?chat=eq." + chat, { method: "DELETE" });
-    return api("sendMessage", { chat_id: chat, text: T[l].sent, reply_markup: kb([[{ text: T[l].login, callback_data: "login" }]]) });
+    return api("sendMessage", { chat_id: chat, text: T[l].sent + missAfter, reply_markup: kb([[{ text: T[l].login, callback_data: "login" }]]) });
   } catch (e) {
     console.error("tg submit", e);
     st.status = "active"; await putState(st);

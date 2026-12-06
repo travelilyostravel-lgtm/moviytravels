@@ -367,7 +367,7 @@ SLOTS["driver_company"] = [("main", 1), ("reg", 1), ("lic", 1), ("ins", 1), ("te
 SLOTS["driver"] = SLOTS["driver_person"]
 _TM = {
  "uz": dict(
-   v_ph='📷 Shu mashinaning rasmlari', v_ph_hint="Faqat SHU mashina — kamida 3 ta: tashqi ko'rinish, salon (old va orqa o'rindiqlar), bagaj.", v_ph_need="Har bir mashinaga uning o'z rasmlarini yuklang — kamida 3 ta: «{m}».", v_multi="ℹ️ 2 va undan ortiq mashinangiz bo'lsa: avval bitta mashinani rasmlari bilan to'liq to'ldiring, keyin «➕ Mashina qo'shish» tugmasi orqali keyingisini ALOHIDA to'ldiring. Bitta mashina rasmlariga boshqa mashina rasmini qo'shmang.",
+   miss_t='Arizangizda hali yetishmayapti:', miss_note="Bularni 3 ish kuni ichida kabinetingizda to'ldiring. To'ldirilmasa, ariza bekor qilinadi va kartochka saytdan olib tashlanadi. (Sayyohlar bilan rasmlar — ixtiyoriy.)", later='3 ish kuni ichida', v_ph='📷 Shu mashinaning rasmlari', v_ph_hint="Faqat SHU mashina — kamida 3 ta: tashqi ko'rinish, salon (old va orqa o'rindiqlar), bagaj.", v_ph_need="Har bir mashinaga uning o'z rasmlarini yuklang — kamida 3 ta: «{m}».", v_multi="ℹ️ 2 va undan ortiq mashinangiz bo'lsa: avval bitta mashinani rasmlari bilan to'liq to'ldiring, keyin «➕ Mashina qo'shish» tugmasi orqali keyingisini ALOHIDA to'ldiring. Bitta mashina rasmlariga boshqa mashina rasmini qo'shmang.",
    mode_t="Transport bo'yicha qanday hamkor bo'lasiz?", mode_sub="O'zingizga mosini tanlang — har birining o'z talablari va video qo'llanmasi bor.",
    person_t="🚗 Mahalliy shofyor", person_s="O'z mashinangiz bilan sayyohlarni olib yurasiz. Ro'yxatdan o'tish oson: telefon, mashina va rasmlar.",
    company_t="🏢 Transport kompaniyasi", company_s="Bir nechta mashina va haydovchilar, rasmiy hujjatlar (guvohnoma, litsenziya, sug'urta).",
@@ -384,7 +384,7 @@ _TM = {
    ph_car_p=("Mashinaning tashqi ko'rinishi", "Oldidan yoki yon tomondan, toza holatda"), ph_car_c=("Mashinalar rasmlari", "Tashqi ko'rinish — kamida 3 ta"),
    ph_tech_p=("Texpasport", "Mashina yilini tasdiqlash uchun (faqat biz ko'ramiz)"), ph_lic_p=("Haydovchilik guvohnomasi", "Aniq rasm, raqami o'qilsin (faqat biz ko'ramiz)")),
  "ru": dict(
-   v_ph='📷 Фото этой машины', v_ph_hint='Только ЭТА машина — минимум 3: снаружи, салон (передние и задние сиденья), багажник.', v_ph_need='Загрузите фото каждой машины в её карточку — минимум 3: «{m}».', v_multi='ℹ️ Если у вас 2 и больше машин: сначала полностью заполните одну машину с её фото, затем через «➕ Добавить машину» заполните следующую ОТДЕЛЬНО. Не добавляйте фото другой машины к этой.',
+   miss_t='В заявке пока не хватает:', miss_note='Заполните это в кабинете в течение 3 рабочих дней. Иначе заявка будет отменена, а карточка снята с сайта. (Фото с туристами — необязательно.)', later='в течение 3 рабочих дней', v_ph='📷 Фото этой машины', v_ph_hint='Только ЭТА машина — минимум 3: снаружи, салон (передние и задние сиденья), багажник.', v_ph_need='Загрузите фото каждой машины в её карточку — минимум 3: «{m}».', v_multi='ℹ️ Если у вас 2 и больше машин: сначала полностью заполните одну машину с её фото, затем через «➕ Добавить машину» заполните следующую ОТДЕЛЬНО. Не добавляйте фото другой машины к этой.',
    mode_t="Каким партнёром по транспорту вы станете?", mode_sub="Выберите свой вариант — у каждого свои требования и видео-инструкция.",
    person_t="🚗 Частный водитель", person_s="Возите туристов на своей машине. Регистрация простая: телефон, машина и фото.",
    company_t="🏢 Транспортная компания", company_s="Несколько машин и водителей, официальные документы (свидетельство, лицензия, страховка).",
@@ -401,7 +401,7 @@ _TM = {
    ph_car_p=("Машина снаружи", "Спереди или сбоку, в чистом виде"), ph_car_c=("Фото машин", "Снаружи — минимум 3"),
    ph_tech_p=("Техпаспорт", "Чтобы подтвердить год машины (видим только мы)"), ph_lic_p=("Водительское удостоверение", "Чёткое фото, номер читается (видим только мы)")),
  "en": dict(
-   v_ph='📷 Photos of this car', v_ph_hint='Only THIS car — at least 3: outside, interior (front and rear seats), boot.', v_ph_need="Upload each car's own photos — at least 3: «{m}».", v_multi='ℹ️ If you have 2 or more cars: first fill in one car completely with its photos, then add the next one SEPARATELY with «➕ Add a car». Do not add photos of another car to this one.',
+   miss_t='Your application is still missing:', miss_note='Complete these in your cabinet within 3 working days, otherwise the application is cancelled and the card is removed from the site. (Photos with travellers are optional.)', later='within 3 working days', v_ph='📷 Photos of this car', v_ph_hint='Only THIS car — at least 3: outside, interior (front and rear seats), boot.', v_ph_need="Upload each car's own photos — at least 3: «{m}».", v_multi='ℹ️ If you have 2 or more cars: first fill in one car completely with its photos, then add the next one SEPARATELY with «➕ Add a car». Do not add photos of another car to this one.',
    mode_t="How will you partner with us on transport?", mode_sub="Choose yours — each has its own requirements and video guide.",
    person_t="🚗 Local driver", person_s="You drive travellers in your own car. Easy sign-up: phone, car and photos.",
    company_t="🏢 Transport company", company_s="Several vehicles and drivers, official documents (registration, licence, insurance).",
@@ -422,12 +422,12 @@ _TREQ = {
  "uz": {"person": [
    "Majburiy: o'zingizning 1 ta rasmingiz va har bir mashinaning o'z rasmlari (kamida 3 ta: tashqi ko'rinish, salon, bagaj).",
    "2 va undan ortiq mashinangiz bo'lsa — har birini «➕ Mashina qo'shish» orqali ALOHIDA, o'z rasmlari bilan to'ldirasiz.",
-   "Ixtiyoriy: sayyohlar bilan rasmlar, haydovchilik guvohnomasi va texpasport rasmi (faqat biz ko'ramiz) — hozir bo'lmasa, keyin kabinetda qo'shasiz.",
+   "Haydovchilik guvohnomasi va texpasport rasmi (faqat biz ko'ramiz), yashash joyi, tillar va staj ham kerak — hozir bo'lmasa o'tkazib yuborasiz, lekin 3 ish kuni ichida kabinetda to'ldirishingiz shart. Ixtiyoriy faqat sayyohlar bilan rasmlar.",
    "Yengil mashina va miniven ishlab chiqarilganiga 10 yildan oshmagan bo'lsin (hozir "+str(CAR_MIN_YEAR)+"-yil va undan yangi); mikroavtobus / avtobus — 2010-yildan. Eskiroq mashina qabul qilinmaydi. Matiz, Tico, Damas, Labo qabul qilinmaydi.",
    "Konditsioner ishlaydi, salon toza, bagaj bo'sh (chamadonlar sig'adi), salonda chekilmaydi.",
    "Narxni dollarda yoki so'mda yozasiz — so'mni o'zimiz dollarga aylantiramiz.",
    "E-mail shart emas. Telegram orqali ro'yxatdan o'tish eng oson yo'l.",
-   "Biror ixtiyoriy narsa yetishmasa, kartochkangizga izoh yozamiz — kabinetda to'ldirasiz; bu majburiy emas. Faqat mashina holati (salon kir, bagajda ortiqcha narsa, konditsioner yo'q) bo'yicha ogohlantirishni 3 ish kunida tuzatish kerak."],
+   "Biror narsa yetishmasa, kartochkangizga izoh yozamiz: 3 ish kuni ichida kabinetda to'ldirasiz, aks holda ariza bekor qilinadi va kartochka saytdan olinadi. Mashina holati (salon kir, bagajda ortiqcha narsa, konditsioner yo'q) bo'yicha ogohlantirish ham shunday."],
   "company": [
    "Kompaniya: nomi, STIR (INN), yuridik manzil, rahbar, telefon, Telegram va e-mail.",
    "Hujjatlar (faqat biz ko'ramiz): davlat ro'yxatidan o'tganlik guvohnomasi, yo'lovchi tashish litsenziyasi, sug'urta polisi, texpasport.",
@@ -438,12 +438,12 @@ _TREQ = {
  "ru": {"person": [
    "Обязательно: 1 ваше фото и фото каждой машины (минимум 3: снаружи, салон, багажник).",
    "Если машин 2 и больше — каждую заполняете ОТДЕЛЬНО через «➕ Добавить машину», со своими фото.",
-   "Необязательно: фото с туристами, водительское удостоверение и техпаспорт (видим только мы) — если сейчас нет, добавите позже в кабинете.",
+   "Также нужны фото водительского удостоверения и техпаспорта (видим только мы), место проживания, языки и стаж — если сейчас нет, можно пропустить, но заполнить в кабинете нужно в течение 3 рабочих дней. Необязательно только фото с туристами.",
    "Легковая машина и минивэн — не старше 10 лет (сейчас "+str(CAR_MIN_YEAR)+" год и новее); микроавтобус / автобус — с 2010 года. Старше — не принимается. Matiz, Tico, Damas, Labo не принимаются.",
    "Кондиционер работает, салон чистый, багажник пустой (чемоданы помещаются), в салоне не курят.",
    "Цену пишете в долларах или в сумах — сумы переведём в доллары сами.",
    "E-mail не обязателен. Самый простой путь — регистрация через Telegram.",
-   "Если чего-то необязательного не хватает, напишем примечание в карточке — дополните в кабинете; это не обязательно. В течение 3 рабочих дней нужно исправить только замечание о состоянии машины (грязный салон, лишние вещи в багажнике, нет кондиционера)."],
+   "Если чего-то не хватает, напишем примечание в карточке: дополните в кабинете в течение 3 рабочих дней, иначе заявка будет отменена, а карточка снята с сайта. То же касается замечания о состоянии машины (грязный салон, лишние вещи в багажнике, нет кондиционера)."],
   "company": [
    "Компания: название, ИНН, юридический адрес, руководитель, телефон, Telegram и e-mail.",
    "Документы (видим только мы): свидетельство о госрегистрации, лицензия на перевозку пассажиров, страховой полис, техпаспорт.",
@@ -454,12 +454,12 @@ _TREQ = {
  "en": {"person": [
    "Required: 1 photo of you and each car's own photos (at least 3: outside, interior, boot).",
    "If you have 2 or more cars — fill in each one SEPARATELY with «➕ Add a car», with its own photos.",
-   "Optional: photos with travellers, driving licence and registration papers (only we see them) — if you do not have them now, add them later in your cabinet.",
+   "Also needed: photos of the driving licence and registration papers (only we see them), home area, languages and experience — you may skip them now, but you must complete them in your cabinet within 3 working days. Only photos with travellers are optional.",
    "Cars and minivans must be no older than 10 years (now "+str(CAR_MIN_YEAR)+" or newer); minibus / bus — from 2010. Older vehicles are not accepted. Matiz, Tico, Damas, Labo are not accepted.",
    "Working air conditioning, clean interior, empty boot (suitcases fit), no smoking in the car.",
    "Write the price in dollars or in so'm — we convert so'm to dollars.",
    "E-mail is optional. The easiest way is to register via Telegram.",
-   "If something optional is missing we write a note in your card — you add it in your cabinet; it is not mandatory. Only a warning about the car's condition (dirty interior, things in the boot, no A/C) must be fixed within 3 working days."],
+   "If something is missing we write a note in your card: complete it in your cabinet within 3 working days, otherwise the application is cancelled and the card is removed from the site. The same applies to a warning about the car's condition (dirty interior, things in the boot, no A/C)."],
   "company": [
    "Company: name, tax number (INN), legal address, director, phone, Telegram and e-mail.",
    "Documents (only we see them): state registration certificate, passenger transport licence, insurance policy, registration papers.",

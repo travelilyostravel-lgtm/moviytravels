@@ -206,7 +206,7 @@
       '<fieldset><legend>' + esc(J.sec_photo) + vs("photo") + '</legend>' + slots.map(function (s) {
         var t = (J.phm && J.phm[MODE] && J.phm[MODE][s[0]]) || J.ph[s[0]], hint = typeof t[1] === "string" ? t[1] : t[1][kind];
         var many = s[1] !== 1;   // 06.12.2026: a slot with minimum 0 is optional
-        return '<label class="jf-ph"><b>' + esc(t[0]) + (s[1] ? ' *' : ' <small style="font-weight:500">(' + esc(J.opt || "optional") + ')</small>') + '</b><small>' + esc(hint) + (s[1] > 1 ? ' — ' + esc(J.min) + ' ' + s[1] : '') + '</small>' +
+        return '<label class="jf-ph"><b>' + esc(t[0]) + (s[1] ? ' *' : ' <small style="font-weight:500">(' + esc(MODE === "person" && (s[0] === "lic" || s[0] === "tech") && J.later ? J.later : (J.opt || "optional")) + ')</small>') + '</b><small>' + esc(hint) + (s[1] > 1 ? ' — ' + esc(J.min) + ' ' + s[1] : '') + '</small>' +
           '<input type="file" accept="image/*" data-slot="' + s[0] + '" data-min="' + s[1] + '"' + (many ? " multiple" : "") + '><span class="jf-cnt" data-cnt="' + s[0] + '">0' + (s[1] ? ' / ' + s[1] : '') + '</span><span class="jf-thumbs" data-th="' + s[0] + '"></span></label>';
       }).join("") + '</fieldset>' +
       '<fieldset><legend>' + esc(J.sec_login) + vs("login") + '</legend><div class="mf-grid">' + fld("email", pc ? (J.email_drv || J.email) : J.email, !pc, "email", ' maxlength="160" autocomplete="email"') +
@@ -392,9 +392,20 @@
       if (failed) try { await fetch(SB.url + "/rest/v1/rpc/partner_upload_error", { method: "POST", headers: H(tok, { "Content-Type": "application/json" }), body: JSON.stringify({ msg: failed + "/" + files.length + " · " + lastErr + " · " + navigator.userAgent.slice(0, 200) }) }); } catch (x) {}
       window.removeEventListener("beforeunload", warnLeave);
       if (window.MN_TRACK) try { window.MN_TRACK("partner_apply", kind); } catch (x) {}
+      // 07.12.2026 (founder): a local driver may skip steps — list what is still missing (3 working days to complete)
+      var dMiss = [];
+      if (kind === "driver" && MODE === "person") {
+        var hasF = function (sl) { var i = $('input[data-slot="' + sl + '"]', fm); return i && i.files.length > 0; };
+        if (!hasF("lic")) dMiss.push(((J.phm && J.phm.person && J.phm.person.lic) || J.ph.lic)[0]);
+        if (!hasF("tech")) dMiss.push(((J.phm && J.phm.person && J.phm.person.tech) || J.ph.tech)[0]);
+        if (!v("home_area")) dMiss.push(J.area);
+        if (!$$("[name=lang_x]:checked", fm).length && !v("languages")) dMiss.push(J.languages);
+        if (!v("experience_years")) dMiss.push(J.exp);
+      }
       var base = document.documentElement.getAttribute("data-base") || "";
       body.innerHTML = '<div class="jf-done"><b>✓</b><h3>' + esc(J.done_t) + '</h3><p class="jf-note">' + esc(J.done) + '</p>' +
         (failed ? '<p class="jf-note" style="color:#b4541b;font-weight:600">⚠ ' + esc(J.part.replace("{n}", failed)) + '</p>' : '') +
+        (dMiss.length ? '<div style="margin:12px 0;padding:12px 14px;border:2px solid #f3b443;border-radius:14px;background:#fffaf0;text-align:left"><b>⚠ ' + esc(J.miss_t || "Still missing:") + '</b><ul style="margin:6px 0 6px 18px">' + dMiss.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul><small>' + esc(J.miss_note || "") + '</small></div>' : '') +
         (madeLogin ? '<div style="margin:14px 0;padding:14px;border:2px dashed #f3b443;border-radius:14px;background:#fffaf0;text-align:left"><b>🔑 ' + esc(J.saved_t || "Your cabinet login:") + '</b><p style="margin:8px 0 0;font-size:15px;word-break:break-all">' + esc(J.saved_l || "Login") + ': <b>' + esc(madeLogin[0]) + '</b><br>' + esc(J.saved_p || "Password") + ': <b>' + esc(madeLogin[1]) + '</b></p></div>' : '') +
         (D.group ? '<div class="jf-grp" style="margin:16px 0;padding:16px;border:2px solid #2aabee;border-radius:16px;background:#f2faff;text-align:left"><b style="font-size:16px">✈️ ' + esc(J.grp_t) + '</b><p class="jf-note" style="margin:6px 0 12px">' + esc(J.grp) + '</p>' +
           '<a class="btn" style="background:#2aabee;color:#fff" href="' + esc(D.group) + '" target="_blank" rel="noopener" data-free>' + esc(J.grp_btn) + '</a></div>' : '') +

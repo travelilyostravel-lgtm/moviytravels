@@ -1,7 +1,10 @@
 -- 07.12.2026 (founder): many local drivers left the registration half-way because of the photo steps.
---   Local driver — REQUIRED: his own main photo; at least 1 car; for EACH car its own photos (at least 3: outside, interior, boot).
---   Optional (no 3-day deadline, card is not removed): photos with travellers, driving licence photo, techpassport,
---   separate interior / boot photos, home area / address. The admin may still write a note asking for them.
+--   Local driver: in the Telegram bot / site form he may SKIP any step that is not essential and finish the application,
+--   but within 3 working days EVERYTHING must be complete, otherwise the card is removed (partner_fix_tick, as before).
+--   The only truly optional item: photos with travellers (no longer counted).
+--   Must be complete: own main photo; at least 1 car; EACH car's own photos (3+: outside, interior, boot — replaces the
+--   card-level interior / boot photos, so photos of several cars are not mixed); driving licence photo; techpassport;
+--   home area (district / mahalla); languages; driving experience.
 --   Transport company and all other partners keep their rules. The admin's car-condition notes (fix_notes) keep working.
 -- Run once in Supabase → SQL Editor (after transport_modes.sql). Safe to run again.
 
@@ -37,20 +40,24 @@ begin
   if k = 'guide' then
     if ln = '' or ln ~ '^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}$' or length(regexp_replace(ln, '\W', '', 'g')) < 4 then m := array_append(m, 'license_no'); end if;
   end if;
-  if (k = 'guide' or (k = 'driver' and co)) and nlic = 0 then m := array_append(m, 'license_doc'); end if;   -- local driver: licence photo optional
+  if k in ('guide','driver') and nlic = 0 then m := array_append(m, 'license_doc'); end if;
   if k = 'guide' and jsonb_array_length(coalesce(p->'languages', '[]'::jsonb)) = 0 then m := array_append(m, 'languages'); end if;
   if k = 'guide' and jsonb_array_length(coalesce(p->'cities', '[]'::jsonb)) = 0 and coalesce(p->>'city', '') = '' then m := array_append(m, 'cities'); end if;
   if k not in ('hotel', 'driver') and coalesce(p->>'birth_year', '') = '' then m := array_append(m, 'birth_year'); end if;
   if coalesce(p->>'telegram', '') = '' and coalesce(p->>'tg_chat_id', '') = '' and not (k = 'driver' and not co and coalesce(p->>'phone', '') <> '') then m := array_append(m, 'telegram'); end if;
   if k = 'driver' and not co then
-    null;   -- 07.12.2026: home area / address optional for a local driver
+    -- 07.12.2026: may be skipped in the bot / form, but must be filled within the 3 working days
+    if coalesce(p->>'home_area', '') = '' then m := array_append(m, 'home'); end if;
+    if jsonb_array_length(coalesce(p->'languages', '[]'::jsonb)) = 0 then m := array_append(m, 'languages'); end if;
+    if coalesce(p->>'experience_years', '') = '' then m := array_append(m, 'experience'); end if;
   elsif k = 'driver' and co then
     if coalesce(p->>'home_address', '') = '' then m := array_append(m, 'home'); end if;
   elsif coalesce(p->>'home_area', '') = '' or coalesce(p->>'home_address', '') = '' then m := array_append(m, 'home'); end if;
   if k = 'driver' then
-    -- 07.12.2026 (founder): a local driver must give only his own photo and the photos of EACH car (at least 3, inside the car's
-    -- own template); techpassport, licence, interior / boot as separate photos and photos with travellers are optional.
+    -- 07.12.2026 (founder): each car has its OWN photos (at least 3, inside the car's template) instead of card-level
+    -- interior / boot photos; photos with travellers are the only optional item.
     -- Older registrations kept car photos on the card itself: with a single car, 3+ card photos still count.
+    if (select count(*) from jsonb_array_elements(docs) d where d->>'kind' in ('vehicle', 'car')) = 0 then m := array_append(m, 'tech_doc'); end if;
     if not co then
       select count(*) into ncar from public.partner_units u where u.partner_id = pid and u.unit_kind = 'vehicle' and u.status <> 'rejected';
       if ncar = 0 then m := array_append(m, 'vehicle');
@@ -60,7 +67,6 @@ begin
         m := array_append(m, 'veh_photos');
       end if;
     else
-      if (select count(*) from jsonb_array_elements(docs) d where d->>'kind' in ('vehicle', 'car')) = 0 then m := array_append(m, 'tech_doc'); end if;
       if (select count(*) from jsonb_array_elements(docs) d where d->>'kind' = 'registration') = 0 then m := array_append(m, 'reg_doc'); end if;
       if (select count(*) from jsonb_array_elements(docs) d where d->>'kind' = 'insurance') = 0 then m := array_append(m, 'ins_doc'); end if;
       if ln = '' then m := array_append(m, 'license_no'); end if;

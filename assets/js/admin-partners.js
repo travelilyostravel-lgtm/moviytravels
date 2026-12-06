@@ -12,7 +12,7 @@
     return { photo: "Asosiy rasm", license_no: "Guvohnoma / litsenziya raqami (to'g'ri raqam)", license_doc: "Guvohnoma / litsenziya rasmi",
       languages: "Tillar", cities: "Gidlik qiladigan shaharlar", birth_year: "Tug'ilgan yil", telegram: "Telegram", home: "Yashash joyi / yuridik manzil",
       tech_doc: "Texpasport rasmi", trunk: "Bagaj rasmi (bo'sh va toza)", reg_doc: "Davlat ro'yxatidan o'tganlik guvohnomasi", ins_doc: "Sug'urta polisi",
-      inn: "STIR (INN)", email: "Kompaniya e-maili", vehicle: "Kamida 1 ta mashina qo'shilishi kerak", veh_photos: "Har bir mashinaning o'z rasmlari — kamida 3 ta (tashqi ko'rinish, salon, bagaj)", old_car: "Mashina standarti: yengil mashina yoki miniven 10 yildan eski (mikroavtobus / avtobus 2010-yildan eski) yoki qabul qilinmaydigan model — o'chirish yoki almashtirish kerak" }[c] || c;
+      inn: "STIR (INN)", email: "Kompaniya e-maili", vehicle: "Kamida 1 ta mashina qo'shilishi kerak", experience: "Haydash staji", veh_photos: "Har bir mashinaning o'z rasmlari — kamida 3 ta (tashqi ko'rinish, salon, bagaj)", old_car: "Mashina standarti: yengil mashina yoki miniven 10 yildan eski (mikroavtobus / avtobus 2010-yildan eski) yoki qabul qilinmaydigan model — o'chirish yoki almashtirish kerak" }[c] || c;
   };
   var NEED = { guide: { main: 1, pub: 3, trip: 10 }, driver: { main: 1, pub: 0, trip: 0 },   /* 07.12.2026: local driver — car photos are checked per car, travellers optional */ driver_co: { main: 1, pub: 3, trip: 0 }, hotel: { main: 1, pub: 8, trip: 0 }, other: { main: 1, pub: 3, trip: 10 } };
   var flt = "pending";
@@ -177,16 +177,18 @@
       (DRV ? opt(trips.length + pubTrips.length > 0, "Sayyohlar bilan rasmlar: " + (trips.length + pubTrips.length)) : "") +
       (nd.trip ? chk(trips.length + pubTrips.length >= nd.trip, "Sayyohlar bilan rasmlar: " + (trips.length + pubTrips.length) + " / kamida " + nd.trip + (pubTrips.length ? " (saytdagi galereyada " + pubTrips.length + " ta)" : "")) : "") +
       (DRV ? opt : chk)((!!ln && !warn.length) || p.kind === "other" || p.kind === "hotel", "Guvohnoma / diplom raqami: " + esc(ln || "—") + (warn.length && p.kind !== "other" && p.kind !== "hotel" ? " — ⚠ " + esc(warn.join("; ")) : "")) +
-      (p.kind === "guide" || p.kind === "driver" ? (DRV ? opt : chk)(lics.length > 0, "Guvohnoma / diplom rasmi: " + (lics.length ? lics.length + " ta yuklangan — pastda" : "yuklanmagan")) : "") +
-      (p.kind === "guide" ? chk((p.languages || []).length > 0, "Tillar: " + esc((p.languages || []).join(", ") || "—")) : "") +
+      (p.kind === "guide" || p.kind === "driver" ? chk(lics.length > 0, "Guvohnoma / diplom rasmi: " + (lics.length ? lics.length + " ta yuklangan — pastda" : "yuklanmagan")) : "") +
+      (p.kind === "guide" || DRV ? chk((p.languages || []).length > 0, "Tillar: " + esc((p.languages || []).join(", ") || "—")) : "") +
       (p.kind === "guide" ? chk((p.cities || []).length > 0 || !!p.city, "Gidlik qiladigan joylari: " + esc([p.city].concat(p.cities || []).filter(Boolean).join(", ") || "—")) : "") +
-      (p.kind === "driver" ? (DRV ? opt : chk)(!!(dk("vehicle") + dk("car")), "Texpasport rasmi: " + ((dk("vehicle") + dk("car")) ? (dk("vehicle") + dk("car")) + " ta" : "yuklanmagan")) +
+      (p.kind === "driver" ? chk(!!(dk("vehicle") + dk("car")), "Texpasport rasmi: " + ((dk("vehicle") + dk("car")) ? (dk("vehicle") + dk("car")) + " ta" : "yuklanmagan")) +
         chk(!oldCars.length, "Mashina standarti (yengil va miniven 10 yildan eski emas — " + (new Date().getFullYear() - 10) + "-yildan, mikroavtobus/avtobus 2010-yildan; Matiz, Tico, Damas, Labo emas): " + (VU.length ? VU.map(function (u) { return esc(u.name) + " " + (u.year || "yili yo'q"); }).join(", ") : "mashina yo'q")) +
         /* 07.12.2026: separate interior / boot photos are no longer asked — they are part of each car's own photos */
         (CO ? chk(!!dk("registration"), "Davlat ro'yxatidan o'tganlik guvohnomasi") + chk(!!dk("insurance"), "Sug'urta polisi") + chk(!!p.inn, "STIR (INN): " + esc(p.inn || "—")) + chk(!!p.email && !/@haydovchi\./.test(p.email), "E-mail: " + esc(p.email || "—")) : "") : "") +
       (p.kind !== "hotel" && !CO ? (DRV ? opt : chk)(!!p.birth_year, "Yoshi: " + (p.birth_year ? (new Date().getFullYear() - p.birth_year) : "—")) : "") +
       (DRV ? opt : chk)(!!p.telegram, "Telegram: " + esc(p.telegram || "—")) +
-      (DRV ? opt : chk)(CO ? !!p.home_address : !!p.home_area && !!p.home_address, (CO ? "Yuridik manzil: " + esc(p.home_address || "—") + " · " : "") + "Yashash joyi va manzili: " + esc([p.home_area, p.home_address].filter(Boolean).join(" — ") || "—")) + '</ul>' +
+      (DRV ? chk(p.experience_years != null && p.experience_years !== "", "Haydash staji: " + (p.experience_years != null && p.experience_years !== "" ? p.experience_years + " yil" : "—")) +
+        chk(!!p.home_area, "Yashash joyi (tuman / mahalla): " + esc(p.home_area || "—") + (p.home_address ? " — " + esc(p.home_address) : "")) : "") +
+      (DRV ? "" : chk(CO ? !!p.home_address : !!p.home_area && !!p.home_address, (CO ? "Yuridik manzil: " + esc(p.home_address || "—") + " · " : "") + "Yashash joyi va manzili: " + esc([p.home_area, p.home_address].filter(Boolean).join(" — ") || "—"))) + '</ul>' +
       (lics.length ? '<p class="p-sub" style="margin-top:10px">Guvohnoma / diplom (bosib kattalashtiring, raqam va ismni rasmdagi bilan solishtiring):</p><div class="pgal" id="pp-lics"></div>' : '') +
       (trips.length ? '<p class="p-sub" style="margin-top:10px">Sayyohlar bilan rasmlar (faqat sizga ko\'rinadi):</p><div class="pgal" id="pp-trips"></div>' : '') + '</div>';
     // 06.12.2026: car condition seen on the photos — tick the defects; the partner gets them in the cabinet with 3 working days to fix
