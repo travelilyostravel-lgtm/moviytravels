@@ -12,7 +12,7 @@
     return { photo: "Asosiy rasm", license_no: "Guvohnoma / litsenziya raqami (to'g'ri raqam)", license_doc: "Guvohnoma / litsenziya rasmi",
       languages: "Tillar", cities: "Gidlik qiladigan shaharlar", birth_year: "Tug'ilgan yil", telegram: "Telegram", home: "Yashash joyi / yuridik manzil",
       tech_doc: "Texpasport rasmi", trunk: "Bagaj rasmi (bo'sh va toza)", reg_doc: "Davlat ro'yxatidan o'tganlik guvohnomasi", ins_doc: "Sug'urta polisi",
-      inn: "STIR (INN)", email: "Kompaniya e-maili", old_car: "Mashina standarti: 2012-yildan eski (mikroavtobus / avtobus 2010-yildan) yoki qabul qilinmaydigan model — o'chirish yoki almashtirish kerak" }[c] || c;
+      inn: "STIR (INN)", email: "Kompaniya e-maili", old_car: "Mashina standarti: yengil mashina yoki miniven 10 yildan eski (mikroavtobus / avtobus 2010-yildan eski) yoki qabul qilinmaydigan model — o'chirish yoki almashtirish kerak" }[c] || c;
   };
   var NEED = { guide: { main: 1, pub: 3, trip: 10 }, driver: { main: 1, pub: 4, trip: 3 }, driver_co: { main: 1, pub: 3, trip: 0 }, hotel: { main: 1, pub: 8, trip: 0 }, other: { main: 1, pub: 3, trip: 10 } };
   var flt = "pending";
@@ -166,7 +166,7 @@
     if (p.kind === "driver") { VU = ((await sb.from("partner_units").select("name,class,year,photos,status,ac").eq("partner_id", p.id).eq("unit_kind", "vehicle")).data || []).filter(function (u) { return u.status !== "rejected"; });
       npub += VU.reduce(function (a, u) { return a + (u.photos || []).length; }, 0); }
     var cntP = function (rx) { return (p.photos || []).filter(function (x) { return rx.test(x); }).length; }, dk = function (k) { return docs.filter(function (d) { return d.kind === k; }).length; };
-    var oldCars = VU.filter(function (u) { return !u.year || u.year < (/minibus|bus/.test(u.class || "") ? 2010 : 2012) || /\b(matiz|tico|damas|labo)\b/i.test(u.name || ""); });
+    var oldCars = VU.filter(function (u) { return !u.year || u.year < (/minibus|bus/.test(u.class || "") ? 2010 : new Date().getFullYear() - 10) || /\b(matiz|tico|damas|labo)\b/i.test(u.name || ""); });
     var opt = function (ok, txt) { return '<li style="color:' + (ok ? "#23794a" : "#7a8695") + '">' + (ok ? "✅ " : "▫️ ") + txt + ' <small>(haydovchi uchun ixtiyoriy)</small></li>'; };
     var chk = function (ok, txt) { return '<li style="color:' + (ok ? "#23794a" : "#b4541b") + '">' + (ok ? "✅ " : "❌ ") + txt + '</li>'; };
     h += '<div class="p-card"><h3>Talablar tekshiruvi' + (p.kind === "driver" ? ' — ' + (CO ? "🏢 Transport kompaniyasi" : "🚗 Mahalliy shofyor") : '') + '</h3><ul class="pdocs">' +
@@ -178,7 +178,7 @@
       (p.kind === "guide" ? chk((p.languages || []).length > 0, "Tillar: " + esc((p.languages || []).join(", ") || "—")) : "") +
       (p.kind === "guide" ? chk((p.cities || []).length > 0 || !!p.city, "Gidlik qiladigan joylari: " + esc([p.city].concat(p.cities || []).filter(Boolean).join(", ") || "—")) : "") +
       (p.kind === "driver" ? chk(!!(dk("vehicle") + dk("car")), "Texpasport rasmi: " + ((dk("vehicle") + dk("car")) ? (dk("vehicle") + dk("car")) + " ta" : "yuklanmagan")) +
-        chk(!oldCars.length, "Mashina standarti (2012-yildan, mikroavtobus/avtobus 2010-yildan; Matiz, Tico, Damas, Labo emas): " + (VU.length ? VU.map(function (u) { return esc(u.name) + " " + (u.year || "yili yo'q"); }).join(", ") : "mashina yo'q")) +
+        chk(!oldCars.length, "Mashina standarti (yengil va miniven 10 yildan eski emas — " + (new Date().getFullYear() - 10) + "-yildan, mikroavtobus/avtobus 2010-yildan; Matiz, Tico, Damas, Labo emas): " + (VU.length ? VU.map(function (u) { return esc(u.name) + " " + (u.year || "yili yo'q"); }).join(", ") : "mashina yo'q")) +
         (DRV ? chk(cntP(/\/salon-/) >= 2 || npub >= 8 || VU.reduce(function (a, u) { return a + (u.photos || []).length; }, 0) >= 4, "Salon rasmlari: " + cntP(/\/salon-/) + " / kamida 2") + chk(cntP(/\/trunk-/) >= 1 || npub >= 8 || VU.reduce(function (a, u) { return a + (u.photos || []).length; }, 0) >= 4, "Bagaj rasmi: " + cntP(/\/trunk-/)) : "") +
         (CO ? chk(!!dk("registration"), "Davlat ro'yxatidan o'tganlik guvohnomasi") + chk(!!dk("insurance"), "Sug'urta polisi") + chk(!!p.inn, "STIR (INN): " + esc(p.inn || "—")) + chk(!!p.email && !/@haydovchi\./.test(p.email), "E-mail: " + esc(p.email || "—")) : "") : "") +
       (p.kind !== "hotel" && !CO ? (DRV ? opt : chk)(!!p.birth_year, "Yoshi: " + (p.birth_year ? (new Date().getFullYear() - p.birth_year) : "—")) : "") +

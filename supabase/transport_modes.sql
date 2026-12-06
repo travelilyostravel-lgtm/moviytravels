@@ -4,7 +4,7 @@
 --   Transport company (extra.company_type = 'company'): main photo (logo / office / fleet), at least 3 vehicle photos,
 --     state registration certificate, passenger transport licence (number + photo), insurance policy, techpassport, tax number (INN),
 --     legal address, e-mail, Telegram.
---   Both: every vehicle made in 2012 or later (minibus / bus 2010 or later); Matiz, Tico, Damas, Labo are not accepted.
+--   Both: car / minivan no older than 10 years (06.12.2026 20:22, founder; was 2012+), minibus / bus 2010 or later; Matiz, Tico, Damas, Labo are not accepted.
 -- Defects of a car seen on the photos (dirty interior, things in the boot, worn seats, no A/C…) are written by the admin into
 -- partners.fix_notes. They count as missing until the partner sends a change (new photos / data) after the note — then the
 -- admin looks again. Missing items keep the usual rule: 3 working days, then the card is taken off the site automatically
@@ -75,7 +75,7 @@ begin
     end if;
     -- vehicle standard: year and model
     if exists (select 1 from public.partner_units u where u.partner_id = pid and u.unit_kind = 'vehicle' and u.status <> 'rejected'
-                and (u.year is null or u.year < case when u.class in ('minibus', 'bus') then 2010 else 2012 end
+                and (u.year is null or u.year < case when u.class in ('minibus', 'bus') then 2010 else extract(year from now())::int - 10 end
                      or lower(u.name) ~ '\m(matiz|tico|damas|labo)\M')) then m := array_append(m, 'old_car'); end if;
   end if;
   -- defects the admin wrote (dirty interior, things in the boot…): open until the partner sends a change after the note

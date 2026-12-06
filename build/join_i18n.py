@@ -350,11 +350,15 @@ for _l in list(J.keys()):
 
 # 06.12.2026 (founder, later the same day): transport registration splits into two ways —
 #   «Mahalliy shofyor» (local private driver, company_type = person) and «Transport kompaniyasi» (company_type = company).
-# Vehicle standard (both): car / minivan made in 2012 or later (older than ~15 years is not accepted — Uber Comfort asks 2013+,
-# the draft law on transport bans taxis older than 15 years); minibus / bus 2010 or later; Matiz, Tico, Damas, Labo are not taken.
+# Vehicle standard (both): car / minivan no older than 10 years (founder, 06.12.2026 20:22; first set at 2012+ by Uber Comfort 2013+ and the draft law banning taxis older than 15 years);
+# minibus / bus 2010 or later; Matiz, Tico, Damas, Labo are not taken.
 # Defects of the car seen on the photos (dirty interior, things in the boot, worn seats, no A/C…) do not stop registration:
 # the admin ticks them, the partner gets a warning in the cabinet and 3 working days to fix (supabase/transport_modes.sql).
-CAR_MIN_YEAR, BUS_MIN_YEAR = 2012, 2010
+# 06.12.2026 20:22 (founder): a car or minivan older than 10 years (from its year of manufacture) is not accepted —
+# the limit moves with the calendar (2026 → 2016+); minibus / bus stays 2010 or later.
+import datetime as _dt
+CAR_AGE = 10
+CAR_MIN_YEAR, BUS_MIN_YEAR = _dt.date.today().year - CAR_AGE, 2010
 BANNED_MODELS = ["matiz", "tico", "damas", "labo"]
 SLOTS["driver_person"] = [("main", 1), ("trip", 3), ("car", 1), ("salon", 2), ("trunk", 1), ("lic", 1), ("tech", 1)]
 SLOTS["driver_company"] = [("main", 1), ("car", 3), ("salon", 1), ("reg", 1), ("lic", 1), ("ins", 1), ("tech", 1), ("trip", 0)]
@@ -412,7 +416,7 @@ _TM = {
 _TREQ = {
  "uz": {"person": [
    "Haydovchilik guvohnomasi va texpasport — rasmlarini yuborasiz (faqat biz ko'ramiz).",
-   "Mashina 2012-yil va undan yangi (mikroavtobus / avtobus — 2010-yildan). Eskiroq mashina qabul qilinmaydi. Matiz, Tico, Damas, Labo qabul qilinmaydi.",
+   "Yengil mashina va miniven ishlab chiqarilganiga 10 yildan oshmagan bo'lsin (hozir "+str(CAR_MIN_YEAR)+"-yil va undan yangi); mikroavtobus / avtobus — 2010-yildan. Eskiroq mashina qabul qilinmaydi. Matiz, Tico, Damas, Labo qabul qilinmaydi.",
    "Konditsioner ishlaydi, salon toza, bagaj bo'sh (chamadonlar sig'adi), salonda chekilmaydi.",
    "Rasmlar: o'zingizning 1 ta rasmingiz, sayyohlar bilan 3 ta rasm, mashina tashqi ko'rinishi, salon (old va orqa o'rindiqlar) va bagaj.",
    "Narxni dollarda yoki so'mda yozasiz — so'mni o'zimiz dollarga aylantiramiz.",
@@ -421,13 +425,13 @@ _TREQ = {
   "company": [
    "Kompaniya: nomi, STIR (INN), yuridik manzil, rahbar, telefon, Telegram va e-mail.",
    "Hujjatlar (faqat biz ko'ramiz): davlat ro'yxatidan o'tganlik guvohnomasi, yo'lovchi tashish litsenziyasi, sug'urta polisi, texpasport.",
-   "Mashinalar parki: har bir mashina — klassi, modeli, o'rinlari, yili va narxi. Mashina 2012-yildan (mikroavtobus / avtobus — 2010-yildan); Matiz, Tico, Damas, Labo qabul qilinmaydi.",
+   "Mashinalar parki: har bir mashina — klassi, modeli, o'rinlari, yili va narxi. Yengil mashina va miniven 10 yildan eski emas ("+str(CAR_MIN_YEAR)+"-yildan), mikroavtobus / avtobus — 2010-yildan; Matiz, Tico, Damas, Labo qabul qilinmaydi.",
    "Har bir mashinada konditsioner, toza salon, xavfsizlik kamarlari, haydovchilarda kamida 3 yillik staj.",
    "Rasmlar: logotip yoki ofis, mashinalarning tashqi ko'rinishi (kamida 3 ta) va saloni.",
    "Talablar to'liq bajarilsa kartochka saytga chiqadi. Biror narsa yetishmasa, 3 ish kuni muhlat beriladi — shu muddatda to'ldirilmasa, kartochka saytdan olinadi."]},
  "ru": {"person": [
    "Водительское удостоверение и техпаспорт — отправляете фото (видим только мы).",
-   "Машина 2012 года и новее (микроавтобус / автобус — с 2010 года). Старше — не принимается. Matiz, Tico, Damas, Labo не принимаются.",
+   "Легковая машина и минивэн — не старше 10 лет (сейчас "+str(CAR_MIN_YEAR)+" год и новее); микроавтобус / автобус — с 2010 года. Старше — не принимается. Matiz, Tico, Damas, Labo не принимаются.",
    "Кондиционер работает, салон чистый, багажник пустой (чемоданы помещаются), в салоне не курят.",
    "Фото: 1 ваше фото, 3 фото с туристами, машина снаружи, салон (передние и задние сиденья) и багажник.",
    "Цену пишете в долларах или в сумах — сумы переведём в доллары сами.",
@@ -436,13 +440,13 @@ _TREQ = {
   "company": [
    "Компания: название, ИНН, юридический адрес, руководитель, телефон, Telegram и e-mail.",
    "Документы (видим только мы): свидетельство о госрегистрации, лицензия на перевозку пассажиров, страховой полис, техпаспорт.",
-   "Автопарк: каждая машина — класс, модель, места, год и цена. Машина с 2012 года (микроавтобус / автобус — с 2010); Matiz, Tico, Damas, Labo не принимаются.",
+   "Автопарк: каждая машина — класс, модель, места, год и цена. Легковые и минивэны не старше 10 лет (с "+str(CAR_MIN_YEAR)+"), микроавтобус / автобус — с 2010; Matiz, Tico, Damas, Labo не принимаются.",
    "В каждой машине кондиционер, чистый салон, ремни безопасности; у водителей стаж не меньше 3 лет.",
    "Фото: логотип или офис, машины снаружи (минимум 3) и салон.",
    "Если требования выполнены полностью, карточка выходит на сайт. Если чего-то не хватает, даём 3 рабочих дня — не дополните, карточку уберём с сайта."]},
  "en": {"person": [
    "Driving licence and registration papers — you send photos (only we see them).",
-   "The car is from 2012 or newer (minibus / bus — from 2010). Older cars are not accepted. Matiz, Tico, Damas, Labo are not accepted.",
+   "Cars and minivans must be no older than 10 years (now "+str(CAR_MIN_YEAR)+" or newer); minibus / bus — from 2010. Older vehicles are not accepted. Matiz, Tico, Damas, Labo are not accepted.",
    "Working air conditioning, clean interior, empty boot (suitcases fit), no smoking in the car.",
    "Photos: 1 photo of you, 3 photos with travellers, the car outside, the interior (front and rear seats) and the boot.",
    "Write the price in dollars or in so'm — we convert so'm to dollars.",
@@ -451,7 +455,7 @@ _TREQ = {
   "company": [
    "Company: name, tax number (INN), legal address, director, phone, Telegram and e-mail.",
    "Documents (only we see them): state registration certificate, passenger transport licence, insurance policy, registration papers.",
-   "Fleet: every vehicle — class, model, seats, year and price. Vehicles from 2012 (minibus / bus — from 2010); Matiz, Tico, Damas, Labo are not accepted.",
+   "Fleet: every vehicle — class, model, seats, year and price. cars and minivans no older than 10 years (from "+str(CAR_MIN_YEAR)+"), minibus / bus from 2010; Matiz, Tico, Damas, Labo are not accepted.",
    "Air conditioning, clean interior and seat belts in every vehicle; drivers with at least 3 years of experience.",
    "Photos: logo or office, vehicles outside (at least 3) and interior.",
    "When all requirements are met, the card goes on the site. If something is missing you get 3 working days — otherwise the card is removed from the site."]},

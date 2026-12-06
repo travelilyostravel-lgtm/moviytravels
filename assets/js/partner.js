@@ -527,9 +527,9 @@
     var X = FIXL[L] || ((window.MNP_TX || {})[L] || {}).F || FIXL.uz, miss = f.missing || [];
     // 06.12.2026: transport — techpassport, interior / boot photos, company papers, vehicle standard, and defects the admin noted
     var XT = L === "ru" ? { tech_doc: "Фото техпаспорта", salon: "Фото салона (передние и задние сиденья)", trunk: "Фото багажника (пустой и чистый)", reg_doc: "Свидетельство о госрегистрации компании",
-        ins_doc: "Страховой полис", inn: "ИНН компании", email: "E-mail компании", old_car: "Машина не соответствует стандарту (старше 2012 г., микроавтобус / автобус — 2010 г., или Matiz, Tico, Damas, Labo) — удалите или замените её", note: "Недостаток" }
+        ins_doc: "Страховой полис", inn: "ИНН компании", email: "E-mail компании", old_car: "Машина не соответствует стандарту (легковая или минивэн старше 10 лет, микроавтобус / автобус старше 2010 г., или Matiz, Tico, Damas, Labo) — удалите или замените её", note: "Недостаток" }
       : { tech_doc: "Texpasport rasmi", salon: "Salon rasmlari (old va orqa o'rindiqlar)", trunk: "Bagaj rasmi (bo'sh va toza)", reg_doc: "Kompaniyaning davlat ro'yxatidan o'tganlik guvohnomasi",
-        ins_doc: "Sug'urta polisi", inn: "Kompaniya STIR (INN)", email: "Kompaniya e-maili", old_car: "Mashina standartga to'g'ri kelmaydi (2012-yildan eski, mikroavtobus / avtobus 2010-yildan, yoki Matiz, Tico, Damas, Labo) — o'chiring yoki almashtiring", note: "Kamchilik" };
+        ins_doc: "Sug'urta polisi", inn: "Kompaniya STIR (INN)", email: "Kompaniya e-maili", old_car: "Mashina standartga to'g'ri kelmaydi (yengil mashina yoki miniven 10 yildan eski, mikroavtobus / avtobus 2010-yildan eski, yoki Matiz, Tico, Damas, Labo) — o'chiring yoki almashtiring", note: "Kamchilik" };
     var lab = function (c) {
       if (/^note:/.test(c)) return XT.note + ": " + c.slice(5);
       var m = /^(pub|trip|salon):(\d+)\/(\d+)$/.exec(c); if (m) return (m[1] === "salon" ? XT.salon : X[m[1]]) + ": " + m[2] + " / " + X.atleast + " " + m[3];

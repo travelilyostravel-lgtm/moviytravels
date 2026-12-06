@@ -157,10 +157,10 @@ const SUB = {
     { k: "class", t: "choice", opts: VCLASS, uz: "🚗 Mashina klassi:", ru: "🚗 Класс машины:" },
     { k: "name", t: "text", min: 2, max: 120, check: function (v, st, l) { return /\b(matiz|tico|damas|labo)\b/i.test(v) ? (l === "ru" ? "❗ Эта модель для туристов не принимается (Matiz, Tico, Damas, Labo). Добавьте другую машину." : "❗ Bu model sayyohlar uchun qabul qilinmaydi (Matiz, Tico, Damas, Labo). Boshqa mashina qo'shing.") : ""; },
       uz: "Marka va model (masalan: Chevrolet Malibu 2).", ru: "Марка и модель (например: Chevrolet Malibu 2)." },
-    // 06.12.2026 vehicle standard: car / minivan from 2012, minibus / bus from 2010 — older is not accepted
-    { k: "year", t: "int", min: 1985, max: Y + 1, check: function (v, st, l) { var my = /minibus|bus/.test((st.cur || {}).class || "") ? 2010 : 2012;
+    // 06.12.2026 vehicle standard: car / minivan no older than 10 years (Y - 10), minibus / bus from 2010 — older is not accepted
+    { k: "year", t: "int", min: 1985, max: Y + 1, check: function (v, st, l) { var my = /minibus|bus/.test((st.cur || {}).class || "") ? 2010 : Y - 10;
         return v < my ? (l === "ru" ? "❗ Машина для туристов должна быть " + my + " года или новее. Эта машина не принимается — добавьте другую или нажмите «Назад»." : "❗ Sayyohlar uchun mashina " + my + "-yil va undan yangi bo'lishi kerak. Bu mashina qabul qilinmaydi — boshqasini kiriting yoki «Orqaga» ni bosing.") : ""; },
-      uz: "Ishlab chiqarilgan yili (masalan: 2018). Mashina 2012-yildan (mikroavtobus / avtobus 2010-yildan) eski bo'lmasin.", ru: "Год выпуска (например: 2018). Не старше 2012 года (микроавтобус / автобус — 2010)." },
+      uz: "Ishlab chiqarilgan yili (masalan: 2019). Yengil mashina va miniven 10 yildan eski bo'lmasin (" + (Y - 10) + "-yildan), mikroavtobus / avtobus — 2010-yildan.", ru: "Год выпуска (например: 2019). Легковая и минивэн — не старше 10 лет (с " + (Y - 10) + " года), микроавтобус / автобус — с 2010 года." },
     { k: "capacity", t: "int", min: 1, max: 60, uz: "Nechta yo'lovchi o'rni bor? (haydovchisiz)", ru: "Сколько пассажирских мест? (без водителя)" },
     { k: "luggage", t: "int", min: 0, max: 60, opt: 1, uz: "Nechta chamadon sig'adi? (ixtiyoriy)", ru: "Сколько чемоданов помещается? (необязательно)" },
     { k: "plate", t: "text", min: 5, max: 20, opt: 1, uz: "Davlat raqami (faqat biz ko'ramiz, ixtiyoriy):", ru: "Госномер (видим только мы, необязательно):" },

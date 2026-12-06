@@ -223,8 +223,8 @@
     if (ph.length) { msg(fm, J.need_ph + " " + ph.join(", "), "err"); return; }
     var units = (kind === "hotel" || kind === "driver") ? readUnits(fm, kind === "hotel") : [];
     if ((kind === "hotel" || kind === "driver") && !units.length) { msg(fm, J.need_unit, "err"); return; }
-    if (kind === "driver") {   // vehicle standard: year (car / minivan 2012+, minibus / bus 2010+), no tiny or cargo models
-      var MINY = D.CAR_MIN_YEAR || 2012, MINB = D.BUS_MIN_YEAR || 2010, BAN = new RegExp("\\b(" + (D.BANNED || ["matiz", "tico", "damas", "labo"]).join("|") + ")\\b", "i");
+    if (kind === "driver") {   // vehicle standard: car / minivan no older than 10 years (moves with the calendar), minibus / bus 2010+, no tiny or cargo models
+      var MINY = new Date().getFullYear() - 10, MINB = D.BUS_MIN_YEAR || 2010, BAN = new RegExp("\\b(" + (D.BANNED || ["matiz", "tico", "damas", "labo"]).join("|") + ")\\b", "i");
       for (var ui = 0; ui < units.length; ui++) { var uu = units[ui], my = /minibus|bus/.test(uu.class || "") ? MINB : MINY;
         if (!uu.year) { msg(fm, J.year_need, "err"); return; }
         if (uu.year < my) { msg(fm, J.year_bad.replace("{m}", uu.name).replace("{y}", uu.year).replace("{min}", my), "err"); return; }

@@ -22,12 +22,12 @@ Majburiy:
 
 | Klass | Eng eski yil |
 |---|---|
-| Sedan, krossover, miniven | 2012 |
+| Sedan, krossover, miniven | ishlab chiqarilganiga 10 yildan oshmagan (2026-yilda — 2016 va yangi; har yili o'zi suriladi) |
 | Mikroavtobus, avtobus | 2010 |
 
 - Matiz, Tico, Damas, Labo — qabul qilinmaydi.
 - Standartdan eski mashina **ro'yxatdan o'tishning o'zida** qabul qilinmaydi (sayt va Telegram bot ikkalasi ham tekshiradi).
-- Asos: Uber Comfort 2013+, UberX 2010+; O'zbekistondagi transport qonuni loyihasi 15 yildan eski taksini taqiqlamoqchi.
+- 06.12.2026 20:22 asoschi qarori: yengil mashina va miniven — 10 yil; katta mashinalar (mikroavtobus, avtobus) uchun muddat uzoqroq — 2010-yildan.
 
 ## Kamchilik bo'lsa — 3 ish kuni
 
