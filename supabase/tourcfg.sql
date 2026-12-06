@@ -4,6 +4,7 @@
 --   the server recalculates the price from the published configurator prices (price_config "public".cfgPub)
 --   and the agent's selection (bookings.config.cfg), so brutto, netto (= B2B) and commission are exact:
 --   B2C = ceil(netto × (1+ustama) / 5) × 5, commission = round(B2C × agent %)  [06.12.2026: agent 12% of B2C], B2B = B2C − commission.
+-- 06.12.2026: route-only cars (day price 0) are skipped; route-priced tours are not repriced here.
 -- The same formula as assets/js/tourcfg.js (the website and agent portal). Nothing the browser sends can change it.
 -- =====================================================================
 
@@ -19,16 +20,17 @@ begin
   select data->'cfgPub' into c from public.price_config where id = 'public';
   if c is null then return null; end if;
   t := c->'tours'->p_tid; if t is null then return null; end if;
+  if t ? 'route' then return null; end if;   -- route-priced tours (winter tour): priced by the website formula, not here
   v_max := coalesce((t->>'maxPax')::int, 17);
   v_pax := greatest(1, least(v_max, round(coalesce((p_sel->>'pax')::numeric, 2))::int));
   v_tier := coalesce(p_sel->>'tier', '3'); rooms := c->'hotels'->v_tier; if rooms is null then return null; end if;
   select key into v_cat from jsonb_each(coalesce(c->'cats', '{"small":[1,5],"minibus":[6,9],"sprinter":[10,17]}'::jsonb))
     where v_pax between (value->>0)::int and (value->>1)::int limit 1;
   select coalesce(jsonb_agg(x order by (x->>'day')::numeric), '[]'::jsonb) into vs from jsonb_array_elements(c->'vehicles') x
-    where coalesce((x->>'active')::boolean, true) and x->>'cat' = v_cat;
+    where coalesce((x->>'active')::boolean, true) and x->>'cat' = v_cat and coalesce(nullif(x->>'day', '')::numeric, 0) > 0;
   if jsonb_array_length(vs) = 0 then
     select coalesce(jsonb_agg(x order by (x->>'day')::numeric), '[]'::jsonb) into vs from jsonb_array_elements(c->'vehicles') x
-      where coalesce((x->>'active')::boolean, true) and coalesce(nullif(x->>'seats', '')::numeric, 0) >= v_pax;
+      where coalesce((x->>'active')::boolean, true) and coalesce(nullif(x->>'seats', '')::numeric, 0) >= v_pax and coalesce(nullif(x->>'day', '')::numeric, 0) > 0;
   end if;
   if jsonb_array_length(vs) = 0 then return null; end if;
   select x into veh from jsonb_array_elements(vs) x where x->>'id' = p_sel->>'vehicle' limit 1;

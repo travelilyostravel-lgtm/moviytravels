@@ -46,6 +46,8 @@
         && !(v.kind === "car" && pax > num(T.carMax, 2)); });   // sedans / crossovers only for small parties (owner: up to 2)
       return rl.sort(function (a, b) { return routePrice(a, tid) - routePrice(b, tid); });
     }
+    // route-only cars (a route price, no day price — e.g. the winter tour sedans) never price an ordinary day-rate tour
+    all = all.filter(function (v) { return !(v.route && !(num(v.day, 0) > 0)); });
     var cat = catFor(cfg, pax), list = all.filter(function (v) { return v.cat === cat; });
     if (!list.length) list = all.filter(function (v) { return num(v.seats, 0) >= pax; });   // nothing in the category → any vehicle that fits
     return list.slice().sort(function (a, b) { return num(a.day, 0) - num(b.day, 0); });
