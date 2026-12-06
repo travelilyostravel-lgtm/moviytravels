@@ -140,6 +140,8 @@ SIGHTS = {
     "tash_city": ("tashkent", "tashkent-sky"), "tash_icc": ("tashkent", "uz-mosaic"), "tash_kukeldash": ("tashkent", "kukeldash"),
     "tash_mustaqillik": ("tashkent", "tashkent"), "tash_applied": ("tashkent", "ceramics"),
     "sam_registan_night": ("samarkand", "registan"), "sam_meros": ("samarkand", "uz-fabrics"),
+    # «Qishki O'zbekiston» (owner 06.12.2026)
+    "tash_magic": ("tashkent", "tashkent-sky"), "chim_deer": ("chimgan", "uz-snowpeaks"), "tash_beshqozon": ("tashkent", "plov"),
     "buk_magoki": ("bukhara", "bukhara"), "buk_bolohauz": ("bukhara", "mir-i-arab"), "buk_chashma": ("bukhara", "samanid"),
     "buk_chorminor": ("bukhara", "uz-poikalon"), "khu_bazaar": ("khujand", "uz-driedfruit"), "ist_mug": ("istaravshan", "tj-istaravshan"),
 }
@@ -486,6 +488,21 @@ _CFG = [
 _CFG[0]["inc"] = ["hotel", "transfers", "transport", "guide_escort", "train", "tickets", "dinner", "water"]
 _CFG[0]["exc"] = ["intl_flights", "visa", "meals", "insurance", "tips", "photo"]
 _CFG[0]["notes"] = {0: "dn_arrival", 2: "dn_train_am", 5: "dn_train_pm", 6: "dn_airport"}
+# «Qishki O'zbekiston» — winter offer (owner 06.12.2026): 5 days / 4 nights, every night in Tashkent; Samarkand by train and the
+# Amirsoy combo (Amirsoy, deer farm, Charvak, Chimgan) are day trips. VIP all inclusive (breakfast at the hotel, lunch and dinner
+# paid by us), farewell plov at Besh Qozon as our treat. Mercedes Vito for the whole trip (sedan / crossover for 1–2 travellers);
+# each vehicle has ONE price for the whole route (transport partners enter it) — see assets/js/tourcfg-costs.js.
+_WINTER = T("winter_tash_5", "UZ", "uz-snowpeaks", "comfort", [
+   ("tashkent", [], ["tash_magic"], "D"),
+   ("tashkent", [["tashkent", "samarkand"], ["samarkand", "tashkent"]], ["sam_registan", "sam_gurmir", "sam_shahizinda", "sam_bibi", "sam_siyob"], "B,L,D"),
+   ("tashkent", [["tashkent", "chimgan"], ["chimgan", "tashkent"]], ["chim_amirsoy", "chim_deer", "chim_charvak", "chim_mount"], "B,L,D"),
+   ("tashkent", [], ["tash_imam", "tash_icc", "tash_chorsu", "tash_metro", "tash_timur", "tash_mustaqillik"], "B,L,D"),
+   (None, [], ["tash_beshqozon"], "B,L")], bring=BRING_MOUNT, season="winter")
+_WINTER["inc"] = ["hotel", "transfers", "transport", "guide_escort", "train", "tickets", "meals_vip", "water"]
+_WINTER["exc"] = ["intl_flights", "visa", "insurance", "tips", "photo"]
+_WINTER["notes"] = {0: "dn_arrival", 1: "dn_train_day", 4: "dn_farewell"}
+_WINTER["offer"] = True          # home-page offer pop-up + first card of the «popular» row
+_CFG.insert(0, _WINTER)
 for _t in _CFG: _t["cfg"] = True
 TOURS += _CFG
 CFG_IDS = [t["id"] for t in _CFG]

@@ -31,7 +31,7 @@
       '<h1>' + esc(T.title) + '</h1><p class="cover__sub">' + esc(T.subtitle) + '</p>' +
       '<div class="cover__facts">' + [[T.days.length, t("days")], [T.days.filter(function (d) { return d.sleep; }).length, t("nights")], [route.filter(function (c, i) { return !C.cities[c].hidden && route.indexOf(c) === i; }).length, t("destinations")], [totalKm, t("km")]].filter(function (f, i) { return i === 0 || f[0] > 0; }).map(function (f) { return '<div><b>' + f[0].toLocaleString("en") + '</b><span>' + f[1] + '</span></div>'; }).join("") + '</div>' +
       '<ul class="cover__hl">' + T.highlights.map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("") + '</ul>' +
-      '<div class="cover__price calc-only"><small>' + t("from") + '</small><strong data-price>$' + E.fromPrice(T) + '</strong><small>' + t("pp_2") + '</small></div>' +
+      '<div class="cover__price calc-only"><small>' + t("from") + '</small><strong data-price>$' + E.fromPrice(T) + '</strong><small>' + t(T.cfg ? "cfg_pp" : "pp_2") + '</small></div>' +
       '<div class="cover__lock lock-only"><span class="lock-badge">🔒 ' + t("lock_badge") + '</span><b>' + t("lock_price") + '</b></div>' +
       '<button class="btn btn--gold" data-go="1">' + t("see_program") + '</button>' +
     '</div>' });
@@ -185,7 +185,7 @@
     document.getElementById("wa").href = "https://wa.me/" + (CFG.whatsapp || "") + "?text=" + encodeURIComponent(msg);
     document.getElementById("cfgbook").href = bk + "&mode=book";
     document.getElementById("cfgreq").href = bk + "&mode=request";
-    var m = document.getElementById("cfgmail"); if (m) m.href = "mailto:" + (CFG.email || "") + "?subject=" + encodeURIComponent(t("cfg_sel_title")) + "&body=" + encodeURIComponent(msg);
+    var m = document.getElementById("cfgmail"); if (m) m.href = "mailto:" + (CFG.email || "") + "?subject=" + encodeURIComponent(t("cfg_my_sel") !== "cfg_my_sel" ? T.title + " — " + t("cfg_my_sel") : t("cfg_sel_title")) + "&body=" + encodeURIComponent(msg);
     cfgUpdate.msg = msg;
   }
   if (CFGT) {

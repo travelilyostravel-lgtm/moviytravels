@@ -153,7 +153,7 @@
     C.tourComm = d.tourComm || C.tourComm || {};      // {tourId: agent commission %}
     C.svcPrice = d.svcPrice || C.svcPrice || {};      // {serviceId: {brutto, unit}} (+ netto, comm in the admin copy)
     C.bookingOnline = !!d.booking_online;
-    if (window.MN_TOURCFG && d.cfgPub && d.cfgPub.tours) window.MN_TOURCFG.pub = d.cfgPub;   // tour configurator selling prices
+    if (window.MN_TOURCFG && d.cfgPub && d.cfgPub.tours) window.MN_TOURCFG.setPub(d.cfgPub);   // tour configurator selling prices
     if (Array.isArray(d.openCountries)) C.openCountries = d.openCountries.filter(function (x) { return typeof x === "string"; });
   }
 

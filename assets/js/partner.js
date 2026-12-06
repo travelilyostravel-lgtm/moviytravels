@@ -349,8 +349,16 @@
       : '<div class="fld"><label>' + esc(J2.v_class) + '</label><select data-u="class">' + uopt(J2.vc, u.class || "comfort") + '</select></div>' + f("name", J2.v_model, "text", u.name, ' maxlength="120"') +
         f("capacity", J2.v_seats, "number", u.capacity || 4, ' min="1" max="60"') + f("luggage", J2.v_lug, "number", u.luggage == null ? 3 : u.luggage, ' min="0" max="60"') + f("year", J2.v_year, "number", u.year, ' min="1990" max="2030"') +
         f("plate", J2.v_plate, "text", u.plate, ' maxlength="20"') + f("price_netto", J2.v_day, "number", u.price_netto, ' min="1" max="20000"') + f("price_transfer", J2.v_tr, "number", u.price_transfer, ' min="1" max="5000"') +
-        '<div class="fld"><label><input type="checkbox" data-u="ac"' + (u.ac !== false ? " checked" : "") + '> ' + esc(J2.v_ac) + '</label></div>') +
+        '<div class="fld"><label><input type="checkbox" data-u="ac"' + (u.ac !== false ? " checked" : "") + '> ' + esc(J2.v_ac) + '</label></div>' + routeFlds(u)) +
       '<div class="fld full"><label>' + t("uPhotos") + '</label><div class="pgal">' + (u.photos || []).map(function (x, i) { return '<span><img src="' + esc(pub(x)) + '" alt=""><button type="button" data-urm="' + i + '">×</button></span>'; }).join("") + '</div><input type="file" data-uph accept="image/*" multiple></div></div>';
+  }
+  // 06.12.2026: price of the vehicle for a whole tour route (netto $) — the tour configurator uses it after approval
+  function routeFlds(u) {
+    var R = window.MN_ROUTE_I18N; if (!R || !R.tours) return "";
+    var tx = (R.t || {})[L] || (R.t || {}).en || {}, rp = u.route_prices || {};
+    return R.tours.map(function (tid) { var x = tx[tid] || [tid, ""];
+      return '<div class="fld full"><label>❄ ' + esc(x[0]) + '</label><input data-u="route:' + esc(tid) + '" type="number" min="1" max="50000" value="' + esc(rp[tid] == null ? "" : rp[tid]) + '">' +
+        (x[1] ? '<small class="p-sub" style="display:block;margin-top:4px">' + esc(x[1]) + '</small>' : '') + '</div>'; }).join("");
   }
   async function unitsBlock() {
     var room = me.partner.kind === "hotel", r = await sb.from("partner_units").select("*").eq("partner_id", me.partner.id).order("sort").order("created_at");
@@ -387,7 +395,9 @@
       var g = function (n) { var el = card.querySelector('[data-u="' + n + '"]'); return el ? (el.type === "checkbox" ? el.checked : String(el.value).trim()) : null; };
       var num = function (n) { var x = parseFloat(g(n)); return isNaN(x) ? null : x; };
       var J2 = UJ[L] || UJ.uz || {}, row = { unit_kind: room ? "room" : "vehicle", class: g("class"), name: g("name") || (room ? (J2.rc || {})[g("class")] : ""), capacity: num("capacity"), qty: num("qty") || 1, price_netto: num("price_netto") };
-      if (room) { row.beds = g("beds"); row.breakfast = g("breakfast"); } else { row.luggage = num("luggage"); row.year = num("year"); row.plate = g("plate"); row.price_transfer = num("price_transfer"); row.ac = g("ac"); }
+      if (room) { row.beds = g("beds"); row.breakfast = g("breakfast"); } else { row.luggage = num("luggage"); row.year = num("year"); row.plate = g("plate"); row.price_transfer = num("price_transfer"); row.ac = g("ac");
+        var rps = {}, anyR = false; [].slice.call(card.querySelectorAll('[data-u^="route:"]')).forEach(function (el) { var v = parseFloat(el.value); if (v > 0) { rps[el.getAttribute("data-u").slice(6)] = v; anyR = true; } });
+        if (anyR || (u.route_prices && Object.keys(u.route_prices).length)) row.route_prices = rps; }
       if (!row.name || !(row.price_netto > 0)) return P.msg("#m-units", J2.need_unit || "?", "err");
       if (row.price_netto > (room ? 1500 : 3000)) return P.msg("#m-units", ({ uz: "Narxni AQSH dollarida yozing (masalan: 45). So'mdagi narx qabul qilinmaydi — uni dollarga aylantirib yozing.", ru: "Укажите цену в долларах США (например: 45). Цена в сумах не принимается — переведите её в доллары." })[L] || "Enter the price in US dollars (e.g. 45).", "err");
       var keep = (u.photos || []).filter(function (x) { return (card.dataset.rm || "").split("|").indexOf(x) < 0; });

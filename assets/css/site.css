@@ -1804,3 +1804,27 @@ html[lang="zh"]{--font-head:"Inter","Noto Sans SC",sans-serif;--font-display:"No
 html[lang="hi"]{--font-head:"Inter","Noto Sans Devanagari",sans-serif;--font-display:"Noto Sans Devanagari",sans-serif}
 html[lang="ko"]{--font-head:"Inter","Noto Sans KR",sans-serif;--font-display:"Noto Sans KR",sans-serif}
 html[lang="ja"]{--font-head:"Inter","Noto Sans JP",sans-serif;--font-display:"Noto Sans JP",sans-serif}
+
+/* ===== Home offer pop-up (06.12.2026): the current offer as a card on the right; × closes for 30 days, «Later» for a day ===== */
+.offer{position:fixed;inset-inline-end:22px;bottom:92px;z-index:62;width:340px;max-width:calc(100vw - 32px);border-radius:20px;overflow:hidden;
+  background:#fff;box-shadow:0 24px 60px rgba(10,28,48,.35);border:1px solid rgba(243,180,67,.55);transform:translateY(24px);opacity:0;
+  transition:transform .35s ease,opacity .35s ease}
+.offer.is-on{transform:none;opacity:1}
+.offer__x{position:absolute;top:10px;inset-inline-end:10px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(10,28,48,.62);
+  color:#fff;font-size:22px;line-height:34px;cursor:pointer}
+.offer__x:hover{background:rgba(10,28,48,.85)}
+.offer__img{position:relative;display:block;height:160px}
+.offer__img img{width:100%;height:100%;object-fit:cover;display:block}
+.offer__tag i,.mt__rib i{font-style:normal}
+.offer__tag{position:absolute;bottom:12px;inset-inline-start:12px;padding:6px 12px;border-radius:999px;background:linear-gradient(135deg,#eaf4ff,#bfdcff);
+  color:#0d3563;font:700 11px/1 var(--font-head);letter-spacing:.1em;text-transform:uppercase}
+.offer__body{padding:14px 18px 18px}
+.offer__body h3{font-family:"Playfair Display",serif;font-size:19px;line-height:1.25;color:var(--navy,#12355b);margin:0 0 6px}
+.offer__body p{font-size:13.5px;line-height:1.45;color:#4a5a6e;margin:0 0 10px}
+.offer__price strong{font-size:22px;color:var(--navy,#12355b)}
+.offer__btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+html[data-theme=dark] .offer{background:#162332;border-color:rgba(243,180,67,.4)}
+html[data-theme=dark] .offer__body h3,html[data-theme=dark] .offer__price strong{color:#e8eef5}
+html[data-theme=dark] .offer__body p{color:#b8c6d6}
+@media(max-width:600px){.offer{inset-inline:12px;bottom:84px;width:auto}.offer__img{height:110px}.offer__body p{display:none}}
+.mt--offer .mt__rib{background:linear-gradient(135deg,#eaf4ff 0%,#bfdcff 60%,#8fc1ff 100%);color:#0d3563}

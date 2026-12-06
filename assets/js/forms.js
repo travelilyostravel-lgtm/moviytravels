@@ -139,7 +139,7 @@
         CFGSEL.pax = qq.pax; CFGSEL.vehicle = qq.vehicle.id; CFGSEL.single = qq.single;
         CFGSEL._q = { b2c: qq.b2c, total: qq.total, b2b: qq.b2b, comm: qq.comm, vehicle_name: qq.vehicle.name + (qq.vehicle.variant ? " · " + t("cfg_var_" + qq.vehicle.variant) : "") };
         var L2 = window.MN_CFGUI ? window.MN_CFGUI.lines(qq, CFGSEL, t, (window.MN || {}).siteLangs || {}) : [];
-        box.innerHTML = '<b style="display:block;margin-bottom:6px;color:#12355b">' + esc(t("cfg_sel_title")) + '</b>' +
+        box.innerHTML = '<b style="display:block;margin-bottom:6px;color:#12355b">' + esc(tx.cfg_my_sel && ((window.MN_L || {}).tours || {})[q] ? (window.MN_L.tours[q][0] + " — " + tx.cfg_my_sel) : t("cfg_sel_title")) + '</b>' +
           L2.map(function (l) { return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:2px 0"><span>' + esc(l[0]) + '</span><b>' + esc(l[1]) + '</b></div>'; }).join("");
         bf.elements.adults.value = qq.pax; if (bf.elements.children) bf.elements.children.value = 0;
         if (tierSel && tierSel.options[tiers[qq.tier]]) tierSel.selectedIndex = tiers[qq.tier];
@@ -148,7 +148,7 @@
       bf.elements.adults.addEventListener("change", function () { if (CFGSEL) { CFGSEL.pax = parseInt(bf.elements.adults.value, 10) || 1; draw(); syncRows(); } });
       bf.elements.tour_id.addEventListener("change", function () { if (bf.elements.tour_id.value !== q) { CFGSEL = null; box.remove(); } });
       if (SB.url) fetch(SB.url + "/rest/v1/price_config?id=eq.public&select=data", { headers: hdr() }).then(function (r) { return r.ok ? r.json() : []; })
-        .then(function (rows) { var d = rows && rows[0] && rows[0].data; if (d && d.cfgPub && d.cfgPub.tours) { TC.pub = d.cfgPub; if (CFGSEL) draw(); } }).catch(function () {});
+        .then(function (rows) { var d = rows && rows[0] && rows[0].data; if (d && d.cfgPub && d.cfgPub.tours) { TC.setPub(d.cfgPub); if (CFGSEL) draw(); } }).catch(function () {});
     })();
     var today = new Date(); today.setDate(today.getDate() + 3); bf.elements.start_date.min = today.toISOString().slice(0, 10);
     var near = document.createElement("p"); near.className = "mf-near"; near.hidden = true; near.style.cssText = "background:#fff4e0;border-radius:8px;padding:8px 12px;font-size:14px;margin:6px 0";

@@ -49,8 +49,21 @@
         : '<label class="mf-f"><span>' + esc(J.v_class) + '</span><select data-u="class">' + opts(J.vc, "comfort") + '</select></label>' + uf("name", J.v_model + " *", "text", ' maxlength="120" placeholder="Chevrolet Malibu"') +
           uf("capacity", J.v_seats, "number", ' min="1" max="60" value="4"') + uf("luggage", J.v_lug, "number", ' min="0" max="60" value="3"') + uf("year", J.v_year, "number", ' min="1990" max="2030"') +
           uf("plate", J.v_plate, "text", ' maxlength="20" placeholder="01 A 123 BC"') + uf("price_netto", J.v_day + " *", "number", ' min="1" max="20000"') + uf("price_transfer", J.v_tr, "number", ' min="1" max="5000"') +
-          '<label class="mf-f"><span>&nbsp;</span><span style="font-weight:500"><input type="checkbox" data-u="ac" checked> ' + esc(J.v_ac) + '</span></label>') +
+          '<label class="mf-f"><span>&nbsp;</span><span style="font-weight:500"><input type="checkbox" data-u="ac" checked> ' + esc(J.v_ac) + '</span></label>' + routeFields()) +
       '</div><button type="button" class="btn btn--outline btn--sm" data-udel style="margin-top:6px">✕ ' + esc(J.unit_del) + '</button></div>';
+  }
+  // 06.12.2026: price of the vehicle for a whole tour route (first: «Qishki O'zbekiston»), netto $ — feeds the tour configurator
+  function routeTx(tid) { var R = window.MN_ROUTE_I18N || {}, t = R.t || {}; return (t[D.lang] || t.en || {})[tid] || [tid, ""]; }
+  function routeFields() {
+    var R = window.MN_ROUTE_I18N; if (!R || !R.tours) return "";
+    return R.tours.map(function (tid) { var x = routeTx(tid);
+      return '<label class="mf-f" style="grid-column:1/-1"><span>❄ ' + esc(x[0]) + '</span><input data-u="route:' + tid + '" type="number" min="1" max="50000" inputmode="decimal">' +
+        (x[1] ? '<small style="color:#6b7a8c;font-weight:400;line-height:1.35">' + esc(x[1]) + '</small>' : '') + '</label>'; }).join("");
+  }
+  function readRoutes(u) {
+    var o = {}, any = false;
+    [].slice.call(u.querySelectorAll('[data-u^="route:"]')).forEach(function (el) { var v = parseFloat(el.value); if (v > 0) { o[el.getAttribute("data-u").slice(6)] = v; any = true; } });
+    return any ? o : null;
   }
   var USD_BAD = { uz: "Narxni AQSH dollarida yozing (masalan: 45). So'mdagi narx qabul qilinmaydi — uni dollarga aylantirib yozing.", ru: "Укажите цену в долларах США (например: 45). Цена в сумах не принимается — переведите её в доллары.", en: "Enter the price in US dollars (e.g. 45), not in local currency." };
   function usdBad(units) { return units.some(function (u) { return u.price_netto > (u.unit_kind === "room" ? 1500 : 3000) || (u.price_transfer || 0) > 1000; }); }
@@ -62,8 +75,9 @@
       var name = g("name") || (room ? J.rc[g("class")] : "");
       return { unit_kind: room ? "room" : "vehicle", class: g("class"), name: name, capacity: num("capacity"), beds: room ? g("beds") : null, qty: num("qty") || 1,
         luggage: room ? null : num("luggage"), year: room ? null : num("year"), plate: room ? null : g("plate"), ac: room ? true : !!g("ac"), breakfast: room ? !!g("breakfast") : false,
-        price_netto: num("price_netto"), price_transfer: room ? null : num("price_transfer"), sort: i };
-    }).filter(function (x) { return x.name && x.price_netto > 0; });
+        price_netto: num("price_netto"), price_transfer: room ? null : num("price_transfer"), sort: i, _routes: room ? null : readRoutes(u) };
+    }).map(function (x) { if (x._routes) x.route_prices = x._routes; delete x._routes; return x; })   // sent only when filled (column: supabase/route_prices.sql)
+      .filter(function (x) { return x.name && x.price_netto > 0; });
   }
   function fld(name, label, req, type, extra) {
     return '<label class="mf-f' + (type === "textarea" ? " mf-f--full" : "") + '"><span>' + esc(label) + (req ? " *" : "") + '</span>' +
@@ -224,7 +238,8 @@
         // rooms / vehicles: replace what an earlier half-finished try left (only pending ones)
         await fetch(SB.url + "/rest/v1/partner_units?partner_id=eq." + pid + "&status=eq.pending", { method: "DELETE", headers: H(tok) });
         var ur = await fetch(SB.url + "/rest/v1/partner_units", { method: "POST", headers: H(tok, { "Content-Type": "application/json", Prefer: "return=minimal" }),
-          body: JSON.stringify(units.map(function (u) { u.partner_id = pid; return u; })) });
+          body: JSON.stringify((function () { var rp = units.some(function (u) { return u.route_prices; });   // bulk insert: same keys in every row
+            return units.map(function (u) { u.partner_id = pid; if (rp && !u.route_prices) u.route_prices = {}; return u; }); })()) });
         if (!ur.ok) throw new Error("units " + ur.status + " " + (await ur.text()).slice(0, 160));
       }
       // 3) photos: 3 at a time, each tried up to 3 times; the profile is saved again after each finished photo

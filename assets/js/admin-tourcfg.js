@@ -34,6 +34,9 @@
       var gl = costsRow.data && costsRow.data.guide && costsRow.data.guide.languages;
       if (gl) Object.keys(gl).forEach(function (k) { c.langs[k] = n(gl[k], 0); });
       c._fresh = true;
+    } else if (TC.defaults()) {
+      var before = Object.keys(c.tours || {}).length; c = TC.fillMissing(c, TC.defaults());
+      if (Object.keys(c.tours || {}).length !== before) c._newTour = true;   // a tour added in code — saved on the next «Saqlash»
     }
     return c;
   }
@@ -51,7 +54,7 @@
     var cities = Object.keys(T.nights || {});
     var allCities = []; Object.keys(c.hotels || {}).forEach(function (t) { Object.keys(c.hotels[t]).forEach(function (x) { if (allCities.indexOf(x) < 0) allCities.push(x); }); });
     var h = '<div class="p-card np-head"><div><h2>🚐 Tur konfiguratori — narxlar va mashinalar</h2><p class="p-sub">Turist saytda kishi soni, mashina, mehmonxona darajasi va gid tilini tanlaydi — narx shu yerdagi <b>netto</b> raqamlardan hisoblanadi. ' +
-      'Saytga faqat tayyor sotuv narxi chiqadi; netto va ustama mijozga ko\'rinmaydi.</p>' + (c._fresh ? '<p class="msg msg--warn" style="display:block">Hali saqlanmagan — topshiriqdagi boshlang\'ich raqamlar ko\'rsatilmoqda. «Saqlash» bosilgandan keyin saytga chiqadi.</p>' : '') + '</div>' +
+      'Saytga faqat tayyor sotuv narxi chiqadi; netto va ustama mijozga ko\'rinmaydi.</p>' + (c._newTour ? '<p class="msg msg--warn" style="display:block">Yangi tur qo\'shildi («Qishki O\'zbekiston»): narxlarni tekshirib «Saqlash» ni bosing — shunda hamkorlar bazasidagi mashina va mehmonxona narxlari ham qo\'shiladi.</p>' : '') + (c._fresh ? '<p class="msg msg--warn" style="display:block">Hali saqlanmagan — topshiriqdagi boshlang\'ich raqamlar ko\'rsatilmoqda. «Saqlash» bosilgandan keyin saytga chiqadi.</p>' : '') + '</div>' +
       '<div class="p-actions"><button class="btn btn--gold" id="tc-save">Saqlash va saytga chiqarish</button></div><div class="msg" id="tc-msg"></div></div>';
 
     // 1. markup / commission
@@ -90,15 +93,19 @@
       '<label>Gid ovqati kunlari ' + inp("tours." + tourSel + ".mealDays", T.mealDays, 60) + '</label>' +
       '<label>Gid xonasi kechalari ' + inp("tours." + tourSel + ".roomNights", T.roomNights, 60) + '</label>' +
       '<label>Kirish chiptalari (1 kishi) ' + inp("tours." + tourSel + ".entries", T.entries, 70) + '</label>' +
-      '<label>Kutib olish kechki ovqati (1 kishi) ' + inp("tours." + tourSel + ".dinner", T.dinner, 70) + '</label>' +
+      '<label>' + (T.route ? 'Ovqatlar, butun safar (1 kishi)' : 'Kutib olish kechki ovqati (1 kishi)') + ' ' + inp("tours." + tourSel + ".dinner", T.dinner, 70) + '</label>' +
+      (T.groupCosts ? T.groupCosts.map(function (r, gi) { return '<label>Guruh xarajati (Samarqanddagi mashina), ' + (gi ? (T.groupCosts[gi - 1][0] + 1) : 1) + '–' + r[0] + ' kishi ' + inp("tours." + tourSel + ".groupCosts." + gi + ".1", r[1], 70) + '</label>'; }).join("") : '') +
       '<label>Zaxira 1 (1 kishi) ' + inp("tours." + tourSel + ".reserves.0", (T.reserves || [])[0], 70) + '</label>' +
       '<label>Zaxira 2 (1 kishi) ' + inp("tours." + tourSel + ".reserves.1", (T.reserves || [])[1], 70) + '</label>' +
       '<label>Eng ko\'p kishi ' + inp("tours." + tourSel + ".maxPax", T.maxPax, 60) + '</label></div>' +
+      (T.route ? '<p class="p-sub">🚐 Bu turda mashina narxi <b>butun marshrut uchun bitta</b> — pastdagi jadvalda «Marshrut narxi» ustuni. Transport hamkorlari ro\'yxatdan o\'tganda o\'z narxini yozadi; tasdiqlangan mashinalar «Saqlash» bosilganda shu yerga o\'zi qo\'shiladi. ' +
+        'Sedan / krossover faqat 1–' + (T.carMax || 2) + ' kishiga chiqadi. Mehmonxona narxi bazadagi tasdiqlangan mehmonxonalardan olinadi (shu shahar va yulduz bo\'yicha eng arzon 2 kishilik xona); bazada bo\'lmasa — 2-bo\'limdagi jadvaldan.' +
+        hotelBaseInfo(T) + '</p>' : '') +
       '<p class="p-sub">Poyezdlar: ' + esc((T.trains || []).map(function (k) { var p = k.split(">"); return (CITY[p[0]] || p[0]) + " → " + (CITY[p[1]] || p[1]); }).join(", ")) + '</p></div>';
 
     // 6. vehicles
     h += '<div class="p-card"><h3>6. Mashinalar katalogi</h3><p class="p-sub">Kishi soniga qarab saytda shu toifadagi faol mashinalar kartochka bo\'lib chiqadi: 1–5 → kichik, 6–9 → mikroavtobus, 10–17 → Sprinter. 3–5 ta rasm yuklang (birinchisi asosiy).</p>' +
-      '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Nomi</th><th>Turi</th><th>Toifa</th><th>Yili</th><th>Sig\'imi (kishi)</th><th>Konditsioner</th><th>TV</th><th>Wi-Fi</th><th>Kunlik netto $</th><th>Faol</th><th>Rasmlar</th><th></th></tr></thead><tbody>' +
+      '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Nomi</th><th>Turi</th><th>Toifa</th><th>Yili</th><th>Sig\'imi (kishi)</th><th>Konditsioner</th><th>TV</th><th>Wi-Fi</th><th>Kunlik netto $</th>' + (T.route ? '<th>Marshrut narxi, netto $</th>' : '') + '<th>Faol</th><th>Rasmlar</th><th></th></tr></thead><tbody>' +
       (c.vehicles || []).map(function (v, i) {
         var p = "vehicles." + i + ".";
         return '<tr data-vi="' + i + '"' + (v.active === false ? ' style="opacity:.55"' : '') + '><td>' + inp(p + "name", v.name, 170, "text") + '</td>' +
@@ -106,7 +113,7 @@
           '<td><select class="np-in" data-c="' + p + 'cat">' + Object.keys(CAT).map(function (k) { return '<option value="' + k + '"' + (v.cat === k ? " selected" : "") + '>' + CAT[k] + '</option>'; }).join("") + '</select></td>' +
           '<td>' + inp(p + "year", v.year, 70) + '</td><td>' + inp(p + "seats", v.seats, 60) + '</td>' +
           ["ac", "tv", "wifi"].map(function (k) { return '<td style="text-align:center"><input type="checkbox" data-c="' + p + k + '"' + (v[k] ? " checked" : "") + '></td>'; }).join("") +
-          '<td>' + inp(p + "day", v.day, 80) + '</td><td style="text-align:center"><input type="checkbox" data-c="' + p + 'active"' + (v.active !== false ? " checked" : "") + '></td>' +
+          '<td>' + inp(p + "day", v.day, 80) + '</td>' + (T.route ? '<td>' + inp(p + "route." + tourSel, (v.route || {})[tourSel], 80) + (v.partner_unit ? '<br><small>🤝 hamkor</small>' : '') + '</td>' : '') + '<td style="text-align:center"><input type="checkbox" data-c="' + p + 'active"' + (v.active !== false ? " checked" : "") + '></td>' +
           '<td><div style="display:flex;gap:4px;flex-wrap:wrap;max-width:260px">' + (v.photos || []).map(function (u, j) {
             return '<span style="position:relative"><img src="' + esc(u) + '" style="width:54px;height:40px;object-fit:cover;border-radius:6px"><button class="tc-phdel" data-vi="' + i + '" data-pj="' + j + '" title="O\'chirish" style="position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:18px;height:18px;background:#a12f2f;color:#fff;font-size:11px;cursor:pointer">×</button></span>'; }).join("") +
           ((v.photos || []).length < 5 ? '<label class="btn btn--outline btn--sm" style="cursor:pointer">＋ rasm<input type="file" accept="image/*" multiple hidden class="tc-up" data-vi="' + i + '"></label>' : '') + '</div></td>' +
@@ -133,7 +140,10 @@
       if (ks[0] === "langs" && v === "") { delete o[last]; return; }
       o[last] = v;
     });
-    (c.vehicles || []).forEach(function (v) { if (!v.id) v.id = "v" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); });
+    (c.vehicles || []).forEach(function (v) {
+      if (!v.id) v.id = "v" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      if (v.route) { Object.keys(v.route).forEach(function (k) { if (v.route[k] === "" || !(n(v.route[k], 0) > 0)) delete v.route[k]; }); if (!Object.keys(v.route).length) delete v.route; }
+    });
     return c;
   }
 
@@ -144,7 +154,7 @@
       rows += '<tr><th>' + p + '</th>' + tiers.map(function (t) {
         var q = TC.quote(c, tid, { pax: p, tier: t, lang: "en" }), qp = TC.quote(pub, tid, { pax: p, tier: t, lang: "en" });
         if (!q.ok) return '<td>—</td>';
-        var profit = q.b2c - q.raw, net = q.b2c - q.comm - q.raw, brief = BRIEF[t] && BRIEF[t][p];
+        var profit = q.b2c - q.raw, net = q.b2c - q.comm - q.raw, brief = tid === "tash_sam_buk_7" && BRIEF[t] && BRIEF[t][p];
         var bad = qp.b2c !== q.b2c || (brief && !cur._edited && (brief[0] !== q.b2c || brief[1] !== q.b2b));
         return '<td' + (net < 100 ? ' style="background:#fff1f1"' : '') + '><b>' + usd(q.b2c) + '</b> / ' + usd(q.b2b) + '<br><small>netto ' + usd(q.raw) + ' · foyda ' + usd(profit) + ' (agentdan keyin ' + usd(net) + ')</small>' +
           (brief ? '<br><small style="color:' + (brief[0] === q.b2c && brief[1] === q.b2b ? '#1f8a4c">✓ topshiriq: ' : '#a12f2f">≠ topshiriq: ') + brief[0] + ' / ' + brief[1] + '</small>' : '') + (bad && qp.b2c !== q.b2c ? '<br><b style="color:#a12f2f">sayt nusxasi farq qiladi!</b>' : '') + '</td>';
@@ -154,6 +164,52 @@
     var fp = TC.fromPrice(pub, tid);
     el.innerHTML = '<p class="p-sub">B2C / B2B kishi boshiga. Qizil katak — agent komissiyasidan keyin kishi boshiga foyda 100 $ dan kam (narxni ko\'rib chiqing). Yakka xona qo\'shimchasi: ' + esc(sa) +
       '. Katalogdagi «dan» narx: <b>' + (fp ? usd(fp.b2c) : "—") + '</b></p><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Kishi</th>' + tiers.map(function (t) { return '<th>' + t + '★</th>'; }).join("") + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function hotelBaseInfo(T) {
+    var nm = T.hotelBaseNames || {}, out = [];
+    Object.keys(nm).sort().forEach(function (t) { Object.keys(nm[t]).forEach(function (city) { out.push(t + "★ " + (CITY[city] || city) + ": " + nm[t][city] + " — " + usd((T.hotelBase[t] || {})[city])); }); });
+    return out.length ? '<br>Bazadan olingan: <b>' + esc(out.join(" · ")) + '</b>' : '<br>Bazada bu shaharlar uchun tasdiqlangan mehmonxona hali yo\'q.';
+  }
+  // 06.12.2026: approved partner vehicles with a route price → configurator vehicles; approved hotel rooms → hotel prices of route tours
+  var CARCL = { economy: 1, comfort: 1, business: 1, premium: 1 };
+  function cityKey(x) {
+    x = String(x || "").toLowerCase().replace(/[ʻʼ'`’]/g, "");
+    if (/tosh|tash|ташк/.test(x)) return "tashkent"; if (/samar|самар/.test(x)) return "samarkand"; if (/bux|bukh|бух/.test(x)) return "bukhara";
+    if (/xiva|khiva|хив/.test(x)) return "khiva"; if (/urg|ургенч/.test(x)) return "urgench"; if (/nukus|нукус/.test(x)) return "nukus"; return x;
+  }
+  async function partnerSync(c) {
+    var r = await sb.from("partner_units").select("*, partners!inner(id,status,kind,name,company,city,hotel_stars)").eq("status", "approved").eq("partners.status", "approved");
+    if (r.error) throw r.error;
+    var units = r.data || [], pub = function (p) { return p ? window.MN_SB.url + "/storage/v1/object/public/partner-photos/" + p : ""; };
+    c.vehicles = (c.vehicles || []).filter(function (v) { return !v.partner_unit; });
+    var nv = 0;
+    units.forEach(function (u) {
+      if (u.unit_kind !== "vehicle" || !u.route_prices || !Object.keys(u.route_prices).length) return;
+      var seats = n(u.capacity, 4), pa = u.partners || {};
+      c.vehicles.push({ id: "pu_" + String(u.id).slice(0, 8), partner_unit: u.id, partner: pa.company || pa.name || "", name: u.name, variant: "",
+        cat: seats <= 7 ? "small" : seats <= 9 ? "minibus" : "sprinter", kind: CARCL[u.class] ? "car" : "", year: u.year || "", seats: seats,
+        ac: u.ac !== false, tv: false, wifi: (u.features || []).indexOf("wifi") > -1, day: n(u.price_netto, 0), active: true,
+        photos: (u.photos || []).slice(0, 5).map(pub), route: JSON.parse(JSON.stringify(u.route_prices)) });
+      nv++;
+    });
+    Object.keys(c.tours || {}).forEach(function (tid) {
+      var T = c.tours[tid]; if (!T.route) return;
+      T.hotelBase = {}; T.hotelBaseNames = {};
+      Object.keys(c.hotels || {}).forEach(function (tier) {
+        Object.keys(T.nights || {}).forEach(function (city) {
+          var best = null;
+          units.forEach(function (u) {
+            var pa = u.partners || {};
+            if (u.unit_kind !== "room" || pa.kind !== "hotel" || String(pa.hotel_stars || "") !== tier || cityKey(pa.city) !== city || n(u.capacity, 2) < 2 || !(n(u.price_netto, 0) > 0)) return;
+            if (!best || n(u.price_netto, 0) < n(best.price_netto, 0)) best = u;
+          });
+          if (best) { (T.hotelBase[tier] = T.hotelBase[tier] || {})[city] = n(best.price_netto, 0); (T.hotelBaseNames[tier] = T.hotelBaseNames[tier] || {})[city] = (best.partners || {}).name || ""; }
+        });
+      });
+      if (!Object.keys(T.hotelBase).length) { delete T.hotelBase; delete T.hotelBaseNames; }
+    });
+    return nv;
   }
 
   async function upload(file, vid) {
@@ -184,10 +240,12 @@
     if (t.classList.contains("tc-phdel")) { collect(); cur.vehicles[+t.dataset.vi].photos.splice(+t.dataset.pj, 1); draw(); return; }
     if (t.id !== "tc-save") return;
     e.preventDefault();
-    var c = collect(); delete c._fresh; delete c._edited;
+    var c = collect(); delete c._fresh; delete c._edited; delete c._newTour;
     if (c.markup > 1.5 || c.markup < 0) { P.msg("#tc-msg", "Ustama noto'g'ri (" + Math.round(c.markup * 100) + "%).", "err"); return; }
     if (!(c.vehicles || []).some(function (v) { return v.active !== false; })) { P.msg("#tc-msg", "Kamida bitta faol mashina bo'lishi kerak.", "err"); return; }
     t.disabled = true; t.textContent = "Saqlanmoqda…";
+    var nPartner = null;
+    try { nPartner = await partnerSync(c); } catch (x) { nPartner = null; }   // partner base unreachable (e.g. route_prices.sql not run yet) → keep what we have
     try {
       // re-read both rows so changes made in «Narxlar» meanwhile are kept
       var r = await sb.from("price_config").select("id,data"); if (r.error) throw r.error;
@@ -195,8 +253,10 @@
       var costs = rows.costs || {}, pub = rows["public"] || {};
       costs.cfg = clone(c); pub.cfgPub = TC.publish(c);
       var w = await sb.from("price_config").upsert([{ id: "costs", data: costs }, { id: "public", data: pub }]); if (w.error) throw w.error;
-      TC.pub = pub.cfgPub; try { localStorage.removeItem("mn_prices_v1"); } catch (x) {}
-      P.msg("#tc-msg", "Saqlandi. Saytdagi konfigurator narxlari yangilandi (mijozlarda sahifa yangilanganda).", "ok");
+      TC.setPub(pub.cfgPub); try { localStorage.removeItem("mn_prices_v1"); } catch (x) {}
+      P.msg("#tc-msg", "Saqlandi. Saytdagi konfigurator narxlari yangilandi (mijozlarda sahifa yangilanganda)." +
+        (nPartner === null ? " ⚠ Hamkorlar bazasidan mashina/mehmonxona narxlari olinmadi." : " Hamkorlardan marshrut narxi bor mashinalar: " + nPartner + "."), "ok");
+      cur = c; draw();
     } catch (x) { P.msg("#tc-msg", "Saqlanmadi: " + (x.message || x), "err"); }
     t.disabled = false; t.textContent = "Saqlash va saytga chiqarish";
   });

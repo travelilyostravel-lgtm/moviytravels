@@ -188,12 +188,14 @@ def render(lang):
         if lang == "ru" and nd > 4: dur = f"{nd} дней"
         img = tr["cover"]; folder = "" if img in MAIN_IMG else "p/"
         rib = MT["rib_b"] if kind == "b" else MT["rib_s"]
+        rib_h = e(rib)
+        if tr.get("offer"): rib_h = '<i aria-hidden="true">❄</i> ' + e(U["offer_tag"])   # winter offer (06.12.2026)
         return f"""
-      <article class="mt mt--{kind} reveal" style="--i:{n}">
+      <article class="mt mt--{kind}{' mt--offer' if tr.get('offer') else ''} reveal" style="--i:{n}">
         <a class="mt__media" href="tours/{tid}.html" aria-label="{e(name)}">
           <img src="{A}img/{folder}{img}.webp" alt="{e(name)}" loading="lazy" width="1100" height="760">
           <span class="mt__shade"></span>
-          <span class="mt__rib">{e(rib)}</span><span class="mt__dur">{e(dur)}</span>
+          <span class="mt__rib">{rib_h}</span><span class="mt__dur">{e(dur)}</span>
           <span class="mt__over"><span class="mt__no">{n:02d}</span><h3>{e(name)}</h3><span class="mt__route">{e(route)}</span></span>
         </a>
         <div class="mt__body">
@@ -204,6 +206,28 @@ def render(lang):
           </div>
         </div>
       </article>"""
+    # ---- 2026-12-06 home offer pop-up (owner): the current offer opens as a card on the right; × closes it, «Later» hides it for a day
+    def offer_html():
+        tr = next((x for x in TD.TOURS if x.get("offer")), None)
+        if not tr: return ""
+        tid = tr["id"]; name, sub = L["tours"][tid]; img = tr["cover"]; folder = "" if img in MAIN_IMG else "p/"
+        return f"""
+<aside class="offer" id="mn-offer" data-offer="{tid}" role="dialog" aria-labelledby="mn-offer-t" hidden>
+  <button class="offer__x" type="button" data-offer-x aria-label="{e(U["offer_close"])}" title="{e(U["offer_close"])}">×</button>
+  <a class="offer__img" href="tours/{tid}.html"><img src="{A}img/{folder}{img}.webp" alt="{e(name)}" loading="lazy" width="1100" height="760"><span class="offer__tag"><i aria-hidden="true">❄</i> {e(U["offer_tag"])}</span></a>
+  <div class="offer__body">
+    <h3 id="mn-offer-t">{e(name)}</h3>
+    <p>{e(sub)}</p>
+    <div class="offer__price price"><small>{e(U["from"])}</small> <strong data-from="{tid}">…</strong> <small>{e(t["pp"])}</small></div>
+    <div class="offer__btns"><a class="btn btn--gold btn--sm" href="tours/{tid}.html" data-offer-go>{e(U["offer_cta"])} →</a><button class="btn btn--outline btn--sm" type="button" data-offer-later>{e(U["offer_later"])}</button></div>
+  </div>
+</aside>
+<script>(function(){{var b=document.getElementById("mn-offer");if(!b)return;var k="mn_offer_"+b.getAttribute("data-offer"),now=Date.now();
+function g(n){{try{{return +localStorage.getItem(k+n)||0}}catch(e){{return 0}}}}function s(n,v){{try{{localStorage.setItem(k+n,String(v))}}catch(e){{}}}}
+if(g("_x")>now||g("_later")>now)return;
+function hide(){{b.classList.remove("is-on");setTimeout(function(){{b.hidden=true}},350)}}
+b.addEventListener("click",function(e){{if(e.target.closest("[data-offer-x]")){{s("_x",now+30*864e5);hide()}}else if(e.target.closest("[data-offer-later]")){{s("_later",now+864e5);hide()}}else if(e.target.closest("[data-offer-go],.offer__img")){{s("_later",now+864e5)}}}});
+setTimeout(function(){{b.hidden=false;requestAnimationFrame(function(){{b.classList.add("is-on")}})}},2500);}})();</script>"""
     _home = [x for x in TD.TOURS if x["id"] not in TD.HOME_HIDE]
     _b = [x for x in _home if x["id"] in TD.START_IDS]
     _s = [x for x in _home if x["id"] not in TD.START_IDS][:4]
@@ -364,6 +388,7 @@ def render(lang):
     </div>
   </section>
 </main>
+{offer_html()}
 
 <footer class="footer">
   <div class="container">
@@ -673,7 +698,7 @@ def render_partner():
   <div class="p-top__who" id="pwho"></div><button class="btn btn--ghost btn--sm" id="plang">Русский</button><button class="btn btn--ghost btn--sm hidden" id="plogout">Chiqish</button></div></header>
 <main class="container p-main"><div id="pv"><div class="p-card">…</div></div></main>
 <script>window.MN_CFG={json.dumps({"whatsapp": CONFIG.get("partner_whatsapp") or CONFIG["whatsapp"], "telegram": CONFIG["telegram"], "partner_group": CONFIG.get("partner_group", "")})};window.MNJ_UNITS={json.dumps(_units_i18n(), ensure_ascii=False)};</script>
-<script src="../assets/vendor/supabase.js"></script><script src="../assets/js/sb-config.js"></script><script src="../assets/js/portal-core.js"></script><script src="../assets/js/mn-cal.js"></script><script src="../assets/js/mn-cities.js"></script><script src="../assets/js/partner-i18n.js?v={PPV}"></script><script src="../assets/js/guide-video.js?v=3"></script><script src="../assets/js/partner.js?v=4"></script>
+<script src="../assets/vendor/supabase.js"></script><script src="../assets/js/sb-config.js"></script><script src="../assets/js/portal-core.js"></script><script src="../assets/js/mn-cal.js"></script><script src="../assets/js/mn-cities.js"></script><script src="../assets/js/partner-i18n.js?v={PPV}"></script><script src="../assets/js/guide-video.js?v=3"></script><script src="../assets/data/route-i18n.js"></script><script src="../assets/js/partner.js?v=5"></script>
 </body></html>
 """
 
@@ -730,13 +755,15 @@ def render_admin():
 <script>window.MN={page_cfg()};</script>
 <script src="../assets/vendor/supabase.js"></script><script src="../assets/vendor/jspdf.umd.min.js"></script>
 <script>window.MN_CO={json.dumps({k: CONFIG[k] for k in ("company","address","inn","bank","mfo","account","license","phone","telegram","office_phone")}, ensure_ascii=False)};</script><script src="../assets/js/sb-config.js"></script><script src="../assets/js/portal-core.js"></script><script src="../assets/js/voucher.js"></script><script src="../assets/js/msg-templates.js"></script><script src="../assets/js/msg-templates-more.js?v={MSGV}"></script><script src="../assets/js/admin.js"></script><script src="../assets/js/admin-autolog.js"></script><script src="../assets/js/admin-site.js"></script><script src="../assets/js/admin-team.js"></script><script src="../assets/js/admin-customers.js?v=2"></script><script src="../assets/js/admin-stats.js"></script><script src="../assets/js/admin-events.js?v=1"></script><script src="../assets/js/admin-food.js?v=1"></script><script src="../assets/js/admin-esim.js?v=1"></script><script src="../assets/js/mn-cal.js"></script><script src="../assets/js/admin-partners.js"></script><script src="../assets/js/admin-partner-units.js"></script>
-<script src="../assets/data/catalog.js"></script><script src="../assets/data/places.js"></script><script src="../assets/data/geo.js"></script><script src="../assets/data/tours.js"></script><script src="../assets/data/l10n/uz.js"></script><script>window.MN_NO_PRICE_FETCH=true;</script><script src="../assets/js/tourcfg-costs.js"></script><script src="../assets/data/tourcfg-pub.js"></script><script src="../assets/js/tourcfg.js"></script><script src="../assets/js/engine.js"></script><script src="../assets/js/admin-prices.js"></script><script src="../assets/js/admin-tourcfg.js"></script><script src="../assets/js/admin-partner-pricing.js?v=1"></script><script src="../assets/js/gd-schedule.js"></script><script src="../assets/vendor/xlsx.mini.min.js"></script><script src="../assets/vendor/jspdf.plugin.autotable.min.js"></script><script src="../assets/js/admin-groups.js"></script><script src="../assets/js/admin-roster.js"></script><script src="../assets/js/admin-nav.js?v={CSSV}"></script>
+<script src="../assets/data/catalog.js"></script><script src="../assets/data/places.js"></script><script src="../assets/data/geo.js"></script><script src="../assets/data/tours.js"></script><script src="../assets/data/l10n/uz.js"></script><script>window.MN_NO_PRICE_FETCH=true;</script><script src="../assets/js/tourcfg-costs.js"></script><script src="../assets/data/tourcfg-pub.js"></script><script src="../assets/js/tourcfg.js"></script><script src="../assets/js/engine.js"></script><script src="../assets/js/admin-prices.js"></script><script src="../assets/js/admin-tourcfg.js"></script><script src="../assets/data/route-i18n.js"></script><script src="../assets/js/admin-partner-pricing.js?v=1"></script><script src="../assets/js/gd-schedule.js"></script><script src="../assets/vendor/xlsx.mini.min.js"></script><script src="../assets/vendor/jspdf.plugin.autotable.min.js"></script><script src="../assets/js/admin-groups.js"></script><script src="../assets/js/admin-roster.js"></script><script src="../assets/js/admin-nav.js?v={CSSV}"></script>
 </body></html>
 """
 
 
 def main():
     write_tourcfg_pub()
+    import winter_i18n
+    with open(os.path.join(ROOT, "assets", "data", "route-i18n.js"), "w", encoding="utf-8") as f: f.write(winter_i18n.route_js())
     for lang in LANGS:
         out = os.path.join(ROOT, path_for(lang), "index.html")
         os.makedirs(os.path.dirname(out), exist_ok=True)

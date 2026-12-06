@@ -8,7 +8,7 @@
  *
  * Formula (per person, USD) — owner's brief 29.11.2026:
  *   hotel     = Σ(room[tier][city] × nights[city]) ÷ 2      (1 traveller or single room: ÷ 1)
- *   transport = vehicle.day × vehDays ÷ pax
+ *   transport = vehicle.day × vehDays ÷ pax   (route tours: vehicle.route[tour] ÷ pax, + T.groupCosts ÷ pax)
  *   guide     = (fee×feeDays + meals×mealDays + room×roomNights + guide's trains + langExtra×feeDays) ÷ pax
  *   netto     = hotel + transport + guide + trains + entries + dinner + reserves
  *   B2C       = ceil(netto × k / roundTo) × roundTo ;  commission = round(netto × agent%) ;  B2B = B2C − commission
@@ -35,8 +35,17 @@
     Object.keys(cats).forEach(function (c) { var r = cats[c]; if (pax >= r[0] && pax <= r[1] && !best) best = c; });
     return best;
   }
-  function vehiclesFor(cfg, pax) {
+  // route tours (owner 06.12.2026): each vehicle carries its own price for the whole route — v.route[tid] (netto on the costs
+  // copy, marked up on the public copy). Transport partners enter it when they register a vehicle; the admin merges approved ones.
+  function routePrice(v, tid) { var r = v && v.route && v.route[tid]; r = parseFloat(r); return isFinite(r) && r > 0 ? r : null; }
+  function vehiclesFor(cfg, pax, tid) {
     var all = (cfg.vehicles || []).filter(function (v) { return v.active !== false; });
+    var T = tid && cfg.tours && cfg.tours[tid];
+    if (T && T.route) {
+      var rl = all.filter(function (v) { return routePrice(v, tid) !== null && num(v.seats, 0) >= pax && num(v.minPax, 1) <= pax
+        && !(v.kind === "car" && pax > num(T.carMax, 2)); });   // sedans / crossovers only for small parties (owner: up to 2)
+      return rl.sort(function (a, b) { return routePrice(a, tid) - routePrice(b, tid); });
+    }
     var cat = catFor(cfg, pax), list = all.filter(function (v) { return v.cat === cat; });
     if (!list.length) list = all.filter(function (v) { return num(v.seats, 0) >= pax; });   // nothing in the category → any vehicle that fits
     return list.slice().sort(function (a, b) { return num(a.day, 0) - num(b.day, 0); });
@@ -55,18 +64,24 @@
     var pax = Math.max(1, Math.min(maxPax, Math.round(num(sel.pax, 2))));
     var tier = String(sel.tier || "3"), rooms = (cfg.hotels || {})[tier];
     if (!rooms) return { ok: false, reason: "no_tier" };
-    var list = vehiclesFor(cfg, pax);
+    var list = vehiclesFor(cfg, pax, tid);
     if (!list.length) return { ok: false, reason: "no_vehicle", pax: pax };
-    var veh = list.filter(function (v) { return v.id === sel.vehicle; })[0] || list[0];
+    var veh = list.filter(function (v) { return v.id === sel.vehicle; })[0] || list.filter(function (v) { return v.id === T.defVeh; })[0] || list[0];
     var single = pax === 1 || !!sel.single;
     var k = num(cfg.k, 1), commRate = num(cfg.commRate, 0), step = num(cfg.roundTo, 5) || 1;
 
     var hotelRoom = 0;   // cost of one room for the whole trip
-    Object.keys(T.nights || {}).forEach(function (c) { hotelRoom += num(rooms[c], 0) * num(T.nights[c], 0); });
+    var hb = (T.hotelBase || {})[tier] || {};   // hotels from the partner base (admin merges the cheapest approved room per city/stars)
+    Object.keys(T.nights || {}).forEach(function (c) { hotelRoom += num(hb[c] !== undefined ? hb[c] : rooms[c], 0) * num(T.nights[c], 0); });
     var hotelTwin = hotelRoom / 2, hotel = single ? hotelRoom : hotelTwin;
     var trains = 0;
     (T.trains || []).forEach(function (key) { trains += num((cfg.trains || {})[key], 0); });
-    var transport = num(veh.day, 0) * num(T.vehDays, 0) / pax;
+    var rp = T.route ? routePrice(veh, tid) : null;
+    var transport = (rp !== null ? rp : num(veh.day, 0) * num(T.vehDays, 0)) / pax;
+    // per-group extras that do not depend on the chosen vehicle (e.g. a local car in Samarkand on a train day trip):
+    // T.groupCosts = [[upToPax, amount], …] — the first row whose upToPax ≥ pax
+    var gc = 0; (T.groupCosts || []).some(function (r) { if (pax <= num(r[0], 0)) { gc = num(r[1], 0); return true; } return false; });
+    transport += gc / pax;
     var G = cfg.guide || {}, lx = langExtra(cfg, sel.lang);
     var guideTotal = num(G.fee, 0) * num(T.feeDays, 0) + num(G.meals, 0) * num(T.mealDays, 0) + num(G.room, 0) * num(T.roomNights, 0)
       + trains + lx * num(T.feeDays, 0);
@@ -111,19 +126,42 @@
     Object.keys(c.trains || {}).forEach(function (key) { pub.trains[key] = m(c.trains[key]); });
     Object.keys(c.guide || {}).forEach(function (key) { pub.guide[key] = m(c.guide[key]); });
     Object.keys(c.langs || {}).forEach(function (key) { pub.langs[key] = m(c.langs[key]); });
-    (c.vehicles || []).forEach(function (v) { if (v.active === false) return; var x = clone(v); x.day = m(v.day); pub.vehicles.push(x); });
+    (c.vehicles || []).forEach(function (v) {
+      if (v.active === false) return; var x = clone(v); x.day = m(v.day);
+      if (x.route) Object.keys(x.route).forEach(function (t) { x.route[t] = m(x.route[t]); });
+      delete x.partner_unit; pub.vehicles.push(x);
+    });
     Object.keys(c.tours || {}).forEach(function (tid) {
-      var T = clone(c.tours[tid]); T.entries = m(T.entries); T.dinner = m(T.dinner); T.reserves = (T.reserves || []).map(m); pub.tours[tid] = T;
+      var T = clone(c.tours[tid]); T.entries = m(T.entries); T.dinner = m(T.dinner); T.reserves = (T.reserves || []).map(m);
+      if (T.groupCosts) T.groupCosts = T.groupCosts.map(function (r) { return [r[0], m(r[1])]; });
+      if (T.hotelBase) Object.keys(T.hotelBase).forEach(function (t) { Object.keys(T.hotelBase[t]).forEach(function (city) { T.hotelBase[t][city] = m(T.hotelBase[t][city]); }); });
+      delete T.hotelBaseNames; pub.tours[tid] = T;
     });
     return pub;
   }
   // the admin's working copy: k and commRate derived from markup / agent %
   function costsView(costs) { var c = clone(costs || DEFAULT_COSTS || {}); c.k = 1 + num(c.markup, 0.30); c.commRate = num(c.comm, 0.12); return c; }
 
+  // A saved copy (admin or public) may predate a tour added in code: fill in the missing tours, the vehicles that carry
+  // a route price for them and missing train legs from the built-in copy, so a new tour works before the admin re-saves.
+  function fillMissing(saved, base) {
+    if (!saved || !base) return saved || base;
+    var c = clone(saved); c.tours = c.tours || {}; c.vehicles = c.vehicles || []; c.trains = c.trains || {};
+    var ids = {}; c.vehicles.forEach(function (v) { ids[v.id] = 1; });
+    Object.keys(base.tours || {}).forEach(function (tid) {
+      if (c.tours[tid]) return;
+      c.tours[tid] = clone(base.tours[tid]);
+      (base.vehicles || []).forEach(function (v) { if (v.route && v.route[tid] !== undefined && !ids[v.id]) { c.vehicles.push(clone(v)); ids[v.id] = 1; } });
+      (base.tours[tid].trains || []).forEach(function (k) { if (c.trains[k] === undefined && base.trains && base.trains[k] !== undefined) c.trains[k] = base.trains[k]; });
+    });
+    return c;
+  }
+
   // Public copy built into the site, used until the admin publishes one (marked-up amounts only).
   var FALLBACK_PUB = root.MN_TOURCFG_PUB0 || (DEFAULT_COSTS ? publish(DEFAULT_COSTS) : { tours: {} });
 
-  var api = { CATS: CATS, CITY_ORDER: CITY_ORDER, quote: quote, fromPrice: fromPrice, publish: publish, costsView: costsView, catFor: catFor,
+  var api = { CATS: CATS, routePrice: routePrice, fillMissing: fillMissing,
+    setPub: function (dbPub) { api.pub = fillMissing(dbPub, FALLBACK_PUB); return api.pub; }, CITY_ORDER: CITY_ORDER, quote: quote, fromPrice: fromPrice, publish: publish, costsView: costsView, catFor: catFor,
     vehiclesFor: vehiclesFor, defaults: function () { return DEFAULT_COSTS ? clone(DEFAULT_COSTS) : null; }, fallbackPublic: function () { return clone(FALLBACK_PUB); },
     // the live public copy (set by engine.js from price_config "public".cfgPub)
     pub: clone(FALLBACK_PUB), has: function (tid) { return !!(api.pub.tours && api.pub.tours[tid]); } };

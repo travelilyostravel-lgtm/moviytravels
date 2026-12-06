@@ -62,7 +62,8 @@
         var vq = TC.quote(C, tid, Object.assign({}, sel, { vehicle: v.id })), d = vq.b2c - cheapest.b2c;
         var chips = [];
         if (v.year) chips.push(esc(v.year));
-        if (v.seats) chips.push(esc(tt("cfg_seats", { n: v.seats })));
+        var T1 = C.tours[tid] || {}, seatsN = v.kind === "car" && T1.route ? Math.min(+v.seats || 0, +T1.carMax || 2) : v.seats;   // sedans: up to 2 on route tours
+        if (seatsN) chips.push(esc(tt("cfg_seats", { n: seatsN })));
         if (v.ac) chips.push(esc(t("cfg_ac"))); if (v.tv) chips.push(esc(t("cfg_tv"))); if (v.wifi) chips.push(esc(t("cfg_wifi")));
         var ph = (v.photos || []).filter(Boolean);
         return '<button type="button" class="cfg__v' + (v.id === q.vehicle.id ? " is-on" : "") + '" data-veh="' + esc(v.id) + '">' +
@@ -82,7 +83,7 @@
       el.innerHTML = '<div class="cfg">' +
         '<div class="cfg__blk"><h3>' + esc(t("cfg_pax")) + '<small>1–' + maxPax + '</small></h3><div class="cfg__row"><div class="cfg__step"><button type="button" data-pax="-1" aria-label="−">−</button><b>' + q.pax + '</b><button type="button" data-pax="1" aria-label="+">+</button></div></div>' +
           (q.pax >= maxPax ? '<p class="cfg__note">' + esc(tt("cfg_max", { n: maxPax })) + '</p>' : '') + '</div>' +
-        '<div class="cfg__blk"><h3>' + esc(t("cfg_vehicle")) + '<small>' + esc(catLabel(q.cat)) + '</small></h3><div class="cfg__veh">' + veh + '</div></div>' +
+        '<div class="cfg__blk"><h3>' + esc(t("cfg_vehicle")) + ((C.tours[tid] || {}).route ? '' : '<small>' + esc(catLabel(q.cat)) + '</small>') + '</h3><div class="cfg__veh">' + veh + '</div></div>' +
         '<div class="cfg__blk"><h3>' + esc(t("cfg_hotel")) + '</h3><div class="cfg__tiers">' + tiers + '</div><p class="cfg__note">' + esc(t("cfg_hotel_soon")) + '</p></div>' +
         '<div class="cfg__blk"><h3>' + esc(t("cfg_guide")) + '</h3><label>' + esc(t("cfg_guide_lang")) + '<select data-lang>' + lopts + '</select></label></div>' +
         '<div class="cfg__blk"><label class="cfg__tgl"><input type="checkbox" data-single' + (q.single ? " checked" : "") + (q.pax === 1 ? " disabled" : "") + '> ' + esc(t("cfg_single")) + ' <small class="cfg__note" style="margin:0">' + esc(tt("cfg_single_add", { n: q.singleAdd.toLocaleString("en") })) + '</small></label>' +
@@ -94,7 +95,7 @@
     el.addEventListener("click", function (e) {
       var b = e.target.closest("[data-pax],[data-veh],[data-tier]"); if (!b || !el.contains(b)) return;
       var maxPax = (cfg().tours[tid] || {}).maxPax || 17;
-      if (b.hasAttribute("data-pax")) { var np = Math.max(1, Math.min(maxPax, sel.pax + +b.getAttribute("data-pax"))); if (TC.catFor(cfg(), np) !== TC.catFor(cfg(), sel.pax)) sel.vehicle = ""; sel.pax = np; }
+      if (b.hasAttribute("data-pax")) { var np = Math.max(1, Math.min(maxPax, sel.pax + +b.getAttribute("data-pax"))); if (!(cfg().tours[tid] || {}).route && TC.catFor(cfg(), np) !== TC.catFor(cfg(), sel.pax)) sel.vehicle = ""; sel.pax = np; }
       else if (b.hasAttribute("data-veh")) { if (e.target.closest(".cfg__ph") && e.target.tagName === "IMG" && b.classList.contains("is-on")) return; sel.vehicle = b.getAttribute("data-veh"); }
       else sel.tier = b.getAttribute("data-tier");
       render();

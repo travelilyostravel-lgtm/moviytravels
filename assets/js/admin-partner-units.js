@@ -15,6 +15,8 @@
                     : [CL[u.class] || u.class, (u.capacity || "?") + " o'rin", (u.luggage == null ? "" : u.luggage + " chamadon"), u.year, u.plate, u.ac ? "konditsioner" : "konditsionersiz", u.qty > 1 ? "×" + u.qty : ""];
     return '<div class="pp-unit" style="border:1px solid #e5e0d5;border-radius:12px;padding:10px 12px;margin:8px 0"><b>' + esc(u.name) + '</b> · ' + ST[u.status] +
       '<br><small>' + esc(spec.filter(Boolean).join(" · ")) + '</small><br>Netto: <b>' + m(u.price_netto) + '</b>' + (room ? " / kecha" : " / kun") + (u.price_transfer ? ' · transfer netto <b>' + m(u.price_transfer) + '</b>' : '') +
+      Object.keys(u.route_prices || {}).map(function (k) { var tn = ((window.MN_ROUTE_I18N || {}).t || {}).uz; tn = tn && tn[k] ? tn[k][0].replace(/ — netto \$$/, "") : k;
+        return '<br>❄ ' + esc(tn) + ': <b>' + m(u.route_prices[k]) + '</b> netto <small>(tasdiqlangach «Konfigurator va mashinalar → Saqlash» bosilsa, turda chiqadi)</small>'; }).join("") +
       ((u.photos || []).length ? '<div class="pgal" style="margin-top:6px">' + u.photos.map(function (x) { return '<a href="' + pub(x) + '" target="_blank" rel="noopener"><img src="' + pub(x) + '" alt=""></a>'; }).join("") + '</div>' : '<br><small style="color:#b4541b">Rasm yo\'q</small>') +
       '<div class="p-actions" style="margin-top:6px">' + (u.status !== "approved" ? '<button class="btn btn--green btn--sm" data-uok="' + u.id + '">✅ Tasdiqlash</button>' : '<button class="btn btn--outline btn--sm" data-uhd="' + u.id + '">⏸ Yopish</button>') +
       (u.status !== "rejected" ? '<button class="btn btn--outline btn--sm" data-uno="' + u.id + '">❌ Rad etish</button>' : '') + '</div>' +

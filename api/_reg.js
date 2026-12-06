@@ -124,6 +124,8 @@ const SUB = {
     { k: "ac", t: "choice", opts: YESNO, cols: 2, uz: "Konditsioner bormi?", ru: "Есть кондиционер?" },
     { k: "price_netto", t: "usd", min: 5, max: 3000, uz: "💵 1 kunlik ijara NETTO narxi (haydovchi bilan) — AQSH DOLLARIDA. Masalan: 70", ru: "💵 НЕТТО-цена за день (с водителем) — В ДОЛЛАРАХ США. Например: 70" },
     { k: "price_transfer", t: "usd", min: 3, max: 1000, opt: 1, uz: "💵 Aeroport transferi narxi, $ (ixtiyoriy).", ru: "💵 Цена трансфера из аэропорта, $ (необязательно)." },
+    // 06.12.2026: price for the whole «Qishki O'zbekiston» route (5 days) — feeds the tour configurator after approval
+    { k: "route_winter", t: "usd", min: 20, max: 50000, opt: 1, uz: "❄ «Qishki O'zbekiston» turi — 5 kunlik BUTUN MARSHRUT narxi (haydovchi bilan), NETTO, AQSH dollarida. Masalan: 450\n(Aeroportda kutib olish, Magic City, vokzalga 2 marta, tog'lar — Amirsoy, Chorvoq, Chimyon, shahar bo'ylab sayohat, «Besh Qozon» va aeroport.) Ixtiyoriy.", ru: "❄ Тур «Зимний Узбекистан» — цена за ВЕСЬ МАРШРУТ 5 дней (с водителем), НЕТТО, в долларах США. Например: 450\n(Встреча в аэропорту, Magic City, вокзал 2 раза, горы — Амирсой, Чарвак, Чимган, обзорная по городу, «Беш Козон» и аэропорт.) Необязательно." },
     { k: "_ph", t: "photos", slot: "unit", min: 2, max: 8, uz: "📷 Shu mashinaning rasmlari — kamida 2 ta (tashqi, salon).", ru: "📷 Фото этой машины — минимум 2 (снаружи, салон)." },
   ],
 };
@@ -479,11 +481,13 @@ async function submit(api, chat, st) {
     // 4) rooms / vehicles
     if (units.length) {
       await sb("/rest/v1/partner_units?partner_id=eq." + pid + "&status=eq.pending", { method: "DELETE" });
+      var anyRoute = st.kind !== "hotel" && units.some(function (u) { return +u.route_winter > 0; });   // bulk insert: same keys in every row
       await sb("/rest/v1/partner_units", { method: "POST", headers: { Prefer: "return=minimal" }, body: units.map(function (u, i) {
-        var room = st.kind === "hotel";
-        return { partner_id: pid, unit_kind: room ? "room" : "vehicle", class: u.class, name: u.name || pick(room ? RCLASS : VCLASS, u.class, "uz"), capacity: u.capacity ? +u.capacity : null,
+        var room = st.kind === "hotel", row = { partner_id: pid, unit_kind: room ? "room" : "vehicle", class: u.class, name: u.name || pick(room ? RCLASS : VCLASS, u.class, "uz"), capacity: u.capacity ? +u.capacity : null,
           beds: room ? u.beds || null : null, qty: +u.qty || 1, luggage: room ? null : (u.luggage != null ? +u.luggage : null), year: room ? null : (u.year || null), plate: room ? null : (u.plate || null),
           ac: room ? true : u.ac === "1", breakfast: room ? u.breakfast === "1" : false, price_netto: u.price_netto, price_transfer: room ? null : (u.price_transfer || null), photos: unitPh[i] || [], sort: i };
+        if (anyRoute) row.route_prices = +u.route_winter > 0 ? { winter_tash_5: +u.route_winter } : {};
+        return row;
       }) });
     }
     // 5) done
