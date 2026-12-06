@@ -56,7 +56,7 @@ const Y = new Date().getFullYear();
 const Q = {
   name_p: { k: "name", t: "text", min: 3, max: 120, uz: "Ism va familiyangizni yozing (pasportdagidek).", ru: "Напишите имя и фамилию (как в паспорте)." },
   name_h: { k: "name", t: "text", min: 2, max: 120, uz: "Mehmonxona nomini yozing.", ru: "Напишите название отеля." },
-  name_c: { k: "name", t: "text", min: 2, max: 120, uz: "Ism-familiyangiz yoki kompaniya nomi.", ru: "Ваше имя или название компании." },
+  name_c: { k: "name", t: "text", min: 2, max: 120, ph: ["Masalan: Shamshod Elmuradov", "Например: Шамшод Элмурадов"], uz: "Ism-familiyangiz yoki kompaniya nomi.", ru: "Ваше имя или название компании." },
   spec: { k: "spec", t: "text", min: 3, max: 60, uz: "Qanday xizmat ko'rsatasiz? (masalan: fotograf, oshpaz, master-klass)", ru: "Какую услугу оказываете? (например: фотограф, повар, мастер-класс)" },
   ctype: { k: "company_type", t: "choice", opts: CTYPE, uz: "Kim sifatida ro'yxatdan o'tasiz?", ru: "Кто вы?" },
   phone: { k: "phone", t: "phone", uz: "Telefon raqamingizni yuboring: pastdagi «📱 Raqamni yuborish» tugmasini bosing yoki +998… ko'rinishida yozing.", ru: "Отправьте номер телефона: нажмите «📱 Отправить номер» внизу или напишите в виде +998…" },
@@ -101,7 +101,7 @@ const Q = {
   ph_tech_o: { k: "tech", t: "photos", slot: "tech", min: 0, max: 3, priv: 1, opt: 1, uz: "📄 Texpasport rasmi (ixtiyoriy, faqat biz ko'ramiz). Bo'lmasa — «O'tkazib yuborish».", ru: "📄 Фото техпаспорта (необязательно, видим только мы). Если нет — «Пропустить»." },
   ph_trip_o: { k: "trip", t: "photos", slot: "trip", min: 0, max: 30, opt: 1, uz: "📷 Sayyohlar bilan rasmlar (ixtiyoriy). Bo'lmasa — «O'tkazib yuborish».", ru: "📷 Фото с туристами (необязательно). Если нет — «Пропустить»." },
   // 06.12.2026: two ways — local driver (person) and transport company
-  name_co: { k: "name", t: "text", min: 2, max: 120, uz: "Kompaniya nomi:", ru: "Название компании:" },
+  name_co: { k: "name", t: "text", min: 2, max: 120, ph: ["Masalan: Samarqand Trans MChJ", "Например: ООО Samarqand Trans"], uz: "Kompaniya nomi:", ru: "Название компании:" },
   director: { k: "director", t: "text", min: 5, max: 120, uz: "Rahbarning F.I.Sh.:", ru: "Ф.И.О. руководителя:" },
   addr_legal: { k: "home_address", t: "text", min: 5, max: 250, uz: "Kompaniyaning yuridik manzili:", ru: "Юридический адрес компании:" },
   lic_co: { k: "license_no", t: "text", min: 3, max: 80, uz: "Yo'lovchi tashish litsenziyasi raqami:", ru: "Номер лицензии на перевозку пассажиров:" },
@@ -279,6 +279,12 @@ function navRow(st, q) {
   return r;
 }
 
+var HINTS = { uz: ["Javobni pastdagi xabar qatoriga yozing va yuboring ➤", "Shu yerga yozing…"], ru: ["Напишите ответ в строке сообщения внизу и отправьте ➤", "Напишите здесь…"],
+  en: ["Type your answer in the message box below and send it ➤", "Type here…"], tr: ["Cevabınızı aşağıdaki mesaj kutusuna yazıp gönderin ➤", "Buraya yazın…"],
+  kk: ["Жауабыңызды төмендегі хабар жолына жазып, жіберіңіз ➤", "Осында жазыңыз…"], ky: ["Жообуңузду төмөнкү билдирүү сабына жазып, жөнөтүңүз ➤", "Бул жерге жазыңыз…"],
+  tg: ["Ҷавобро дар сатри паём дар поён нависед ва фиристед ➤", "Ин ҷо нависед…"] };
+function TYPE_HINT(l) { return (HINTS[l] || HINTS.en)[0]; }
+function TYPE_PH(l) { return (HINTS[l] || HINTS.en)[1]; }
 async function ask(api, chat, st, note) {
   var l = L(st), q = cur(st), inUnit = q && q.t === "units" && st.cur;
   if (inUnit) q = subList(st)[st.sub];
@@ -304,6 +310,12 @@ async function ask(api, chat, st, note) {
     markup = kb([row]);
   } else if (q.t === "units") {
     st.cur = {}; st.sub = 0; await putState(st); return ask(api, chat, st);
+  } else if (q.t === "text" || q.t === "int" || q.t === "usd" || q.t === "email") {
+    // 06.12.2026: drivers did not understand that the answer must be typed — the question now opens the phone keyboard
+    // (force_reply) with a hint inside the message box; «Orqaga» comes in a second small message
+    await api("sendMessage", { chat_id: chat, text: text + "\n\n✍️ " + TYPE_HINT(l), disable_web_page_preview: true,
+      reply_markup: { force_reply: true, input_field_placeholder: (q.ph && X(l, q.ph[0], q.ph[1])) || TYPE_PH(l) } });
+    return api("sendMessage", { chat_id: chat, text: "⬇️", reply_markup: kb([navRow(st, q)]) });
   } else markup = kb([navRow(st, q)]);
   return api("sendMessage", { chat_id: chat, text: text, reply_markup: markup, disable_web_page_preview: true });
 }
