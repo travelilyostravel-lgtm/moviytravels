@@ -50,3 +50,14 @@ Kompaniyada hujjat yetishmasa ham xuddi shu 3 ish kunlik tartib ishlaydi.
 - Admin: `assets/js/admin-partners.js` — rejim bo'yicha checklist, «Mashina holati» kartasi.
 - Kabinet: `assets/js/partner.js` — yangi kamchilik nomlari.
 - Baza: `supabase/transport_modes.sql` — `partners.fix_notes`, yangi `partner_missing`, `admin_partner_notes`. **Ishga tushirishdan oldin bajarilishi kerak.**
+
+## Mashina ma'lumotlari ro'yxatdan tanlanadi (06.12.2026 kechqurun)
+
+Inson xatosini kamaytirish uchun mashina ma'lumotlari qo'lda yozilmaydi, ro'yxatdan tanlanadi:
+- **Marka → model.** Ro'yxatda 16 marka va 62 model bor, JAC ham kiritilgan. Har bir model yonida ko'rinishi yozilgan: sedan, yo'ltanlamas (krossover), miniven, mikroavtobus yoki avtobus.
+- Model tanlanganda **klass, yo'lovchi o'rni va chamadon soni o'zi to'ladi**. Kerak bo'lsa, ularni o'zgartirish mumkin.
+- **Yil** ro'yxatdan tanlanadi. Yengil mashina va miniven uchun faqat oxirgi 10 yil, mikroavtobus va avtobus uchun 2010-yildan beri chiqadi. Eski yilni tanlab bo'lmaydi.
+- **O'rinlar haydovchidan tashqari** hisoblanadi, bu maydon nomida va izohda yozilgan. Sayyohlar shu raqamni ko'radi.
+- Ro'yxatda yo'q mashina uchun «Boshqa marka» yoki «Boshqa model» tanlanadi, keyin nomi qo'lda yoziladi.
+- Bu tartib saytdagi formada, Telegram botda (tugmalar bilan) va hamkor kabinetida ishlaydi.
+- Ro'yxat bitta faylda turadi: `assets/data/vehicles.json`. Yangi model qo'shish uchun faqat shu fayl o'zgartiriladi.
