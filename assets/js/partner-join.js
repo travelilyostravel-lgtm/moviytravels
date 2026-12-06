@@ -97,9 +97,13 @@
           '<label class="mf-f"><span>💱 ' + esc((J.cur_usd || "$") + " / " + (J.cur_uzs || "so'm")) + '</span><select data-u="cur"><option value="usd">' + esc(J.cur_usd || "$") + '</option><option value="uzs"' + (D.lang === "uz" || D.lang === "ru" ? " selected" : "") + '>' + esc(J.cur_uzs || "so'm") + '</option></select></label>' +
           uf("price_netto", (J.price_lbl || J.v_day) + " *", "number", ' min="1" max="50000000"') + uf("price_transfer", J.tr_lbl || J.v_tr, "number", ' min="1" max="20000000"') +
           '<small class="jf-uzs" style="grid-column:1/-1;color:#1f8a4c;display:none"></small>' +
-          '<label class="mf-f"><span>&nbsp;</span><span style="font-weight:500"><input type="checkbox" data-u="ac" checked> ' + esc(J.v_ac) + '</span></label>' + routeFields()) +
+          '<label class="mf-f"><span>&nbsp;</span><span style="font-weight:500"><input type="checkbox" data-u="ac" checked> ' + esc(J.v_ac) + '</span></label>' + routeFields() +
+          // 07.12.2026 (founder): each car gets its OWN photos here — photos of several cars are not mixed in one place
+          '<label class="jf-ph" style="grid-column:1/-1"><b>' + esc(J.v_ph || "📷 Photos of this car") + ' *</b><small>' + esc(J.v_ph_hint || "") + '</small>' +
+          '<input type="file" accept="image/*" multiple data-uph><span class="jf-cnt" data-uphc>0 / 3</span><span class="jf-thumbs" data-uphth></span></label>') +
       '</div><button type="button" class="btn btn--outline btn--sm" data-udel style="margin-top:6px">✕ ' + esc(J.unit_del) + '</button></div>';
   }
+  document.addEventListener("change", function (e) { var t = e.target; if (t.matches && t.matches("[data-uph]")) { var c = t.parentNode.querySelector("[data-uphc]"); if (c) { c.textContent = t.files.length + " / 3"; c.style.color = t.files.length >= 3 ? "#1f8a4c" : ""; } var th = t.parentNode.querySelector("[data-uphth]"); if (th) th.innerHTML = [].slice.call(t.files, 0, 15).map(function (x) { return '<img alt="" src="' + URL.createObjectURL(x) + '">'; }).join(""); } });
   // 06.12.2026: price of the vehicle for a whole tour route (first: «Qishki O'zbekiston»), netto $ — feeds the tour configurator
   function routeTx(tid) { var R = window.MN_ROUTE_I18N || {}, t = R.t || {}; return (t[D.lang] || t.en || {})[tid] || [tid, ""]; }
   function routeFields() {
@@ -197,7 +201,7 @@
         fld("r_meet", J.r_meet, 0, "number", ' min="0" max="1000"') + fld("r_out_of_town", J.r_out, 0, "number", ' min="0" max="5000"') + fld("r_tour_day", J.r_tour, 0, "number", ' min="0" max="5000"') + fld("r_big_group", J.r_big, 0, "number", ' min="0" max="1000"') +
         '</div></fieldset>' : "") +
       (ho ? '<fieldset><legend>' + esc(J.sec_amen) + vs("amen") + '</legend><div class="pchips jf-cities">' + Object.keys(J.amen).map(function (k) { return '<label><input type="checkbox" name="amen_x" value="' + k + '"> ' + esc(J.amen[k]) + '</label>'; }).join("") + '</div></fieldset>' : "") +
-      (ho || dr ? '<fieldset><legend>' + esc(ho ? J.sec_rooms : J.sec_cars) + vs(ho ? "rooms" : "cars") + '</legend><p class="jf-note">' + esc(J.netto_note) + '</p><div class="jf-units" id="jf-units"></div>' +
+      (ho || dr ? '<fieldset><legend>' + esc(ho ? J.sec_rooms : J.sec_cars) + vs(ho ? "rooms" : "cars") + '</legend><p class="jf-note">' + esc(J.netto_note) + '</p>' + (dr && J.v_multi ? '<p class="jf-note" style="background:#fff7e6;border:1px solid #f3d38b;border-radius:10px;padding:8px 10px">' + esc(J.v_multi) + '</p>' : '') + '<div class="jf-units" id="jf-units"></div>' +
         '<button type="button" class="btn btn--outline btn--sm" id="jf-add">' + esc(ho ? J.room_add : J.car_add) + '</button></fieldset>' : "") +
       '<fieldset><legend>' + esc(J.sec_photo) + vs("photo") + '</legend>' + slots.map(function (s) {
         var t = (J.phm && J.phm[MODE] && J.phm[MODE][s[0]]) || J.ph[s[0]], hint = typeof t[1] === "string" ? t[1] : t[1][kind];
@@ -214,7 +218,7 @@
     var jb = $("[data-jback]", fm); if (jb) jb.onclick = driverChooser;
     if (ho || dr) { var add = function () { $("#jf-units", fm).insertAdjacentHTML("beforeend", unitRow(ho)); if (dr) $$(".jf-unit [data-u=year]", fm).forEach(function (y) { y.required = true; }); }; add(); $("#jf-add", fm).onclick = add;
       $("#jf-units", fm).addEventListener("click", function (e) { var d = e.target.closest("[data-udel]"); if (d && $$(".jf-unit", fm).length > 1) d.closest(".jf-unit").remove(); }); }
-    $$("input[type=file]", fm).forEach(function (inp) {
+    $$("input[type=file]:not([data-uph])", fm).forEach(function (inp) {
       inp.onchange = function () {
         var s = inp.getAttribute("data-slot"), n = inp.files.length, m = +inp.getAttribute("data-min"), c = $('[data-cnt="' + s + '"]', fm);
         c.textContent = (m ? n + " / " + m : n) + " " + J.sel; c.classList.toggle("ok", n >= m && n > 0);
@@ -276,6 +280,11 @@
         if (uu.year < my) { msg(fm, J.year_bad.replace("{m}", uu.name).replace("{y}", uu.year).replace("{min}", my), "err"); return; }
         if (BAN.test(uu.name)) { msg(fm, J.model_bad.replace("{m}", uu.name), "err"); return; } }
     }
+    if (kind === "driver") {   // 07.12.2026: every car must have its own photos (at least 3)
+      var uEls = $$(".jf-unit", fm), badU = -1;
+      for (var bi = 0; bi < uEls.length; bi++) { var fi = uEls[bi].querySelector("[data-uph]"); if (!fi || fi.files.length < 3) { badU = bi; break; } }
+      if (badU >= 0) { msg(fm, (J.v_ph_need || "Photos of each car — at least 3: «{m}».").replace("{m}", units[badU] ? units[badU].name || ("#" + (badU + 1)) : "#" + (badU + 1)), "err"); var bf = uEls[badU].querySelector("[data-uph]"); if (bf) bf.focus(); return; }
+    }
     if (usdBad(units)) { msg(fm, usdMsg(), "err"); var pi = $(".jf-unit [data-u=price_netto]", fm); if (pi) pi.focus(); return; }
     var pwIn = fm.elements.password.value; if (pwIn && pwIn.length < 8) { msg(fm, J.pw_opt, "err"); fm.elements.password.focus(); return; }
     var btn = $("button[type=submit]", fm), bar = $(".jf-prog", fm); btn.disabled = true; bar.style.display = "block"; msg(fm, J.sending);
@@ -333,6 +342,19 @@
         var ex = { amenities: $$("[name=amen_x]:checked", fm).map(function (x) { return x.value; }), check_in: v("check_in"), check_out: v("check_out"), map_url: v("map_url"), policies: v("policies"),
                    company_type: v("company_type"), registry_no: kind === "hotel" ? v("license_no") : "" };
         await fetch(SB.url + "/rest/v1/rpc/partner_save_extra", { method: "POST", headers: H(tok, { "Content-Type": "application/json" }), body: JSON.stringify({ p: ex }) });
+        if (kind === "driver") {   // 07.12.2026: each car's own photos → partner_units.photos
+          var uEls2 = $$(".jf-unit", fm);
+          for (var ui2 = 0; ui2 < units.length; ui2++) {
+            var fin2 = uEls2[ui2] && uEls2[ui2].querySelector("[data-uph]"), ups = [];
+            var fl2 = fin2 ? [].slice.call(fin2.files, 0, 15) : [];
+            for (var fj = 0; fj < fl2.length; fj++) {
+              var rf = await resize(fl2[fj], 1400);
+              for (var tr2 = 0; tr2 < 3; tr2++) { try { ups.push(await up(tok, "partner-photos", pid, rf, "unit" + ui2)); break; } catch (e) { if (tr2 === 2) throw e; await new Promise(function (ok) { setTimeout(ok, 1500 * (tr2 + 1)); }); } }
+              msg(fm, J.sending + " 🚗 " + (ui2 + 1) + "/" + units.length + " · " + (fj + 1) + "/" + fl2.length);
+            }
+            units[ui2].photos = ups;
+          }
+        }
         // rooms / vehicles: replace what an earlier half-finished try left (only pending ones)
         await fetch(SB.url + "/rest/v1/partner_units?partner_id=eq." + pid + "&status=eq.pending", { method: "DELETE", headers: H(tok) });
         var ur = await fetch(SB.url + "/rest/v1/partner_units", { method: "POST", headers: H(tok, { "Content-Type": "application/json", Prefer: "return=minimal" }),
@@ -341,7 +363,7 @@
         if (!ur.ok) throw new Error("units " + ur.status + " " + (await ur.text()).slice(0, 160));
       }
       // 3) photos: 3 at a time, each tried up to 3 times; the profile is saved again after each finished photo
-      var files = []; $$("input[type=file]", fm).forEach(function (inp) { [].slice.call(inp.files).forEach(function (f) { files.push([inp.getAttribute("data-slot"), f]); }); });
+      var files = []; $$("input[type=file]:not([data-uph])", fm).forEach(function (inp) { [].slice.call(inp.files).forEach(function (f) { files.push([inp.getAttribute("data-slot"), f]); }); });
       var lastErr = "", done = 0, failed = 0, next = 0, pubCount = p.photos.length, dirty = false;
       var one = async function (slot, file) {
         var fl = await resize(file, slot === "main" ? 1280 : 1400), isPub = slot === "main" || (["lic", "tech", "reg", "ins"].indexOf(slot) < 0 && pubCount < 30);
