@@ -3,7 +3,7 @@
 -- Adds NOTHING to existing tables. Only for agent bookings of configurator tours (Oltin uchburchak …):
 --   the server recalculates the price from the published configurator prices (price_config "public".cfgPub)
 --   and the agent's selection (bookings.config.cfg), so brutto, netto (= B2B) and commission are exact:
---   B2C = ceil(netto × (1+ustama) / 5) × 5, commission = round(netto × agent %), B2B = B2C − commission.
+--   B2C = ceil(netto × (1+ustama) / 5) × 5, commission = round(B2C × agent %)  [06.12.2026: agent 12% of B2C], B2B = B2C − commission.
 -- The same formula as assets/js/tourcfg.js (the website and agent portal). Nothing the browser sends can change it.
 -- =====================================================================
 
@@ -54,7 +54,7 @@ begin
   else
     v_b2c := ceil(round(v_raw * v_k, 6) / v_step - 0.000000001) * v_step;
   end if;
-  v_comm := round(round(v_raw * v_rate, 6));
+  v_comm := round(round(v_b2c * v_rate, 6));
   return jsonb_build_object('pax', v_pax, 'tier', v_tier, 'vehicle', veh->>'id', 'single', v_single, 'b2c', v_b2c, 'comm', v_comm, 'b2b', v_b2c - v_comm, 'single_add', v_sa);
 end $$;
 grant execute on function public.tourcfg_quote(text, jsonb) to anon, authenticated;

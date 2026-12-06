@@ -57,7 +57,7 @@
     // 1. markup / commission
     h += '<div class="p-card"><h3>1. Ustama va agent komissiyasi</h3><div class="filters" style="gap:18px;flex-wrap:wrap">' +
       '<label>Ustama (nettoga), % ' + inp("markup_pct", Math.round(n(c.markup, 0.3) * 1000) / 10, 80) + '</label>' +
-      '<label>Agent komissiyasi (nettodan), % ' + inp("comm_pct", Math.round(n(c.comm, 0.12) * 1000) / 10, 80) + '</label>' +
+      '<label>Agent komissiyasi (B2C narxdan), % ' + inp("comm_pct", Math.round(n(c.comm, 0.12) * 1000) / 10, 80) + '</label>' +
       '<label>Yaxlitlash, $ ' + inp("roundTo", n(c.roundTo, 5), 70) + '</label></div>' +
       '<p class="p-sub">B2C = netto × (1 + ustama), ' + esc(n(c.roundTo, 5)) + ' $ ga yuqoriga yaxlitlanadi. Komissiya = netto × agent %. B2B = B2C − komissiya.</p></div>';
 

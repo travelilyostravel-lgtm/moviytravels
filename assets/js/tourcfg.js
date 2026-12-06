@@ -1,9 +1,9 @@
 /* Moviy Nomad — tour configurator price model (shared by the tour page, agent portal and admin).
  *
  * One config describes hotels, vehicles, guide costs and per-tour fixed costs. Two copies exist:
- *   costs copy  (admin only, price_config "costs".cfg)   — NETTO amounts, k = 1 + markup, commRate = agent % of netto
+ *   costs copy  (admin only, price_config "costs".cfg)   — NETTO amounts, k = 1 + markup, commRate = agent % of B2C
  *   public copy (website,    price_config "public".cfgPub) — every amount already × k, so k = 1 and
- *               commRate = agent % ÷ k. Visitors never receive netto or the markup.
+ *               commRate = agent % (of B2C, same in both copies). Visitors never receive netto or the markup.
  * The same quote() works on both copies and gives identical selling prices.
  *
  * Formula (per person, USD) — owner's brief 29.11.2026:
@@ -11,7 +11,7 @@
  *   transport = vehicle.day × vehDays ÷ pax
  *   guide     = (fee×feeDays + meals×mealDays + room×roomNights + guide's trains + langExtra×feeDays) ÷ pax
  *   netto     = hotel + transport + guide + trains + entries + dinner + reserves
- *   B2C       = ceil(netto × k / roundTo) × roundTo ;  commission = round(netto × agent%) ;  B2B = B2C − commission
+ *   B2C       = ceil(netto × k / roundTo) × roundTo ;  commission = round(B2C × agent%)  (owner 06.12.2026: 30% markup, agent 12% of B2C) ;  B2B = B2C − commission
  *   single    = ceil(hotel_per_person_twin × k / roundTo) × roundTo — the single-room supplement; with "single room"
  *               ticked a group pays B2C(twin) + single; a solo traveller is priced with the whole room (÷ 1)
  */
@@ -78,7 +78,7 @@
     // single room for a group: twin price + the published single supplement (so "+$X" on the page is exact);
     // a solo traveller (pax 1) is priced with the whole room in the formula (brief: ÷ 1)
     var b2c = single && pax > 1 ? ceilTo((raw - hotel + hotelTwin) * k, step) + singleAdd : ceilTo(raw * k, step);
-    var comm = Math.round(r6(raw * commRate));
+    var comm = Math.round(r6(b2c * commRate));
     return {
       ok: true, tid: tid, pax: pax, cat: catFor(cfg, pax), vehicle: veh, vehicles: list, tier: tier, lang: sel.lang || "en", single: single,
       b2c: b2c, total: b2c * pax, comm: comm, b2b: b2c - comm, b2bTotal: (b2c - comm) * pax,
@@ -105,7 +105,7 @@
   function publish(costs) {
     var c = clone(costs || DEFAULT_COSTS || {}), k = 1 + num(c.markup, 0.30);
     var m = function (x) { return r6(num(x, 0) * k); };
-    var pub = { v: 1, k: 1, roundTo: num(c.roundTo, 5), commRate: r6(num(c.comm, 0.12) / k), cats: c.cats || CATS,
+    var pub = { v: 1, k: 1, roundTo: num(c.roundTo, 5), commRate: r6(num(c.comm, 0.12)), cats: c.cats || CATS,
       hotels: {}, trains: {}, guide: {}, langs: {}, langDefault: m(c.langDefault), tours: {}, vehicles: [] };
     Object.keys(c.hotels || {}).forEach(function (t) { pub.hotels[t] = {}; Object.keys(c.hotels[t]).forEach(function (city) { pub.hotels[t][city] = m(c.hotels[t][city]); }); });
     Object.keys(c.trains || {}).forEach(function (key) { pub.trains[key] = m(c.trains[key]); });
