@@ -296,3 +296,53 @@ _EXTRA = {
 }
 for _l, (_o, _t, _d) in _EXTRA.items():
     if _l in J: J[_l]["other_langs"] = _o; J[_l]["tg_reg"] = [_t, _d]
+
+
+# 06.12.2026 (founder): transport registration made easy for ordinary local drivers.
+# Only name, phone, city, the car (model, seats, price — in $ or so'm), one clear photo of the driver, a photo of the
+# driving licence and 2 car photos are required. E-mail, Telegram username, birth year, full address, licence number,
+# experience, description, techpassport and photos with travellers are optional (can be added later in the cabinet).
+SLOTS["driver"] = [("main", 1), ("lic", 1), ("car", 2), ("tech", 0), ("trip", 0)]
+_DRV = {
+ "uz": ["Haydovchilik guvohnomasi — rasmini yuborasiz (faqat biz ko'ramiz).",
+        "Har bir mashina: modeli, o'rinlar soni va narxi — dollarda yoki so'mda (so'mni o'zimiz dollarga aylantiramiz).",
+        "Mashina toza va konditsionerli bo'lsin.",
+        "Asosiy rasm: yuzingiz aniq ko'rinadigan oddiy rasm (telefonda olingani ham bo'ladi).",
+        "Mashina rasmlari — kamida 2 ta (tashqi ko'rinish va salon).",
+        "Texpasport, sayyohlar bilan rasmlar, e-mail — shart emas, keyin qo'shsangiz ham bo'ladi.",
+        "Salonda chekmaslik, xavfsiz haydash va vaqtga aniqlik."],
+ "ru": ["Водительское удостоверение — отправляете его фото (видим только мы).",
+        "Каждая машина: модель, число мест и цена — в долларах или в сумах (сумы переведём в доллары сами).",
+        "Машина чистая, с кондиционером.",
+        "Главное фото: обычное фото, где хорошо видно лицо (можно снять на телефон).",
+        "Фото машины — минимум 2 (снаружи и салон).",
+        "Техпаспорт, фото с туристами, e-mail — не обязательно, можно добавить позже.",
+        "Не курить в салоне, безопасная езда и пунктуальность."],
+ "en": ["Driving licence — you send a photo of it (only we see it).",
+        "Each vehicle: model, number of seats and price — in dollars or in so'm (we convert so'm to dollars).",
+        "The car is clean and has air conditioning.",
+        "Main photo: an ordinary photo with your face clearly visible (a phone photo is fine).",
+        "Car photos — at least 2 (outside and interior).",
+        "Registration papers, photos with travellers and e-mail are optional — you can add them later.",
+        "No smoking in the car, safe driving and punctuality."],
+}
+_DRVJ = {
+ "uz": dict(main_drv="Yuzingiz aniq ko'rinadigan oddiy rasm (telefonda olingani ham bo'ladi).", opt="ixtiyoriy",
+            cur_usd="$", cur_uzs="so'm", email_drv="E-mail (ixtiyoriy — bo'lmasa bo'sh qoldiring)", tg_drv="Telegram (ixtiyoriy — bo'lmasa telefon raqamingiz olinadi)",
+            saved_t="Kabinetga kirish ma'lumotlari — skrinshot qilib saqlab qo'ying:", saved_l="Login", saved_p="Parol",
+            uzs_note="So'mda yozdingiz — dollarga aylantirildi: ≈ ${u}", price_lbl="1 kunlik narx (haydovchi bilan)", tr_lbl="Aeroport transferi narxi (ixtiyoriy)"),
+ "ru": dict(main_drv="Обычное фото, где хорошо видно лицо (можно снять на телефон).", opt="необязательно",
+            cur_usd="$", cur_uzs="сум", email_drv="E-mail (необязательно — если нет, оставьте пустым)", tg_drv="Telegram (необязательно — если нет, возьмём ваш номер телефона)",
+            saved_t="Данные для входа в кабинет — сделайте скриншот и сохраните:", saved_l="Логин", saved_p="Пароль",
+            uzs_note="Вы указали в сумах — переведено в доллары: ≈ ${u}", price_lbl="Цена за день (с водителем)", tr_lbl="Цена трансфера из аэропорта (необязательно)"),
+ "en": dict(main_drv="An ordinary photo with your face clearly visible (a phone photo is fine).", opt="optional",
+            cur_usd="$", cur_uzs="so'm", email_drv="E-mail (optional — leave empty if you have none)", tg_drv="Telegram (optional — otherwise we use your phone number)",
+            saved_t="Your cabinet login — take a screenshot and keep it:", saved_l="Login", saved_p="Password",
+            uzs_note="You entered so'm — converted to dollars: ≈ ${u}", price_lbl="Price per day (with driver)", tr_lbl="Airport transfer price (optional)"),
+}
+for _l in list(J.keys()):
+    _k = _l if _l in _DRV else "en"
+    REQ[_l]["driver"] = list(_DRV[_k])
+    J[_l].update({k: v for k, v in _DRVJ[_k].items() if k not in J[_l] or _l in _DRVJ})
+    _ph = dict(J[_l]["ph"]); _m = _ph["main"]
+    if isinstance(_m[1], dict): _ph["main"] = (_m[0], dict(_m[1], driver=_DRVJ[_k]["main_drv"])); J[_l]["ph"] = _ph

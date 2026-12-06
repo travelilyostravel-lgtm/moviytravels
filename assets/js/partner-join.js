@@ -48,7 +48,10 @@
           '<label class="mf-f"><span>&nbsp;</span><span style="font-weight:500"><input type="checkbox" data-u="breakfast" checked> ' + esc(J.r_bf) + '</span></label>'
         : '<label class="mf-f"><span>' + esc(J.v_class) + '</span><select data-u="class">' + opts(J.vc, "comfort") + '</select></label>' + uf("name", J.v_model + " *", "text", ' maxlength="120" placeholder="Chevrolet Malibu"') +
           uf("capacity", J.v_seats, "number", ' min="1" max="60" value="4"') + uf("luggage", J.v_lug, "number", ' min="0" max="60" value="3"') + uf("year", J.v_year, "number", ' min="1990" max="2030"') +
-          uf("plate", J.v_plate, "text", ' maxlength="20" placeholder="01 A 123 BC"') + uf("price_netto", J.v_day + " *", "number", ' min="1" max="20000"') + uf("price_transfer", J.v_tr, "number", ' min="1" max="5000"') +
+          uf("plate", J.v_plate, "text", ' maxlength="20" placeholder="01 A 123 BC"') +
+          '<label class="mf-f"><span>💱 ' + esc((J.cur_usd || "$") + " / " + (J.cur_uzs || "so'm")) + '</span><select data-u="cur"><option value="usd">' + esc(J.cur_usd || "$") + '</option><option value="uzs"' + (D.lang === "uz" || D.lang === "ru" ? " selected" : "") + '>' + esc(J.cur_uzs || "so'm") + '</option></select></label>' +
+          uf("price_netto", (J.price_lbl || J.v_day) + " *", "number", ' min="1" max="50000000"') + uf("price_transfer", J.tr_lbl || J.v_tr, "number", ' min="1" max="20000000"') +
+          '<small class="jf-uzs" style="grid-column:1/-1;color:#1f8a4c;display:none"></small>' +
           '<label class="mf-f"><span>&nbsp;</span><span style="font-weight:500"><input type="checkbox" data-u="ac" checked> ' + esc(J.v_ac) + '</span></label>' + routeFields()) +
       '</div><button type="button" class="btn btn--outline btn--sm" data-udel style="margin-top:6px">✕ ' + esc(J.unit_del) + '</button></div>';
   }
@@ -58,20 +61,33 @@
     var R = window.MN_ROUTE_I18N; if (!R || !R.tours) return "";
     return R.tours.map(function (tid) { var x = routeTx(tid);
       return '<label class="mf-f" style="grid-column:1/-1"><span>❄ ' + esc(x[0]) + '</span><input data-u="route:' + tid + '" type="number" min="1" max="50000" inputmode="decimal">' +
-        (x[1] ? '<small style="color:#6b7a8c;font-weight:400;line-height:1.35">' + esc(x[1]) + '</small>' : '') + '</label>'; }).join("");
+        (x[1] ? '<small style="color:#6b7a8c;font-weight:400;line-height:1.35">' + esc(x[1]) + '</small>' : '') + '</label>'; }).join("").replace(/ — (netto|нетто|net) \$/g, " — $1");
   }
   function readRoutes(u) {
     var o = {}, any = false;
-    [].slice.call(u.querySelectorAll('[data-u^="route:"]')).forEach(function (el) { var v = parseFloat(el.value); if (v > 0) { o[el.getAttribute("data-u").slice(6)] = v; any = true; } });
+    var rc = (u.querySelector('[data-u="cur"]') || {}).value || "usd";
+    [].slice.call(u.querySelectorAll('[data-u^="route:"]')).forEach(function (el) { var v = toUsd(el.value, rc); if (v > 0) { o[el.getAttribute("data-u").slice(6)] = v; any = true; } });
     return any ? o : null;
   }
+  // 06.12.2026: local drivers may type prices in so'm — converted to dollars by today's CBU rate (cached by fx.js), else ≈12 000
+  function uzsRate() { try { var c = JSON.parse(localStorage.getItem("mn_fx") || "null"); if (c && c.r && c.r.USD > 1000) return c.r.USD; } catch (e) {} return 12000; }
+  function toUsd(v, cur) { v = parseFloat(v); if (!(v > 0)) return null; return cur === "uzs" ? Math.max(1, Math.round(v / uzsRate())) : v; }
+  if (!localStorage.getItem || true) try { if (!localStorage.getItem("mn_fx")) fetch("https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/").then(function (r) { return r.json(); }).then(function (j) { var x = j && j[0]; if (x && +x.Rate > 1000) localStorage.setItem("mn_fx", JSON.stringify({ r: { UZS: 1, USD: +x.Rate }, d: x.Date, t: Date.now() })); }).catch(function () {}); } catch (e) {}
+  document.addEventListener("input", function (e) {
+    var u = e.target.closest && e.target.closest(".jf-unit"); if (!u) return;
+    var cur = u.querySelector('[data-u="cur"]'), out = u.querySelector(".jf-uzs"); if (!cur || !out) return;
+    var pn = u.querySelector('[data-u="price_netto"]'), usd = cur.value === "uzs" ? toUsd(pn.value, "uzs") : null;
+    out.style.display = usd ? "block" : "none"; if (usd) out.textContent = (J.uzs_note || "≈ ${u}").replace("{u}", usd);
+  });
+  document.addEventListener("change", function (e) { if (e.target.matches && e.target.matches('.jf-unit [data-u="cur"]')) { var pn = e.target.closest(".jf-unit").querySelector('[data-u="price_netto"]'); pn.dispatchEvent(new Event("input", { bubbles: true })); } });
   var USD_BAD = { uz: "Narxni AQSH dollarida yozing (masalan: 45). So'mdagi narx qabul qilinmaydi — uni dollarga aylantirib yozing.", ru: "Укажите цену в долларах США (например: 45). Цена в сумах не принимается — переведите её в доллары.", en: "Enter the price in US dollars (e.g. 45), not in local currency." };
   function usdBad(units) { return units.some(function (u) { return u.price_netto > (u.unit_kind === "room" ? 1500 : 3000) || (u.price_transfer || 0) > 1000; }); }
   function usdMsg() { var l = (document.documentElement.lang || "en").slice(0, 2); return USD_BAD[l] || USD_BAD.en; }
   function readUnits(fm, room) {
     return $$(".jf-unit", fm).map(function (u, i) {
       var g = function (n) { var el = u.querySelector('[data-u="' + n + '"]'); return el ? (el.type === "checkbox" ? el.checked : String(el.value).trim()) : ""; };
-      var num = function (n) { var x = parseFloat(g(n)); return isNaN(x) ? null : x; };
+      var cur = room ? "usd" : (g("cur") || "usd");
+      var num = function (n) { var x = parseFloat(g(n)); if (isNaN(x)) return null; return /^price_|^route:/.test(n) ? toUsd(x, cur) : x; };
       var name = g("name") || (room ? J.rc[g("class")] : "");
       return { unit_kind: room ? "room" : "vehicle", class: g("class"), name: name, capacity: num("capacity"), beds: room ? g("beds") : null, qty: num("qty") || 1,
         luggage: room ? null : num("luggage"), year: room ? null : num("year"), plate: room ? null : g("plate"), ac: room ? true : !!g("ac"), breakfast: room ? !!g("breakfast") : false,
@@ -97,17 +113,17 @@
       '<p class="jf-note">' + esc(J.note) + '</p>' +
       '<details style="margin:0 0 14px"><summary style="cursor:pointer;font-weight:700;color:var(--navy)">' + esc(J.req_t) + ' (' + D.REQ[kind].length + ')' + vs("req") + '</summary><ol style="font-size:13.5px;line-height:1.5;margin:8px 0 0">' + D.REQ[kind].map(function (r) { return '<li>' + esc(r) + '</li>'; }).join("") + '</ol></details>' +
       '<fieldset><legend>' + esc(J.sec_about) + vs("about") + '</legend><div class="mf-grid">' +
-      fld("name", J.name[kind], 1, "text", ' maxlength="120"') + fld("phone", J.phone, 1, "tel", ' maxlength="40" placeholder="+998"') + fld("telegram", J.tg, 1, "text", ' maxlength="64" placeholder="@username"') +
+      fld("name", J.name[kind], 1, "text", ' maxlength="120"') + fld("phone", J.phone, 1, "tel", ' maxlength="40" placeholder="+998"') + fld("telegram", dr ? (J.tg_drv || J.tg) : J.tg, !dr, "text", ' maxlength="64" placeholder="@username"') +
       fld("whatsapp", J.whatsapp, 0, "tel", ' maxlength="40" placeholder="+998"') + citySel(J.city) +
       (ho ? "" : cityChips(g ? J.works : J.cities, g)) +
-      (ho ? "" : fld("birth_year", J.birth, 1, "number", ' min="1940" max="' + (new Date().getFullYear() - 18) + '"')) +
-      fld("home_area", ho ? J.area_h : J.area, 1, "text", ' maxlength="120"') + fld("home_address", J.addr, 1, "text", ' maxlength="250"') + langPick(J.languages, g || ot) +
+      (ho ? "" : fld("birth_year", J.birth, !dr, "number", ' min="1940" max="' + (new Date().getFullYear() - 18) + '"')) +
+      fld("home_area", ho ? J.area_h : J.area, !dr, "text", ' maxlength="120"') + fld("home_address", J.addr, !dr, "text", ' maxlength="250"') + langPick(J.languages, g || ot) +
       (ho ? fld("inn", J.inn, 1, "text", ' maxlength="30"') + fld("license_no", J.registry || J.license.hotel, 0, "text", ' maxlength="80"') + fld("hotel_stars", J.stars, 0, "number", ' min="0" max="5"') +
             fld("check_in", J.check_in, 0, "time", ' value="14:00"') + fld("check_out", J.check_out, 0, "time", ' value="12:00"') + fld("map_url", J.map_url, 0, "url", ' maxlength="400" placeholder="https://maps.google.com/…"')
-          : fld("license_no", J.license[kind], g || dr, "text", ' maxlength="80"') + fld("experience_years", J.exp, g || dr, "number", ' min="0" max="60"')) +
+          : fld("license_no", J.license[kind], g, "text", ' maxlength="80"') + fld("experience_years", J.exp, g, "number", ' min="0" max="60"')) +
       (dr ? '<label class="mf-f"><span>' + esc(J.ctype) + ' *</span><select name="company_type" required><option value="person">' + esc(J.ct.person) + '</option><option value="company">' + esc(J.ct.company) + '</option></select></label>' + fld("inn", J.inn, 0, "text", ' maxlength="30"') : "") +
       (ot ? fld("spec", J.spec, 1, "text", ' maxlength="60"') + fld("inn", J.inn, 0, "text", ' maxlength="30"') : "") +
-      (ho || dr || g ? "" : fld("price_day", J.price[kind], 1, "number", ' min="1" max="5000"')) + fld("bio", J.bio[kind], 1, "textarea") +
+      (ho || dr || g ? "" : fld("price_day", J.price[kind], 1, "number", ' min="1" max="5000"')) + fld("bio", J.bio[kind], !dr, "textarea") +
       (ho ? fld("policies", J.policies, 0, "textarea") : "") + '</div></fieldset>' +
       (g ? '<fieldset><legend>' + esc(J.sec_rates) + vs("rates") + '</legend><p class="jf-note">' + esc(J.rates_note) + '</p><div class="mf-grid">' +
         '<label class="mf-f"><span>' + esc(J.gcat) + '</span><select name="guide_cat">' + Object.keys(J.gcats).map(function (k) { return '<option value="' + k + '">' + esc(J.gcats[k]) + '</option>'; }).join("") + '</select></label>' +
@@ -119,10 +135,11 @@
         '<button type="button" class="btn btn--outline btn--sm" id="jf-add">' + esc(ho ? J.room_add : J.car_add) + '</button></fieldset>' : "") +
       '<fieldset><legend>' + esc(J.sec_photo) + vs("photo") + '</legend>' + slots.map(function (s) {
         var t = J.ph[s[0]], hint = typeof t[1] === "string" ? t[1] : t[1][kind];
-        return '<label class="jf-ph"><b>' + esc(t[0]) + ' *</b><small>' + esc(hint) + (s[1] > 1 ? ' — ' + esc(J.min) + ' ' + s[1] : '') + '</small>' +
-          '<input type="file" accept="image/*" data-slot="' + s[0] + '" data-min="' + s[1] + '"' + (s[1] > 1 ? " multiple" : "") + '><span class="jf-cnt" data-cnt="' + s[0] + '">0 / ' + s[1] + '</span><span class="jf-thumbs" data-th="' + s[0] + '"></span></label>';
+        var many = s[1] !== 1;   // 06.12.2026: a slot with minimum 0 is optional
+        return '<label class="jf-ph"><b>' + esc(t[0]) + (s[1] ? ' *' : ' <small style="font-weight:500">(' + esc(J.opt || "optional") + ')</small>') + '</b><small>' + esc(hint) + (s[1] > 1 ? ' — ' + esc(J.min) + ' ' + s[1] : '') + '</small>' +
+          '<input type="file" accept="image/*" data-slot="' + s[0] + '" data-min="' + s[1] + '"' + (many ? " multiple" : "") + '><span class="jf-cnt" data-cnt="' + s[0] + '">0' + (s[1] ? ' / ' + s[1] : '') + '</span><span class="jf-thumbs" data-th="' + s[0] + '"></span></label>';
       }).join("") + '</fieldset>' +
-      '<fieldset><legend>' + esc(J.sec_login) + vs("login") + '</legend><div class="mf-grid">' + fld("email", J.email, 1, "email", ' maxlength="160" autocomplete="email"') +
+      '<fieldset><legend>' + esc(J.sec_login) + vs("login") + '</legend><div class="mf-grid">' + fld("email", dr ? (J.email_drv || J.email) : J.email, !dr, "email", ' maxlength="160" autocomplete="email"') +
       fld("password", J.pw_opt || J.password, 0, "password", ' minlength="8" maxlength="72" autocomplete="new-password"') + '</div><p class="jf-note" style="margin:6px 0 0">' + esc(J.login_note2 || J.login_note) + '</p></fieldset>' +
       '<label class="jf-agree"><input type="checkbox" name="a1" required> ' + esc(J.agree1) + '</label><label class="jf-agree"><input type="checkbox" name="a2" required> ' + esc(J.agree2) + '</label>' +
       '<div class="mf-msg" role="status"></div><div class="jf-prog"><i></i></div><button class="btn btn--gold" type="submit">' + esc(J.send) + '</button></form>';
@@ -133,7 +150,7 @@
     $$("input[type=file]", fm).forEach(function (inp) {
       inp.onchange = function () {
         var s = inp.getAttribute("data-slot"), n = inp.files.length, m = +inp.getAttribute("data-min"), c = $('[data-cnt="' + s + '"]', fm);
-        c.textContent = n + " / " + m + " " + J.sel; c.classList.toggle("ok", n >= m);
+        c.textContent = (m ? n + " / " + m : n) + " " + J.sel; c.classList.toggle("ok", n >= m && n > 0);
         $('[data-th="' + s + '"]', fm).innerHTML = [].slice.call(inp.files, 0, 14).map(function (x) { return '<img alt="" src="' + URL.createObjectURL(x) + '">'; }).join("");
       };
     });
@@ -176,7 +193,8 @@
     var miss = $$("[required]", fm).filter(function (i) { return i.type === "checkbox" ? !i.checked : !String(i.value).trim() || (i.minLength > 0 && i.value.length < i.minLength) || (i.type === "email" && !/^\S+@\S+\.\S+$/.test(i.value.trim())); })
       .map(function (i) { var l = i.closest("label"); return l ? (l.querySelector("span") || l).textContent.replace(/\s*\*$/, "").trim() : i.name; });
     $$(".jf-cities[data-req]", fm).forEach(function (cc) { if (!$$("input:checked", cc).length && !(cc.classList.contains("jf-langs") && v0(fm, "languages"))) miss.push(cc.parentNode.querySelector("span").textContent.replace(/\s*\*$/, "")); });
-    var tgv = normTg(fm.elements.telegram.value); if (!miss.length && !tgv) { msg(fm, J.tg_bad, "err"); fm.elements.telegram.focus(); return; }
+    if (kind === "driver" && !String(fm.elements.telegram.value).trim()) fm.elements.telegram.value = fm.elements.phone.value;   // drivers: phone number instead of @username
+    var tgv = normTg(fm.elements.telegram.value); if (!miss.length && !tgv && kind !== "driver") { msg(fm, J.tg_bad, "err"); fm.elements.telegram.focus(); return; }
     if (miss.length) { msg(fm, J.need + " " + miss.slice(0, 4).join(", ") + (miss.length > 4 ? "…" : ""), "err"); return; }
     var ph = $$("input[type=file]", fm).filter(function (i) { return i.files.length < +i.getAttribute("data-min"); })
       .map(function (i) { return J.ph[i.getAttribute("data-slot")][0] + " (" + i.files.length + "/" + i.getAttribute("data-min") + ")"; });
@@ -190,7 +208,12 @@
     var warnLeave = function (e) { e.preventDefault(); e.returnValue = ""; };
     window.addEventListener("beforeunload", warnLeave);
     try {
-      var email = v("email").replace(/\s+/g, "").toLowerCase(), pw = fm.elements.password.value, ownPw = !!pw;
+      var email = v("email").replace(/\s+/g, "").toLowerCase(), pw = fm.elements.password.value, ownPw = !!pw, madeLogin = null;
+      if (!email && kind === "driver") {   // 06.12.2026: a driver without e-mail gets a login made from the phone number and a short password
+        var dg = v("phone").replace(/\D/g, "") || String(Date.now()); email = "d" + dg + "@haydovchi.moviy-travel.uz";
+        if (!ownPw) { var cs = "abcdefghjkmnpqrstuvwxyz23456789", rr = new Uint8Array(8); crypto.getRandomValues(rr); pw = Array.prototype.map.call(rr, function (x) { return cs[x % cs.length]; }).join(""); ownPw = true; }
+        madeLogin = [email, pw];
+      }
       if (!ownPw) { var rb = new Uint8Array(24); crypto.getRandomValues(rb); pw = Array.prototype.map.call(rb, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("") + "Aa1!"; }
       var meta = { partner_kind: kind, partner_name: v("name"), phone: v("phone"), whatsapp: v("whatsapp"), city: v("city"), license_no: v("license_no"), company: kind === "hotel" ? v("name") : "", inn: v("inn") };
       // 1) account: new sign-up, or — if this e-mail was already used (e.g. a first try broke half way) — sign in with the same password and continue
@@ -212,8 +235,8 @@
         old = rows[0] || null; pid = old && old.id; if (!pid) await new Promise(function (ok) { setTimeout(ok, 900); });
       }
       if (!pid) throw new Error(J.exists);
-      var p = { telegram: normTg(v("telegram")), name: v("name"), company: meta.company, inn: v("inn"), license_no: v("license_no"), phone: v("phone"), whatsapp: v("whatsapp"), city: v("city"),
-        cities: $$("[name=cities_x]:checked", fm).map(function (x) { return x.value; }), languages: $$("[name=lang_x]:checked", fm).map(function (x) { return x.value; }).concat(list(v("languages"))).slice(0, 12), specialties: v("spec") ? [v("spec")] : [], bio: v("bio"),
+      var p = { telegram: normTg(v("telegram")) || (kind === "driver" ? normTg(v("phone")) : ""), name: v("name"), company: meta.company, inn: v("inn"), license_no: v("license_no"), phone: v("phone"), whatsapp: v("whatsapp"), city: v("city"),
+        cities: $$("[name=cities_x]:checked", fm).map(function (x) { return x.value; }), languages: $$("[name=lang_x]:checked", fm).map(function (x) { return x.value; }).concat(list(v("languages"))).slice(0, 12), specialties: v("spec") ? [v("spec")] : [], bio: v("bio") || (kind === "driver" && units.length ? units.map(function (u) { return u.name + (u.capacity ? " · " + u.capacity : "") + (u.year ? " · " + u.year : ""); }).join("; ") : ""),
         photo: old.photo || null, photos: old.photos || [], docs: old.docs || [],
         price_day: units.length ? String(Math.min.apply(null, units.map(function (u) { return u.price_netto; }))) : v("price_day"), price_note: "",
         vehicle_type: kind === "driver" ? units[0].name : v("vehicle_type"), vehicle_seats: kind === "driver" ? String(units[0].capacity || "") : v("vehicle_seats"), vehicle_year: kind === "driver" ? String(units[0].year || "") : v("vehicle_year"),
@@ -275,6 +298,7 @@
       var base = document.documentElement.getAttribute("data-base") || "";
       body.innerHTML = '<div class="jf-done"><b>✓</b><h3>' + esc(J.done_t) + '</h3><p class="jf-note">' + esc(J.done) + '</p>' +
         (failed ? '<p class="jf-note" style="color:#b4541b;font-weight:600">⚠ ' + esc(J.part.replace("{n}", failed)) + '</p>' : '') +
+        (madeLogin ? '<div style="margin:14px 0;padding:14px;border:2px dashed #f3b443;border-radius:14px;background:#fffaf0;text-align:left"><b>🔑 ' + esc(J.saved_t || "Your cabinet login:") + '</b><p style="margin:8px 0 0;font-size:15px;word-break:break-all">' + esc(J.saved_l || "Login") + ': <b>' + esc(madeLogin[0]) + '</b><br>' + esc(J.saved_p || "Password") + ': <b>' + esc(madeLogin[1]) + '</b></p></div>' : '') +
         (D.group ? '<div class="jf-grp" style="margin:16px 0;padding:16px;border:2px solid #2aabee;border-radius:16px;background:#f2faff;text-align:left"><b style="font-size:16px">✈️ ' + esc(J.grp_t) + '</b><p class="jf-note" style="margin:6px 0 12px">' + esc(J.grp) + '</p>' +
           '<a class="btn" style="background:#2aabee;color:#fff" href="' + esc(D.group) + '" target="_blank" rel="noopener" data-free>' + esc(J.grp_btn) + '</a></div>' : '') +
         '<a class="btn btn--gold" href="' + base + 'partner/">' + esc(J.cab) + '</a></div>';

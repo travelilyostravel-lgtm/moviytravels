@@ -398,6 +398,11 @@
       if (room) { row.beds = g("beds"); row.breakfast = g("breakfast"); } else { row.luggage = num("luggage"); row.year = num("year"); row.plate = g("plate"); row.price_transfer = num("price_transfer"); row.ac = g("ac");
         var rps = {}, anyR = false; [].slice.call(card.querySelectorAll('[data-u^="route:"]')).forEach(function (el) { var v = parseFloat(el.value); if (v > 0) { rps[el.getAttribute("data-u").slice(6)] = v; anyR = true; } });
         if (anyR || (u.route_prices && Object.keys(u.route_prices).length)) row.route_prices = rps; }
+      if (!room) {   // 06.12.2026: a driver who types so'm (10 000 and more) — converted to dollars by the CBU rate cached on the site, else ≈12 000
+        var rate = 12000; try { var fxc = JSON.parse(localStorage.getItem("mn_fx") || "null"); if (fxc && fxc.r && fxc.r.USD > 1000) rate = fxc.r.USD; } catch (x) {}
+        ["price_netto", "price_transfer"].forEach(function (k) { if (row[k] >= 10000) row[k] = Math.max(1, Math.round(row[k] / rate)); });
+        if (row.route_prices) Object.keys(row.route_prices).forEach(function (k) { if (row.route_prices[k] >= 100000) row.route_prices[k] = Math.round(row.route_prices[k] / rate); });
+      }
       if (!row.name || !(row.price_netto > 0)) return P.msg("#m-units", J2.need_unit || "?", "err");
       if (row.price_netto > (room ? 1500 : 3000)) return P.msg("#m-units", ({ uz: "Narxni AQSH dollarida yozing (masalan: 45). So'mdagi narx qabul qilinmaydi — uni dollarga aylantirib yozing.", ru: "Укажите цену в долларах США (например: 45). Цена в сумах не принимается — переведите её в доллары." })[L] || "Enter the price in US dollars (e.g. 45).", "err");
       var keep = (u.photos || []).filter(function (x) { return (card.dataset.rm || "").split("|").indexOf(x) < 0; });

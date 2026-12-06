@@ -80,6 +80,18 @@ const Q = {
   half_g: { k: "r_half_day", t: "usd", min: 5, max: 1000, opt: 1, uz: "Yarim kun (4 soat) narxi, $ (ixtiyoriy).", ru: "Цена за полдня (4 ч), $ (необязательно)." },
   price_o: { k: "price_day", t: "usd", min: 1, max: 5000, uz: "Xizmatingizning netto narxi — AQSH DOLLARIDA (1 kishi yoki 1 marta uchun). Masalan: 30", ru: "Нетто-цена услуги — В ДОЛЛАРАХ США (за человека или за раз). Например: 30" },
   bio_g: { k: "bio", t: "text", min: 60, max: 1500, uz: "O'zingiz haqingizda yozing (kamida 2–3 gap): tajriba, qaysi turlarni olib borasiz, nimasi bilan farq qilasiz.", ru: "Расскажите о себе (2–3 предложения минимум): опыт, какие туры ведёте, чем отличаетесь." },
+  // drivers (06.12.2026): these are optional — a local driver can skip them and add later in the cabinet
+  birth_o: { k: "birth_year", t: "int", min: 1940, max: Y - 18, opt: 1, uz: "Tug'ilgan yilingiz (ixtiyoriy).", ru: "Год рождения (необязательно)." },
+  area_o: { k: "home_area", t: "text", min: 2, max: 120, opt: 1, uz: "Qaysi tuman yoki mahallada yashaysiz? (ixtiyoriy)", ru: "В каком районе / махалле живёте? (необязательно)" },
+  addr_o: { k: "home_address", t: "text", min: 5, max: 250, opt: 1, uz: "To'liq manzil (ko'cha, uy) — ixtiyoriy.", ru: "Полный адрес (улица, дом) — необязательно." },
+  langs_o: { k: "languages", t: "multi", opts: LANGS, cols: 2, min: 1, opt: 1, uz: "Qaysi tillarda gaplashasiz? Belgilang va «✅ Tayyor» (yoki «O'tkazib yuborish»).", ru: "На каких языках говорите? Отметьте и «✅ Готово» (или «Пропустить»)." },
+  lic_do: { k: "license_no", t: "text", min: 3, max: 80, opt: 1, uz: "Haydovchilik guvohnomasi raqami (ixtiyoriy — rasmini keyin yuborasiz).", ru: "Номер водительского удостоверения (необязательно — фото отправите дальше)." },
+  exp_do: { k: "experience_years", t: "int", min: 0, max: 60, opt: 1, uz: "Haydash stajingiz necha yil? (ixtiyoriy)", ru: "Стаж вождения, лет (необязательно)." },
+  bio_do: { k: "bio", t: "text", min: 2, max: 1500, opt: 1, uz: "O'zingiz va mashinangiz haqida 1 gap (ixtiyoriy).", ru: "Пара слов о себе и машине (необязательно)." },
+  ph_main_d: { k: "main", t: "photos", slot: "main", min: 1, max: 1, uz: "📷 Yuzingiz aniq ko'rinadigan oddiy rasm — 1 ta (telefonda olingani ham bo'ladi).", ru: "📷 Обычное фото, где хорошо видно лицо — 1 (можно снять на телефон)." },
+  ph_car_d: { k: "car", t: "photos", slot: "car", min: 2, max: 20, uz: "📷 Mashina rasmlari — kamida 2 ta: tashqi ko'rinish va salon.", ru: "📷 Фото машины — минимум 2: снаружи и салон." },
+  ph_tech_o: { k: "tech", t: "photos", slot: "tech", min: 0, max: 3, priv: 1, opt: 1, uz: "📄 Texpasport rasmi (ixtiyoriy, faqat biz ko'ramiz). Bo'lmasa — «O'tkazib yuborish».", ru: "📄 Фото техпаспорта (необязательно, видим только мы). Если нет — «Пропустить»." },
+  ph_trip_o: { k: "trip", t: "photos", slot: "trip", min: 0, max: 30, opt: 1, uz: "📷 Sayyohlar bilan rasmlar (ixtiyoriy). Bo'lmasa — «O'tkazib yuborish».", ru: "📷 Фото с туристами (необязательно). Если нет — «Пропустить»." },
   bio_d: { k: "bio", t: "text", min: 40, max: 1500, uz: "O'zingiz va xizmatingiz haqida qisqacha (kamida 1–2 gap).", ru: "Коротко о себе и услуге (1–2 предложения минимум)." },
   bio_h: { k: "bio", t: "text", min: 60, max: 1500, uz: "Mehmonxona haqida yozing: joylashuvi, xonalardagi qulayliklar, nonushta, nimasi bilan yaxshi.", ru: "Опишите отель: расположение, удобства в номерах, завтрак, чем хорош." },
   email: { k: "email", t: "email", opt: 1, uz: "E-mail manzilingiz (ixtiyoriy). Bo'lmasa — «O'tkazib yuborish».", ru: "E-mail (необязательно). Если нет — «Пропустить»." },
@@ -97,8 +109,8 @@ const Q = {
 };
 const FLOW = {
   guide: ["name_p", "phone", "whatsapp", "city", "cities", "birth", "area", "addr", "langs", "gcat", "lic_g", "exp_g", "price_g", "half_g", "bio_g", "ph_main_p", "ph_lic_g", "ph_solo", "ph_trip", "email"],
-  driver: ["ctype", "name_c", "phone", "whatsapp", "city", "cities", ["birth", function (d) { return d.company_type !== "company"; }], "area", "addr", "langs", "lic_d", "exp_d",
-    ["inn", function (d) { return d.company_type === "company"; }], "bio_d", "cars", "ph_main_p", "ph_lic_d", "ph_tech", "ph_car", "ph_trip", "email"],
+  driver: ["ctype", "name_c", "phone", "whatsapp", "city", "cities", ["birth_o", function (d) { return d.company_type !== "company"; }], "area_o", "addr_o", "langs_o", "lic_do", "exp_do",
+    ["inn", function (d) { return d.company_type === "company"; }], "bio_do", "cars", "ph_main_d", "ph_lic_d", "ph_tech_o", "ph_trip_o", "email"],   // car photos: asked for each vehicle
   hotel: ["name_h", "phone", "whatsapp", "city_h", "area_h", "addr", "loc", "inn", "reg", "stars", "cin", "cout", "amen", "langs_h", "bio_h", "policy", "rooms", "ph_main_h", "ph_rooms", "email"],
   other: ["name_c", "spec", "phone", "whatsapp", "city", "cities", "birth", "area", "addr", "langs", "inn_o", "price_o", "bio_d", "ph_main_p", "ph_solo", "ph_trip", "email"],
 };
@@ -117,15 +129,15 @@ const SUB = {
   vehicle: [
     { k: "class", t: "choice", opts: VCLASS, uz: "🚗 Mashina klassi:", ru: "🚗 Класс машины:" },
     { k: "name", t: "text", min: 2, max: 120, uz: "Marka va model (masalan: Chevrolet Malibu 2).", ru: "Марка и модель (например: Chevrolet Malibu 2)." },
-    { k: "year", t: "int", min: 1995, max: Y + 1, uz: "Ishlab chiqarilgan yili:", ru: "Год выпуска:" },
+    { k: "year", t: "int", min: 1985, max: Y + 1, opt: 1, uz: "Ishlab chiqarilgan yili (ixtiyoriy):", ru: "Год выпуска (необязательно):" },
     { k: "capacity", t: "int", min: 1, max: 60, uz: "Nechta yo'lovchi o'rni bor? (haydovchisiz)", ru: "Сколько пассажирских мест? (без водителя)" },
-    { k: "luggage", t: "int", min: 0, max: 60, uz: "Nechta chamadon sig'adi?", ru: "Сколько чемоданов помещается?" },
-    { k: "plate", t: "text", min: 5, max: 20, uz: "Davlat raqami (faqat biz ko'ramiz):", ru: "Госномер (видим только мы):" },
+    { k: "luggage", t: "int", min: 0, max: 60, opt: 1, uz: "Nechta chamadon sig'adi? (ixtiyoriy)", ru: "Сколько чемоданов помещается? (необязательно)" },
+    { k: "plate", t: "text", min: 5, max: 20, opt: 1, uz: "Davlat raqami (faqat biz ko'ramiz, ixtiyoriy):", ru: "Госномер (видим только мы, необязательно):" },
     { k: "ac", t: "choice", opts: YESNO, cols: 2, uz: "Konditsioner bormi?", ru: "Есть кондиционер?" },
-    { k: "price_netto", t: "usd", min: 5, max: 3000, uz: "💵 1 kunlik ijara NETTO narxi (haydovchi bilan) — AQSH DOLLARIDA. Masalan: 70", ru: "💵 НЕТТО-цена за день (с водителем) — В ДОЛЛАРАХ США. Например: 70" },
-    { k: "price_transfer", t: "usd", min: 3, max: 1000, opt: 1, uz: "💵 Aeroport transferi narxi, $ (ixtiyoriy).", ru: "💵 Цена трансфера из аэропорта, $ (необязательно)." },
+    { k: "price_netto", t: "usd", uzs: 1, min: 5, max: 3000, uz: "💵 1 kunlik narx (haydovchi bilan) — dollarda yoki so'mda. Masalan: 70 yoki 850000", ru: "💵 НЕТТО-цена за день (с водителем) — В ДОЛЛАРАХ США. Например: 70" },
+    { k: "price_transfer", t: "usd", uzs: 1, min: 3, max: 1000, opt: 1, uz: "💵 Aeroport transferi narxi, $ (ixtiyoriy).", ru: "💵 Цена трансфера из аэропорта, $ (необязательно)." },
     // 06.12.2026: price for the whole «Qishki O'zbekiston» route (5 days) — feeds the tour configurator after approval
-    { k: "route_winter", t: "usd", min: 20, max: 50000, opt: 1, uz: "❄ «Qishki O'zbekiston» turi — 5 kunlik BUTUN MARSHRUT narxi (haydovchi bilan), NETTO, AQSH dollarida. Masalan: 450\n(Aeroportda kutib olish, Magic City, vokzalga 2 marta, tog'lar — Amirsoy, Chorvoq, Chimyon, shahar bo'ylab sayohat, «Besh Qozon» va aeroport.) Ixtiyoriy.", ru: "❄ Тур «Зимний Узбекистан» — цена за ВЕСЬ МАРШРУТ 5 дней (с водителем), НЕТТО, в долларах США. Например: 450\n(Встреча в аэропорту, Magic City, вокзал 2 раза, горы — Амирсой, Чарвак, Чимган, обзорная по городу, «Беш Козон» и аэропорт.) Необязательно." },
+    { k: "route_winter", t: "usd", uzs: 1, min: 20, max: 50000, opt: 1, uz: "❄ «Qishki O'zbekiston» turi — 5 kunlik BUTUN MARSHRUT narxi (haydovchi bilan), dollarda yoki so'mda. Masalan: 450 yoki 5400000\n(Aeroportda kutib olish, Magic City, vokzalga 2 marta, tog'lar — Amirsoy, Chorvoq, Chimyon, shahar bo'ylab sayohat, «Besh Qozon» va aeroport.) Ixtiyoriy.", ru: "❄ Тур «Зимний Узбекистан» — цена за ВЕСЬ МАРШРУТ 5 дней (с водителем), НЕТТО, в долларах США. Например: 450\n(Встреча в аэропорту, Magic City, вокзал 2 раза, горы — Амирсой, Чарвак, Чимган, обзорная по городу, «Беш Козон» и аэропорт.) Необязательно." },
     { k: "_ph", t: "photos", slot: "unit", min: 2, max: 8, uz: "📷 Shu mashinaning rasmlari — kamida 2 ta (tashqi, salon).", ru: "📷 Фото этой машины — минимум 2 (снаружи, салон)." },
   ],
 };
@@ -293,7 +305,15 @@ function vText(q, s, l) {
   if (q.digits && (s.replace(/\D/g, "").length < 9)) return { err: tf(T[l].bad_int, { min: "9", max: "14 " + X(l, "raqam", "цифр") }) };
   return { v: s.slice(0, q.max) };
 }
+// 06.12.2026: drivers may answer prices in so'm — 10 000 and more counts as so'm and is converted by the CBU rate
+var UZS_RATE = 12000;
+try { fetch("https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/").then(function (r) { return r.json(); }).then(function (j) { var x = j && j[0] && +j[0].Rate; if (x > 1000) UZS_RATE = x; }).catch(function () {}); } catch (e) {}
 function vNum(q, s, l, usd) {
+  if (usd && q.uzs) {
+    var t = String(s || "").toLowerCase().replace(/(so['ʻ`’]?m|сум|sum|uzs)/g, "").replace(/[\s.,]/g, "");
+    var y = parseFloat(t);
+    if (/^\d+$/.test(t) && y >= 10000) { var u = Math.max(1, Math.round(y / UZS_RATE)); if (u >= q.min && u <= q.max) return { v: u }; }
+  }
   var raw = String(s || "").replace(/\s+/g, "").replace(/[$,]/g, function (c) { return c === "," ? "." : ""; }).replace(/(usd|dollar|долл\w*)/ig, "");
   var x = parseFloat(raw);
   if (!/^\d+(\.\d+)?$/.test(raw) || isNaN(x) || x < q.min || x > q.max) return { err: tf(T[l][usd ? "bad_usd" : "bad_int"], q) };
