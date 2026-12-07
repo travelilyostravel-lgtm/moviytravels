@@ -141,7 +141,7 @@ SIGHTS = {
     "tash_mustaqillik": ("tashkent", "tashkent"), "tash_applied": ("tashkent", "ceramics"),
     "sam_registan_night": ("samarkand", "registan"), "sam_meros": ("samarkand", "uz-fabrics"),
     # «Qishki O'zbekiston» (owner 06.12.2026)
-    "tash_magic": ("tashkent", "tashkent-sky"), "chim_deer": ("chimgan", "uz-snowpeaks"), "tash_beshqozon": ("tashkent", "plov"),
+    "tash_magic": ("tashkent", "tashkent-sky"), "tash_osh_lunch": ("tashkent", "plov"), "chim_deer": ("chimgan", "uz-snowpeaks"), "tash_beshqozon": ("tashkent", "plov"),
     "buk_magoki": ("bukhara", "bukhara"), "buk_bolohauz": ("bukhara", "mir-i-arab"), "buk_chashma": ("bukhara", "samanid"),
     "buk_chorminor": ("bukhara", "uz-poikalon"), "khu_bazaar": ("khujand", "uz-driedfruit"), "ist_mug": ("istaravshan", "tj-istaravshan"),
 }
@@ -506,12 +506,23 @@ _WINTER["notes"] = {0: "dn_arrival", 1: "dn_train_day"}
 _WINTER["pax_range"] = "2–16"
 _WINTER["actual"] = True         # 07.12.2026: home-page row «Aktual turlar» (bookable now), first on the page
 _CFG.insert(0, _WINTER)
+# «Amirsoy + Toshkent kombo turi» (owner 07.12.2026): 2 days / 1 night from Shymkent (Kazakhstan), every Saturday → Sunday evening.
+# Fixed group price (admin → Narxlar → 7: brutto 250 $, agent commission 10 %) and weekly departures (admin → Guruh turlari).
+_COMBO = T("tash_amirsoy_2", "UZ", "chimgan", "comfort", [
+   ("tashkent", [], ["tash_imam", "tash_chorsu", "tash_kukeldash", "tash_osh_lunch", "tash_icc", "tash_metro", "tash_timur", "tash_magic"], "L"),
+   (None, [["tashkent", "chimgan"]], ["chim_amirsoy", "chim_mount", "chim_deer", "chim_charvak"], "B")], bring=BRING_MOUNT, season="winter")
+_COMBO["inc"] = ["hotel", "shym_bus", "transport", "guide", "tickets", "water"]
+_COMBO["exc"] = ["cable_opt", "meals", "insurance", "tips", "photo"]
+_COMBO["notes"] = {0: "dn_shym_start", 1: "dn_shym_end"}
+_COMBO["pax_range"] = "1–15"
+_COMBO["actual"] = True
 for _t in _CFG: _t["cfg"] = True
 TOURS += _CFG
+TOURS.append(_COMBO)
 CFG_IDS = [t["id"] for t in _CFG]
 
 # User decision 2026-11-20: 6 tours per country (24 total), the best-selling formats.
-KEEP = START_IDS + CFG_IDS + ["classic", "express", "silkroad", "spiritual", "nature", "fergana",
+KEEP = START_IDS + CFG_IDS + ["tash_amirsoy_2", "classic", "express", "silkroad", "spiritual", "nature", "fergana",
         "kz_almaty", "kz_lakes", "kz_classic", "kz_turkistan", "kz_altynemel", "kz_astana",
         "kg_issykkul", "kg_songkul", "kg_lakes", "kg_alakul", "kg_tashrabat", "kg_south",
         "tj_fann", "tj_pamir", "tj_sevenlakes", "tj_uztj", "tj_ancient", "tj_alaudin", "ca_grand", "kg_classic"]
