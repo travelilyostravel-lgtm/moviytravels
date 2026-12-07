@@ -228,10 +228,15 @@ if(g("_x")>now||g("_later")>now)return;
 function hide(){{b.classList.remove("is-on");setTimeout(function(){{b.hidden=true}},350)}}
 b.addEventListener("click",function(e){{if(e.target.closest("[data-offer-x]")){{s("_x",now+30*864e5);hide()}}else if(e.target.closest("[data-offer-later]")){{s("_later",now+864e5);hide()}}else if(e.target.closest("[data-offer-go],.offer__img")){{s("_later",now+864e5)}}}});
 setTimeout(function(){{b.hidden=false;requestAnimationFrame(function(){{b.classList.add("is-on")}})}},2500);}})();</script>"""
-    _home = [x for x in TD.TOURS if x["id"] not in TD.HOME_HIDE]
+    import winter_i18n as _wi
+    # 07.12.2026 (owner): «Aktual turlar» — tours that can be booked right now, first on the home page; the rest stay where they were
+    _act = [x for x in TD.TOURS if x.get("actual")]
+    _home = [x for x in TD.TOURS if x["id"] not in TD.HOME_HIDE and not x.get("actual")]
     _b = [x for x in _home if x["id"] in TD.START_IDS]
     _s = [x for x in _home if x["id"] not in TD.START_IDS][:4]
-    mt_rows = (f'<div class="mt-head mt-head--b reveal"><span class="mt-head__k">01</span><div><h3>{e(MT["b_t"])}</h3><p>{e(MT["b_s"])}</p></div></div>'
+    _at, _as = _wi.ACT.get(lang, _wi.ACT["en"])
+    mt_rows = ((f'<div class="mt-head mt-head--a reveal"><span class="mt-head__k">❄</span><div><h3>{e(_at)}</h3><p>{e(_as)}</p></div></div>'
+                f'<div class="mt-grid mt-grid--a">' + "".join(mt_card(x, "s", i + 1) for i, x in enumerate(_act)) + '</div>') if _act else "") + (f'<div class="mt-head mt-head--b reveal"><span class="mt-head__k">01</span><div><h3>{e(MT["b_t"])}</h3><p>{e(MT["b_s"])}</p></div></div>'
                f'<div class="mt-grid">' + "".join(mt_card(x, "b", i + 1) for i, x in enumerate(_b)) + '</div>'
                f'<div class="mt-head mt-head--s reveal"><span class="mt-head__k">02</span><div><h3>{e(MT["s_t"])}</h3><p>{e(MT["s_s"])}</p></div></div>'
                f'<div class="mt-grid mt-grid--s">' + "".join(mt_card(x, "s", i + 1) for i, x in enumerate(_s)) + '</div>')

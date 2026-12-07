@@ -42,7 +42,9 @@
     var all = (cfg.vehicles || []).filter(function (v) { return v.active !== false; });
     var T = tid && cfg.tours && cfg.tours[tid];
     if (T && T.route) {
-      var rl = all.filter(function (v) { return routePrice(v, tid) !== null && num(v.seats, 0) >= pax && num(v.minPax, 1) <= pax
+      // T.guideSeat (07.12.2026, owner): one seat is always kept for the guide — travellers fit into seats − guideSeat
+      var gs = num(T.guideSeat, 0);
+      var rl = all.filter(function (v) { return routePrice(v, tid) !== null && num(v.seats, 0) - gs >= pax && num(v.minPax, 1) <= pax
         && !(v.kind === "car" && pax > num(T.carMax, 2)); });   // sedans / crossovers only for small parties (owner: up to 2)
       return rl.sort(function (a, b) { return routePrice(a, tid) - routePrice(b, tid); });
     }
@@ -62,9 +64,10 @@
     var T = cfg && cfg.tours && cfg.tours[tid];
     if (!T) return { ok: false, reason: "no_tour" };
     sel = sel || {};
-    var maxPax = num(T.maxPax, 17);
-    var pax = Math.max(1, Math.min(maxPax, Math.round(num(sel.pax, 2))));
-    var tier = String(sel.tier || "3"), rooms = (cfg.hotels || {})[tier];
+    var maxPax = num(T.maxPax, 17), minPax = num(T.minPax, 1);
+    var pax = Math.max(minPax, Math.min(maxPax, Math.round(num(sel.pax, 2))));
+    // T.tierFixed (07.12.2026, owner): a fixed-type tour — one hotel class only (e.g. "4"), no choice for the traveller
+    var tier = String(T.tierFixed || sel.tier || "3"), rooms = (cfg.hotels || {})[tier];
     if (!rooms) return { ok: false, reason: "no_tier" };
     var list = vehiclesFor(cfg, pax, tid);
     if (!list.length) return { ok: false, reason: "no_vehicle", pax: pax };

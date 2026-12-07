@@ -56,7 +56,7 @@
       var C = cfg(), q = TC.quote(C, tid, sel);
       if (!q.ok) { el.innerHTML = '<p class="cfg__note">—</p>'; return q; }
       sel.pax = q.pax; sel.vehicle = q.vehicle.id;
-      var maxPax = (C.tours[tid] || {}).maxPax || 17;
+      var maxPax = (C.tours[tid] || {}).maxPax || 17, minPax = (C.tours[tid] || {}).minPax || 1, fixT = (C.tours[tid] || {}).tierFixed;
       var cheapest = TC.quote(C, tid, Object.assign({}, sel, { vehicle: q.vehicles[0].id }));
       var veh = q.vehicles.map(function (v) {
         var vq = TC.quote(C, tid, Object.assign({}, sel, { vehicle: v.id })), d = vq.b2c - cheapest.b2c;
@@ -81,10 +81,11 @@
         (o.mode === "b2b" ? '<div class="cfg__b2b"><div><small>' + esc(t("cfg_b2b")) + '</small><strong>' + money(q.b2b) + '</strong><small>' + money(q.b2bTotal) + '</small></div><div><small>' + esc(t("cfg_comm")) + '</small><strong>' + money(q.comm) + '</strong><small>' + money(q.comm * q.pax) + '</small></div></div>' : '') +
         (o.actions || "") + '</div>';
       el.innerHTML = '<div class="cfg">' +
-        '<div class="cfg__blk"><h3>' + esc(t("cfg_pax")) + '<small>1–' + maxPax + '</small></h3><div class="cfg__row"><div class="cfg__step"><button type="button" data-pax="-1" aria-label="−">−</button><b>' + q.pax + '</b><button type="button" data-pax="1" aria-label="+">+</button></div></div>' +
+        '<div class="cfg__blk"><h3>' + esc(t("cfg_pax")) + '<small>' + minPax + '–' + maxPax + '</small></h3><div class="cfg__row"><div class="cfg__step"><button type="button" data-pax="-1" aria-label="−">−</button><b>' + q.pax + '</b><button type="button" data-pax="1" aria-label="+">+</button></div></div>' +
           (q.pax >= maxPax ? '<p class="cfg__note">' + esc(tt("cfg_max", { n: maxPax })) + '</p>' : '') + '</div>' +
         '<div class="cfg__blk"><h3>' + esc(t("cfg_vehicle")) + ((C.tours[tid] || {}).route ? '' : '<small>' + esc(catLabel(q.cat)) + '</small>') + '</h3><div class="cfg__veh">' + veh + '</div></div>' +
-        '<div class="cfg__blk"><h3>' + esc(t("cfg_hotel")) + '</h3><div class="cfg__tiers">' + tiers + '</div><p class="cfg__note">' + esc(t("cfg_hotel_soon")) + '</p></div>' +
+        (fixT ? '<div class="cfg__blk"><h3>' + esc(t("cfg_hotel")) + '</h3><div class="cfg__tiers"><button type="button" class="cfg__t is-on" disabled><b>' + esc(fixT) + '★</b></button></div></div>'
+              : '<div class="cfg__blk"><h3>' + esc(t("cfg_hotel")) + '</h3><div class="cfg__tiers">' + tiers + '</div><p class="cfg__note">' + esc(t("cfg_hotel_soon")) + '</p></div>') +
         '<div class="cfg__blk"><h3>' + esc(t("cfg_guide")) + '</h3><label>' + esc(t("cfg_guide_lang")) + '<select data-lang>' + lopts + '</select></label></div>' +
         '<div class="cfg__blk"><label class="cfg__tgl"><input type="checkbox" data-single' + (q.single ? " checked" : "") + (q.pax === 1 ? " disabled" : "") + '> ' + esc(t("cfg_single")) + ' <small class="cfg__note" style="margin:0">' + esc(tt("cfg_single_add", { n: q.singleAdd.toLocaleString("en") })) + '</small></label>' +
           (q.pax === 1 ? '<p class="cfg__note">' + esc(t("cfg_single_auto")) + '</p>' : '') + '</div>' +
@@ -94,8 +95,9 @@
     }
     el.addEventListener("click", function (e) {
       var b = e.target.closest("[data-pax],[data-veh],[data-tier]"); if (!b || !el.contains(b)) return;
-      var maxPax = (cfg().tours[tid] || {}).maxPax || 17;
-      if (b.hasAttribute("data-pax")) { var np = Math.max(1, Math.min(maxPax, sel.pax + +b.getAttribute("data-pax"))); if (!(cfg().tours[tid] || {}).route && TC.catFor(cfg(), np) !== TC.catFor(cfg(), sel.pax)) sel.vehicle = ""; sel.pax = np; }
+      var TT = cfg().tours[tid] || {}, maxPax = TT.maxPax || 17, minPax = TT.minPax || 1;
+      // route tours (07.12.2026): the car follows the group size — any change of travellers picks the fitting car again
+      if (b.hasAttribute("data-pax")) { var np = Math.max(minPax, Math.min(maxPax, sel.pax + +b.getAttribute("data-pax"))); if (TT.route || TC.catFor(cfg(), np) !== TC.catFor(cfg(), sel.pax)) sel.vehicle = ""; sel.pax = np; }
       else if (b.hasAttribute("data-veh")) { if (e.target.closest(".cfg__ph") && e.target.tagName === "IMG" && b.classList.contains("is-on")) return; sel.vehicle = b.getAttribute("data-veh"); }
       else sel.tier = b.getAttribute("data-tier");
       render();

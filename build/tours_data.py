@@ -493,15 +493,18 @@ _CFG[0]["notes"] = {0: "dn_arrival", 2: "dn_train_am", 5: "dn_train_pm", 6: "dn_
 # paid by us), farewell plov at Besh Qozon as our treat. Mercedes Vito for the whole trip (sedan / crossover for 1–2 travellers);
 # each vehicle has ONE price for the whole route (transport partners enter it) — see assets/js/tourcfg-costs.js.
 _WINTER = T("winter_tash_5", "UZ", "uz-snowpeaks", "comfort", [
-   ("tashkent", [], ["tash_magic"], "D"),
-   ("tashkent", [["tashkent", "samarkand"], ["samarkand", "tashkent"]], ["sam_registan", "sam_gurmir", "sam_shahizinda", "sam_bibi", "sam_siyob"], "B,L,D"),
-   ("tashkent", [["tashkent", "chimgan"], ["chimgan", "tashkent"]], ["chim_amirsoy", "chim_deer", "chim_charvak", "chim_mount"], "B,L,D"),
-   ("tashkent", [], ["tash_imam", "tash_icc", "tash_chorsu", "tash_metro", "tash_timur", "tash_mustaqillik"], "B,L,D"),
-   (None, [], ["tash_beshqozon"], "B,L")], bring=BRING_MOUNT, season="winter")
-_WINTER["inc"] = ["hotel", "transfers", "transport", "guide_escort", "train", "tickets", "meals_vip", "water"]
-_WINTER["exc"] = ["intl_flights", "visa", "insurance", "tips", "photo"]
-_WINTER["notes"] = {0: "dn_arrival", 1: "dn_train_day", 4: "dn_farewell"}
-_WINTER["offer"] = True          # home-page offer pop-up + first card of the «popular» row
+   ("tashkent", [], ["tash_magic"], ""),
+   ("tashkent", [["tashkent", "samarkand"], ["samarkand", "tashkent"]], ["sam_registan", "sam_gurmir", "sam_shahizinda", "sam_bibi", "sam_siyob"], "B"),
+   ("tashkent", [["tashkent", "chimgan"], ["chimgan", "tashkent"]], ["chim_amirsoy", "chim_deer", "chim_charvak", "chim_mount"], "B"),
+   ("tashkent", [], ["tash_imam", "tash_icc", "tash_chorsu", "tash_metro", "tash_timur", "tash_mustaqillik"], "B"),
+   (None, [], [], "B")], bring=BRING_MOUNT, season="winter")
+# 07.12.2026 (founder): price was too high — meals removed (breakfast at the hotel only, no farewell plov), hotel fixed at 4★,
+# price by group size 2–16 (one seat in the car always kept for the guide), guide and entrance fees only on the city days.
+_WINTER["inc"] = ["hotel", "transfers", "transport", "guide", "train", "tickets", "water"]
+_WINTER["exc"] = ["intl_flights", "visa", "insurance", "meals", "tips", "photo"]
+_WINTER["notes"] = {0: "dn_arrival", 1: "dn_train_day"}
+_WINTER["offer"] = True          # home-page offer pop-up
+_WINTER["actual"] = True         # 07.12.2026: home-page row «Aktual turlar» (bookable now), first on the page
 _CFG.insert(0, _WINTER)
 for _t in _CFG: _t["cfg"] = True
 TOURS += _CFG

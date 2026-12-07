@@ -1328,6 +1328,9 @@ html[lang="ar"] .mtours .section-head h2,html[lang="zh"] .mtours .section-head h
 .mt-head h3{font-family:var(--font-head);font-size:22px;color:var(--navy);margin-bottom:4px}
 .mt-head p{color:var(--muted);font-size:15.5px;max-width:720px}
 .mt-head--s .mt-head__k{-webkit-text-stroke-color:var(--navy)}
+/* 07.12.2026: «Aktual turlar» — bookable now, first row on the home page */
+.mt-head--a .mt-head__k{color:var(--gold-dark);-webkit-text-stroke:0;font-size:44px}
+.mt-grid--a{grid-template-columns:repeat(auto-fill,minmax(260px,320px))}
 .mt-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
 .mt{position:relative;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:#fff;
   box-shadow:0 1px 0 rgba(18,53,91,.06),0 18px 40px -22px rgba(12,36,65,.35);transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s;isolation:isolate}

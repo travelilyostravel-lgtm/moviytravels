@@ -17,7 +17,7 @@ window.MN_TOURCFG_COSTS0 = {
     { id: "w_sedan", name: "Sedan", variant: "", cat: "small", kind: "car", year: "", seats: 3, ac: true, tv: false, wifi: false, day: 0, active: true, photos: [], route: { winter_tash_5: 280 } },
     { id: "w_cross", name: "Crossover (SUV)", variant: "", cat: "small", kind: "car", year: "", seats: 3, ac: true, tv: false, wifi: false, day: 0, active: true, photos: [], route: { winter_tash_5: 330 } },
     { id: "w_vito", name: "Mercedes Vito", variant: "", cat: "small", year: "", seats: 7, ac: true, tv: false, wifi: false, day: 0, active: true, photos: [], route: { winter_tash_5: 450 } },
-    { id: "w_sprinter", name: "Mercedes Sprinter", variant: "", cat: "sprinter", year: "", seats: 17, minPax: 8, ac: true, tv: false, wifi: false, day: 0, active: true, photos: [], route: { winter_tash_5: 650 } }
+    { id: "w_sprinter", name: "Mercedes Sprinter", variant: "", cat: "sprinter", year: "", seats: 17, minPax: 7, ac: true, tv: false, wifi: false, day: 0, active: true, photos: [], route: { winter_tash_5: 650 } }
   ],
   guide: { fee: 100, meals: 30, room: 50 },
   langs: { en: 0, ru: 0 },
@@ -30,16 +30,19 @@ window.MN_TOURCFG_COSTS0 = {
       entries: 97, dinner: 20, reserves: [50, 50], maxPax: 17
     },
     // «Qishki O'zbekiston» 5 days / 4 nights, all nights in Tashkent (Samarkand and the mountains are day trips).
-    // VIP all inclusive: breakfast at the hotel, 8 more meals paid by us at 20 $ each (incl. the farewell plov at Besh Qozon) → dinner 160.
-    // Entries (TAXMIN): Samarkand sights ~20, Centre of Islamic Civilization ~26, Amirsoy gondolas ~16, deer farm ~5.
-    // groupCosts: local car in Samarkand on the train day (TAXMIN) — 60 $ up to 6 people, 120 $ for 7–17.
+    // 07.12.2026 (owner): price too high → no meals (breakfast at the hotel only), fixed 4★ hotel, groups of 2–16 with one car seat
+    // always kept for the guide (guideSeat), guide and entrance fees only on the city days (Samarkand + Tashkent = 2 guide days).
+    // Entries for foreigners (2026, ~12 000 so'm = 1 $): Amirsoy gondola, both sections 225 000 (weekdays) – 255 000 (weekend) → 21;
+    // Samarkand: Registan 100 000 + Gur-Emir 75 000 + Shah-i-Zinda 80 000 + Bibi-Khanym 75 000 → 27; Centre of Islamic
+    // Civilization ~310 000 → 26; Tashkent small sights ~1 → 75 $.
+    // groupCosts: local car in Samarkand on the train day (TAXMIN) — 60 $ up to 6 people, 120 $ for 7–16.
     winter_tash_5: {
       nights: { tashkent: 4 },
-      route: true, defVeh: "w_vito", carMax: 2,
-      vehDays: 5, feeDays: 5, mealDays: 5, roomNights: 0,
+      route: true, defVeh: "w_vito", carMax: 2, tierFixed: "4", minPax: 2, guideSeat: 1,
+      vehDays: 5, feeDays: 2, mealDays: 2, roomNights: 0,
       trains: ["tashkent>samarkand", "samarkand>tashkent"],
       groupCosts: [[6, 60], [17, 120]],
-      entries: 70, dinner: 160, reserves: [50, 50], maxPax: 17
+      entries: 75, dinner: 0, reserves: [50, 50], maxPax: 16
     }
   }
 };
