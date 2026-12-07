@@ -503,7 +503,7 @@ _WINTER = T("winter_tash_5", "UZ", "uz-snowpeaks", "comfort", [
 _WINTER["inc"] = ["hotel", "transfers", "transport", "guide", "train", "tickets", "water"]
 _WINTER["exc"] = ["intl_flights", "visa", "insurance", "meals", "tips", "photo"]
 _WINTER["notes"] = {0: "dn_arrival", 1: "dn_train_day"}
-_WINTER["offer"] = True          # home-page offer pop-up
+_WINTER["pax_range"] = "2–16"
 _WINTER["actual"] = True         # 07.12.2026: home-page row «Aktual turlar» (bookable now), first on the page
 _CFG.insert(0, _WINTER)
 for _t in _CFG: _t["cfg"] = True

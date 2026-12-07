@@ -235,11 +235,27 @@ setTimeout(function(){{b.hidden=false;requestAnimationFrame(function(){{b.classL
     _b = [x for x in _home if x["id"] in TD.START_IDS]
     _s = [x for x in _home if x["id"] not in TD.START_IDS][:4]
     _at, _as = _wi.ACT.get(lang, _wi.ACT["en"])
-    mt_rows = ((f'<div class="mt-head mt-head--a reveal"><span class="mt-head__k">❄</span><div><h3>{e(_at)}</h3><p>{e(_as)}</p></div></div>'
-                f'<div class="mt-grid mt-grid--a">' + "".join(mt_card(x, "s", i + 1) for i, x in enumerate(_act)) + '</div>') if _act else "") + (f'<div class="mt-head mt-head--b reveal"><span class="mt-head__k">01</span><div><h3>{e(MT["b_t"])}</h3><p>{e(MT["b_s"])}</p></div></div>'
+    mt_rows = (f'<div class="mt-head mt-head--b reveal"><span class="mt-head__k">01</span><div><h3>{e(MT["b_t"])}</h3><p>{e(MT["b_s"])}</p></div></div>'
                f'<div class="mt-grid">' + "".join(mt_card(x, "b", i + 1) for i, x in enumerate(_b)) + '</div>'
                f'<div class="mt-head mt-head--s reveal"><span class="mt-head__k">02</span><div><h3>{e(MT["s_t"])}</h3><p>{e(MT["s_s"])}</p></div></div>'
                f'<div class="mt-grid mt-grid--s">' + "".join(mt_card(x, "s", i + 1) for i, x in enumerate(_s)) + '</div>')
+    # 07.12.2026 (owner): «Aktual turlar» — tours bookable right now, shown compactly on the FIRST screen (hero, right side;
+    # on phones a slim swipe row under the buttons). Small on purpose: it must not cover the hero picture.
+    def _hero_act():
+        if not _act: return ""
+        items = ""
+        for x in _act:
+            img = x["cover"]; folder = "" if img in MAIN_IMG else "p/"
+            nd = len(x["days"]); dur = MT["d1"] if nd == 1 else MT["dn"].format(n=nd)
+            if lang == "ru" and nd > 4: dur = f"{nd} дней"
+            cf = x.get("pax_range") or ""
+            items += (f'<a class="hact__i" href="tours/{x["id"]}.html"><img src="{A}img/{folder}{img}.webp" alt="" loading="eager" width="88" height="88">'
+                      f'<span class="hact__t"><b>{e(L["tours"][x["id"]][0])}</b><small>{e(dur)}{(" · 👥 " + cf) if cf else ""}</small>'
+                      f'<span class="hact__p">{e(U["from"])} <strong data-from="{x["id"]}">…</strong> <small>{e(t["pp"])}</small></span></span>'
+                      f'<i class="hact__go" aria-hidden="true">→</i></a>')
+        return (f'<div class="hact" aria-label="{e(_at)}"><div class="hact__h"><span aria-hidden="true">❄</span><b>{e(_at)}</b><small>{e(_as)}</small></div>'
+                f'<div class="hact__list">{items}</div></div>')
+    hero_act = _hero_act()
     OPEN = ["UZ"]  # default; admin can open more (Narxlar → "Narxi ochiq davlatlar"), applied in the browser
     def lk(c): return c.upper() not in OPEN
     soon = f'<span class="lock-tag">🔒 {e(U["lock_badge"])}</span>'
@@ -338,7 +354,7 @@ setTimeout(function(){{b.hidden=false;requestAnimationFrame(function(){{b.classL
         <div class="chips">{chips}</div>
         <div class="hcount" id="hcount" hidden>{"".join(f'<span class="hcount__i hcount__i--{k}"{(" ") }>{"<i class=\"hcount__dot\" aria-hidden=\"true\"></i>" if k == "o" else ""}<b data-hc="{k}">0</b> <small>{e(lbl)}</small></span>' for k, lbl in zip("vuo", HC.get(lang, HC["en"])))}</div>
       </div>
-      <aside class="hero__slot" id="hero-slot" aria-hidden="true"></aside>  <!-- 2026-11-28: weather removed; place kept for a future block -->
+      <aside class="hero__slot" id="hero-slot">{hero_act}</aside>  <!-- 07.12.2026: «Aktual turlar» (owner) -->
     </div>
     <span class="hero__scroll" aria-hidden="true"></span>
   </section>
