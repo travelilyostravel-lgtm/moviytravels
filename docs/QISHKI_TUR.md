@@ -37,3 +37,37 @@
 
 ## Fayllar
 `build/tours_data.py` (_WINTER), `build/winter_i18n.py` (30 tildagi matnlar), `build/build.py` (taklif oynasi, lenta), `assets/css/site.css` (.offer), `assets/js/tourcfg.js` (marshrut narxi, guruh xarajati, bazadagi mehmonxona), `assets/js/tourcfg-costs.js` (netto boshlang'ich raqamlar), `assets/js/admin-tourcfg.js` (hamkorlardan olish), `assets/js/partner-join.js`, `assets/js/partner.js`, `assets/js/admin-partner-units.js`, `api/_reg.js`, `supabase/route_prices.sql`.
+
+## 07.12.2026 — narx pasaytirildi (asoschi qarori)
+
+- **Ovqat olib tashlandi.** Faqat mehmonxonadagi nonushta qoldi. Tushlik, kechki ovqat va Besh Qozon oshi endi narxga kirmaydi («Narxga kirmaydi» bo'limida).
+- **Mehmonxona o'zgarmas — 4★.** Sayyoh mehmonxona toifasini tanlamaydi.
+- **Guruh 2 dan 16 kishigacha.** Sayyoh yoki agent odam sonini o'zgartiradi, narx shunga qarab qayta hisoblanadi.
+- **Mashina odam soniga qarab o'zi tanlanadi.** Mashinada har doim **bitta joy gid uchun** qoldiriladi:
+  - Sedan va krossover — 2 kishigacha;
+  - Vito (7 o'rin) — 6 kishigacha;
+  - Sprinter (17 o'rin) — 7 dan 16 kishigacha.
+- **Gid va kirish chiptalari faqat shahar kunlarida.** Gid Samarqand va Toshkent kunlarida ishlaydi, ya'ni 2 kun.
+- **Kirish chiptalari, 75 $** (chet elliklar uchun, 2026; 1 $ ≈ 12 000 so'm):
+  - Amirsoy kanat yo'li, ikkala bo'lagi: 225 000 so'm ish kunlari, 255 000 so'm dam olish kunlari → 21 $;
+  - Samarqand: Registon 100 000 + Go'ri Amir 75 000 + Shohi Zinda 80 000 + Bibixonim 75 000 so'm → 27 $;
+  - Islom sivilizatsiyasi markazi, taxminan 310 000 so'm → 26 $;
+  - Toshkentdagi mayda kirishlar → 1 $.
+- **Yangi narxlar** (bir kishiga; standart mashina — Vito, 7 kishidan boshlab Sprinter):
+
+| Kishi | Narx |
+|---|---|
+| 2 | 1 145 $ (sedan tanlansa 1 035 $) |
+| 3 | 960 $ |
+| 4 | 865 $ |
+| 5 | 805 $ |
+| 6 | 770 $ |
+| 7 | 790 $ |
+| 8 | 765 $ |
+| 10 | 730 $ |
+| 12 | 705 $ |
+| 16 | 675 $ |
+
+- **Bosh sahifa.** Tur yangi «Aktual turlar» qatorida, eng birinchi turadi. Bu qatorda hozir bron qilsa bo'ladigan turlar ko'rsatiladi. Qolgan turlar o'z joyida qoldi.
+- **Bazaga yozilgan o'zgarishlar:** `price_config` jadvalida `costs` (netto) va `public` (sayt narxlari, × 1,30) yangilandi; Sprinter uchun `minPax` 7 qilindi.
+- **Kodga qo'shilgan yangi turi sozlamalari:** `tierFixed` (o'zgarmas toifa), `minPax`, `guideSeat` (gid o'rni).
