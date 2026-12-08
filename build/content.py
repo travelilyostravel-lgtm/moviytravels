@@ -6,7 +6,7 @@ Matnni o'zgartirish uchun shu faylni tahrirlang, keyin:  python3 build/build.py
 # ---------------------------------------------------------------- SOZLAMALAR
 CONFIG = {
     # !!! WhatsApp raqamini xalqaro formatda, faqat raqamlar bilan yozing (masalan 998901234567)
-    "whatsapp": "998999804214",   # standart: Safina (ingliz tili). Tilga qarab MANAGERS dan olinadi (02.12.2026)
+    "whatsapp": "998940733370",   # standart: Safina (ingliz tili); WhatsApp 08.12.2026 dan +998 94 073 33 70. Tilga qarab MANAGERS dan olinadi (02.12.2026)
     # Telefon (ko'rinadigan ko'rinishda) va menejer ismi
     "phone": "+998 99 980 42 14",
     "manager": "Safina Qozoqboyeva",
@@ -61,9 +61,9 @@ EXPERIENCES = ["plov", "chorsu", "ceramics", "train", "tea", "camels"]
 LANGS = ["en", "ru", "uz", "tr", "ar", "de", "sv", "zh", "hi", "ko"]
 
 # ---------------------------------------------------------------- MENEJERLAR (02.12.2026)
-# Ingliz tilidagi menejer — Safina; rus tilidagi menejer — Maftuna Artikova. WhatsApp va telefon bir raqamda.
+# Ingliz tilidagi menejer — Safina (WhatsApp 08.12.2026 dan 998940733370, telefon o'sha-o'sha); rus tilidagi menejer — Maftuna Artikova.
 MANAGERS = {
-    "en": {"manager": "Safina Qozoqboyeva", "whatsapp": "998999804214", "phone": "+998 99 980 42 14", "telegram": "moviy_safina", "mlang": "English", "flag": "🇬🇧"},
+    "en": {"manager": "Safina Qozoqboyeva", "whatsapp": "998940733370", "phone": "+998 99 980 42 14", "telegram": "moviy_safina", "mlang": "English", "flag": "🇬🇧"},
     "ru": {"manager": "Maftuna Artikova", "whatsapp": "998776394214", "phone": "+998 77 639 42 14", "telegram": "moviy_maftuna", "mlang": "Русский", "flag": "🇷🇺"},
 }
 # Sayt shu tillarda ochilsa, asosiy tugmalar rus tilidagi menejerga boradi; qolgan tillarda — ingliz tilidagi menejerga
