@@ -278,3 +278,4 @@ UI.update({'dn_arrival': 'الاستقبال في مطار طشقند والنق
 UI.update({'cfg_tg_copied': 'تم نسخ النص — الصقه في محادثة تيليغرام.'})
 import winter_i18n as _w; _w.merge_l10n('ar', globals())   # «Qishki O'zbekiston» (06.12.2026)
 import combo_i18n as _c; _c.merge_l10n('ar', globals())   # «Amirsoy + Toshkent kombo» (07.12.2026)
+import winter_v1_i18n as _w1; _w1.merge_l10n('ar', globals())   # Qishki O'zbekiston 1-variant (08.12.2026)

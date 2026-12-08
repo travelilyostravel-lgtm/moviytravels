@@ -493,17 +493,18 @@ _CFG[0]["notes"] = {0: "dn_arrival", 2: "dn_train_am", 5: "dn_train_pm", 6: "dn_
 # paid by us), farewell plov at Besh Qozon as our treat. Mercedes Vito for the whole trip (sedan / crossover for 1–2 travellers);
 # each vehicle has ONE price for the whole route (transport partners enter it) — see assets/js/tourcfg-costs.js.
 _WINTER = T("winter_tash_5", "UZ", "uz-snowpeaks", "comfort", [
-   ("tashkent", [], ["tash_magic"], ""),
-   ("tashkent", [["tashkent", "samarkand"], ["samarkand", "tashkent"]], ["sam_registan", "sam_gurmir", "sam_shahizinda", "sam_bibi", "sam_siyob"], "B"),
-   ("tashkent", [["tashkent", "chimgan"], ["chimgan", "tashkent"]], ["chim_amirsoy", "chim_deer", "chim_charvak", "chim_mount"], "B"),
-   ("tashkent", [], ["tash_imam", "tash_icc", "tash_chorsu", "tash_metro", "tash_timur", "tash_mustaqillik"], "B"),
-   (None, [], [], "B")], bring=BRING_MOUNT, season="winter")
-# 07.12.2026 (founder): price was too high — meals removed (breakfast at the hotel only, no farewell plov), hotel fixed at 4★,
-# price by group size 2–16 (one seat in the car always kept for the guide), guide and entrance fees only on the city days.
+   ("samarkand", [], ["sam_imambukhari", "sam_registan_night"], ""),
+   ("tashkent", [["samarkand", "tashkent"]], ["sam_gurmir", "sam_shahizinda", "sam_bibi", "sam_siyob"], "B"),
+   ("tashkent", [], ["tash_imam", "tash_icc", "tash_chorsu", "tash_metro", "tash_city", "tash_magic"], "B"),
+   ("chimgan", [["tashkent", "chimgan"]], ["chim_amirsoy", "chim_mount"], "B"),
+   (None, [["chimgan", "tashkent"]], [], "B")], bring=BRING_MOUNT, season="winter")
+# 08.12.2026 (founder) — 1-variant replaces the all-in-Tashkent program: arrive in Samarkand (1 night, 4★), Afrosiyob to Tashkent
+# (2 nights, 4★), a night in an Amirsoy chalet, then the Tashkent airport. Price for 1–16 travellers from the partner base
+# (cars, guides), English or Arabic guide — see assets/js/tourcfg-costs.js winter_tash_5 and docs/QISHKI_TUR.md.
 _WINTER["inc"] = ["hotel", "transfers", "transport", "guide", "train", "tickets", "water"]
 _WINTER["exc"] = ["intl_flights", "visa", "insurance", "meals", "tips", "photo"]
-_WINTER["notes"] = {0: "dn_arrival", 1: "dn_train_day"}
-_WINTER["pax_range"] = "2–16"
+_WINTER["notes"] = {0: "dn_sam_arrival", 1: "dn_train_sam_tash", 4: "dn_airport"}
+_WINTER["pax_range"] = "1–16"
 _WINTER["actual"] = True         # 07.12.2026: home-page row «Aktual turlar» (bookable now), first on the page
 _CFG.insert(0, _WINTER)
 # «Amirsoy + Toshkent kombo turi» (owner 07.12.2026): 2 days / 1 night from Shymkent (Kazakhstan), every Saturday → Sunday evening.

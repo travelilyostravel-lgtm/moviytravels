@@ -278,3 +278,4 @@ UI.update({'dn_arrival': '타슈켄트 공항 미팅 후 호텔로 이동', 'dn_
 UI.update({'cfg_tg_copied': '텍스트가 복사되었습니다 — 텔레그램 채팅에 붙여넣으세요.'})
 import winter_i18n as _w; _w.merge_l10n('ko', globals())   # «Qishki O'zbekiston» (06.12.2026)
 import combo_i18n as _c; _c.merge_l10n('ko', globals())   # «Amirsoy + Toshkent kombo» (07.12.2026)
+import winter_v1_i18n as _w1; _w1.merge_l10n('ko', globals())   # Qishki O'zbekiston 1-variant (08.12.2026)

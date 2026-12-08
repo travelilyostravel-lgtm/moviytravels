@@ -311,3 +311,4 @@ UI.update({'dn_arrival': 'Meeting at Tashkent airport and transfer to the hotel'
 UI.update({'cfg_tg_copied': 'The text is copied — paste it into the Telegram chat.'})
 import winter_i18n as _w; _w.merge_l10n('en', globals())   # «Qishki O'zbekiston» (06.12.2026)
 import combo_i18n as _c; _c.merge_l10n('en', globals())   # «Amirsoy + Toshkent kombo» (07.12.2026)
+import winter_v1_i18n as _w1; _w1.merge_l10n('en', globals())   # Qishki O'zbekiston 1-variant (08.12.2026)

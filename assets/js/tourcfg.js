@@ -77,8 +77,12 @@
 
     var hotelRoom = 0;   // cost of one room for the whole trip
     var hb = (T.hotelBase || {})[tier] || {};   // hotels from the partner base (admin merges the cheapest approved room per city/stars)
-    Object.keys(T.nights || {}).forEach(function (c) { hotelRoom += num(hb[c] !== undefined ? hb[c] : rooms[c], 0) * num(T.nights[c], 0); });
+    // T.hotelRates (08.12.2026, owner): this tour's own room price per city (double room, per night) — wins over the base
+    var hr = T.hotelRates || {};
+    Object.keys(T.nights || {}).forEach(function (c) { hotelRoom += num(hr[c] !== undefined ? hr[c] : hb[c] !== undefined ? hb[c] : rooms[c], 0) * num(T.nights[c], 0); });
     var hotelTwin = hotelRoom / 2, hotel = single ? hotelRoom : hotelTwin;
+    // T.lodges (08.12.2026): whole units for the group, e.g. an Amirsoy chalet for up to 4 — [{ price, cap, nights }]
+    (T.lodges || []).forEach(function (L) { hotel += Math.ceil(pax / Math.max(1, num(L.cap, 4))) * num(L.price, 0) * num(L.nights, 1) / pax; });
     var trains = 0;
     (T.trains || []).forEach(function (key) { trains += num((cfg.trains || {})[key], 0); });
     var rp = T.route ? routePrice(veh, tid) : null;
@@ -88,8 +92,10 @@
     var gc = 0; (T.groupCosts || []).some(function (r) { if (pax <= num(r[0], 0)) { gc = num(r[1], 0); return true; } return false; });
     transport += gc / pax;
     var G = cfg.guide || {}, lx = langExtra(cfg, sel.lang);
-    var guideTotal = num(G.fee, 0) * num(T.feeDays, 0) + num(G.meals, 0) * num(T.mealDays, 0) + num(G.room, 0) * num(T.roomNights, 0)
-      + trains + lx * num(T.feeDays, 0);
+    // T.guideFee (08.12.2026): local guides from the partner base for this tour; T.guideTrain === false — the guide does not ride the train
+    var gFee = T.guideFee !== undefined ? num(T.guideFee, 0) : num(G.fee, 0);
+    var guideTotal = gFee * num(T.feeDays, 0) + num(G.meals, 0) * num(T.mealDays, 0) + num(G.room, 0) * num(T.roomNights, 0)
+      + (T.guideTrain === false ? 0 : trains) + lx * num(T.feeDays, 0);
     var guide = guideTotal / pax;
     var reserves = (T.reserves || []).reduce(function (s, x) { return s + num(x, 0); }, 0);
     var raw = hotel + transport + guide + trains + num(T.entries, 0) + num(T.dinner, 0) + reserves;
@@ -139,6 +145,9 @@
     Object.keys(c.tours || {}).forEach(function (tid) {
       var T = clone(c.tours[tid]); T.entries = m(T.entries); T.dinner = m(T.dinner); T.reserves = (T.reserves || []).map(m);
       if (T.groupCosts) T.groupCosts = T.groupCosts.map(function (r) { return [r[0], m(r[1])]; });
+      if (T.guideFee !== undefined) T.guideFee = m(T.guideFee);
+      if (T.hotelRates) Object.keys(T.hotelRates).forEach(function (city) { T.hotelRates[city] = m(T.hotelRates[city]); });
+      if (T.lodges) T.lodges = T.lodges.map(function (L) { var x = clone(L); x.price = m(L.price); return x; });
       if (T.hotelBase) Object.keys(T.hotelBase).forEach(function (t) { Object.keys(T.hotelBase[t]).forEach(function (city) { T.hotelBase[t][city] = m(T.hotelBase[t][city]); }); });
       delete T.hotelBaseNames; pub.tours[tid] = T;
     });

@@ -278,3 +278,4 @@ UI.update({'dn_arrival': '塔什干机场接机并送往酒店', 'dn_train_am': 
 UI.update({'cfg_tg_copied': '文字已复制——请粘贴到 Telegram 聊天中。'})
 import winter_i18n as _w; _w.merge_l10n('zh', globals())   # «Qishki O'zbekiston» (06.12.2026)
 import combo_i18n as _c; _c.merge_l10n('zh', globals())   # «Amirsoy + Toshkent kombo» (07.12.2026)
+import winter_v1_i18n as _w1; _w1.merge_l10n('zh', globals())   # Qishki O'zbekiston 1-variant (08.12.2026)

@@ -93,6 +93,10 @@
       '<label>Gid ovqati kunlari ' + inp("tours." + tourSel + ".mealDays", T.mealDays, 60) + '</label>' +
       '<label>Gid xonasi kechalari ' + inp("tours." + tourSel + ".roomNights", T.roomNights, 60) + '</label>' +
       '<label>Kirish chiptalari (1 kishi) ' + inp("tours." + tourSel + ".entries", T.entries, 70) + '</label>' +
+      // 08.12.2026: per-tour guide day rate, own hotel room prices and whole units (chalet) — only shown when the tour has them
+      (T.guideFee !== undefined ? '<label>Gid kunlik haqi (shu tur), $ ' + inp("tours." + tourSel + ".guideFee", T.guideFee, 70) + '</label>' : '') +
+      Object.keys(T.hotelRates || {}).map(function (x) { return '<label>Mehmonxona ' + esc(CITY[x] || x) + ', 2 kishilik xona / kecha $ ' + inp("tours." + tourSel + ".hotelRates." + x, T.hotelRates[x], 70) + '</label>'; }).join("") +
+      (T.lodges || []).map(function (L, li) { return '<label>Shale, 1 kecha $ ' + inp("tours." + tourSel + ".lodges." + li + ".price", L.price, 70) + '</label><label>Shalega necha kishi ' + inp("tours." + tourSel + ".lodges." + li + ".cap", L.cap, 50) + '</label>'; }).join("") +
       '<label>' + (T.route ? 'Ovqatlar, butun safar (1 kishi)' : 'Kutib olish kechki ovqati (1 kishi)') + ' ' + inp("tours." + tourSel + ".dinner", T.dinner, 70) + '</label>' +
       (T.groupCosts ? T.groupCosts.map(function (r, gi) { return '<label>Guruh xarajati (Samarqanddagi mashina), ' + (gi ? (T.groupCosts[gi - 1][0] + 1) : 1) + '–' + r[0] + ' kishi ' + inp("tours." + tourSel + ".groupCosts." + gi + ".1", r[1], 70) + '</label>'; }).join("") : '') +
       '<label>Zaxira 1 (1 kishi) ' + inp("tours." + tourSel + ".reserves.0", (T.reserves || [])[0], 70) + '</label>' +

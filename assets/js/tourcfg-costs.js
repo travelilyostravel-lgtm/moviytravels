@@ -12,12 +12,14 @@ window.MN_TOURCFG_COSTS0 = {
     { id: "sprinter_new", name: "Mercedes Sprinter", variant: "new", cat: "sprinter", year: "", seats: 17, ac: false, tv: false, wifi: false, day: 150, active: true, photos: [] },
     { id: "sprinter_std", name: "Mercedes Sprinter", variant: "standard", cat: "sprinter", year: "", seats: 17, ac: false, tv: false, wifi: false, day: 150, active: true, photos: [] },
     { id: "sprinter_eco", name: "Mercedes Sprinter", variant: "economy", cat: "sprinter", year: "", seats: 17, ac: false, tv: false, wifi: false, day: 150, active: true, photos: [] },
-    // «Qishki O'zbekiston» (owner 06.12.2026): one price per vehicle for the WHOLE route (route.winter_tash_5, netto, TAXMIN until
-    // transport partners enter theirs). Vito for the whole trip; a sedan or crossover may be chosen by 1–2 travellers.
-    { id: "w_sedan", name: "Sedan", variant: "", cat: "small", kind: "car", year: "", seats: 3, ac: true, tv: false, wifi: false, day: 0, active: true, photos: [], route: { winter_tash_5: 280 } },
+    // «Qishki O'zbekiston» 1-variant (owner 08.12.2026): one netto price per vehicle for the WHOLE route (route.winter_tash_5),
+    // from the transport partner base: Samarkand 2 days + Tashkent station transfer + Tashkent 3 days (city, Amirsoy, airport).
+    //   sedan — Chevrolet Cobalt 50 $/day, transfer 20 $ → 270 · minivan 8 seats — Samarkand JAC M3 70 $/day, Tashkent Hyundai
+    //   Staria 100 $/day, transfer 30 $ → 470 · Mercedes Sprinter — 150 $/day, transfer ~60 $ (no partner yet) → 810.
+    { id: "w_sedan", name: "Sedan", variant: "", cat: "small", kind: "car", year: "", seats: 3, ac: true, tv: false, wifi: false, day: 0, active: true, photos: [], route: { winter_tash_5: 270 } },
     { id: "w_cross", name: "Crossover (SUV)", variant: "", cat: "small", kind: "car", year: "", seats: 3, ac: true, tv: false, wifi: false, day: 0, active: true, photos: [], route: { winter_tash_5: 330 } },
-    { id: "w_vito", name: "Mercedes Vito", variant: "", cat: "small", year: "", seats: 7, ac: true, tv: false, wifi: false, day: 0, active: true, photos: [], route: { winter_tash_5: 450 } },
-    { id: "w_sprinter", name: "Mercedes Sprinter", variant: "", cat: "sprinter", year: "", seats: 17, minPax: 7, ac: true, tv: false, wifi: false, day: 0, active: true, photos: [], route: { winter_tash_5: 650 } }
+    { id: "w_vito", name: "Minivan (JAC M3 / Hyundai Staria)", variant: "", cat: "small", year: "", seats: 8, ac: true, tv: false, wifi: false, day: 0, active: true, photos: [], route: { winter_tash_5: 470 } },
+    { id: "w_sprinter", name: "Mercedes Sprinter", variant: "", cat: "sprinter", year: "", seats: 17, minPax: 8, ac: true, tv: false, wifi: false, day: 0, active: true, photos: [], route: { winter_tash_5: 810 } }
   ],
   guide: { fee: 100, meals: 30, room: 50 },
   langs: { en: 0, ru: 0 },
@@ -29,20 +31,20 @@ window.MN_TOURCFG_COSTS0 = {
       trains: ["tashkent>samarkand", "samarkand>bukhara", "bukhara>tashkent"],
       entries: 97, dinner: 20, reserves: [50, 50], maxPax: 17
     },
-    // «Qishki O'zbekiston» 5 days / 4 nights, all nights in Tashkent (Samarkand and the mountains are day trips).
-    // 07.12.2026 (owner): price too high → no meals (breakfast at the hotel only), fixed 4★ hotel, groups of 2–16 with one car seat
-    // always kept for the guide (guideSeat), guide and entrance fees only on the city days (Samarkand + Tashkent = 2 guide days).
-    // Entries for foreigners (2026, ~12 000 so'm = 1 $): Amirsoy gondola, both sections 225 000 (weekdays) – 255 000 (weekend) → 21;
-    // Samarkand: Registan 100 000 + Gur-Emir 75 000 + Shah-i-Zinda 80 000 + Bibi-Khanym 75 000 → 27; Centre of Islamic
-    // Civilization ~310 000 → 26; Tashkent small sights ~1 → 75 $.
-    // groupCosts: local car in Samarkand on the train day (TAXMIN) — 60 $ up to 6 people, 120 $ for 7–16.
+    // «Qishki O'zbekiston» 1-variant (owner 08.12.2026), 5 days / 4 nights: Samarkand 1 night (4★, 40 $ a person → 80 a room),
+    // Tashkent 2 nights (4★ 85 a room), Amirsoy — Le Chalet by Amirsoy, Deluxe for up to 4 with breakfast ≈ 450 $ a night
+    // (Expedia / EaseMyTrip, winter; not on Booking). Guide from the partner base: English 70 $/day (median of the approved
+    // Samarkand/Tashkent guides) × 3 days (Samarkand 2, Tashkent 1), Arabic +20 $/day (cfg.langs.ar); the guide does not ride
+    // the train. Entries a person: Imam al-Bukhari ~3, Gur-Emir + Shah-i-Zinda + Bibi-Khanym ~19, Hazrati Imam ~4, Islamic
+    // Civilization Centre ~26, Amirsoy gondola ~21 → 73. Reserve 20 $ a person. Groups 1–16, one car seat kept for the guide.
     winter_tash_5: {
-      nights: { tashkent: 4 },
-      route: true, defVeh: "w_vito", carMax: 2, tierFixed: "4", minPax: 2, guideSeat: 1,
-      vehDays: 5, feeDays: 2, mealDays: 2, roomNights: 0,
-      trains: ["tashkent>samarkand", "samarkand>tashkent"],
-      groupCosts: [[6, 60], [17, 120]],
-      entries: 75, dinner: 0, reserves: [50, 50], maxPax: 16
+      nights: { samarkand: 1, tashkent: 2 },
+      hotelRates: { samarkand: 80, tashkent: 85 },
+      lodges: [{ price: 450, cap: 4, nights: 1 }],
+      route: true, carMax: 2, tierFixed: "4", minPax: 1, guideSeat: 1,
+      vehDays: 5, feeDays: 3, mealDays: 0, roomNights: 0, guideFee: 70, guideTrain: false,
+      trains: ["samarkand>tashkent"],
+      entries: 73, dinner: 0, reserves: [20], maxPax: 16
     }
   }
 };

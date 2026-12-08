@@ -71,3 +71,12 @@
 - **Bosh sahifa.** Tur yangi «Aktual turlar» qatorida, eng birinchi turadi. Bu qatorda hozir bron qilsa bo'ladigan turlar ko'rsatiladi. Qolgan turlar o'z joyida qoldi.
 - **Bazaga yozilgan o'zgarishlar:** `price_config` jadvalida `costs` (netto) va `public` (sayt narxlari, × 1,30) yangilandi; Sprinter uchun `minPax` 7 qilindi.
 - **Kodga qo'shilgan yangi turi sozlamalari:** `tierFixed` (o'zgarmas toifa), `minPax`, `guideSeat` (gid o'rni).
+
+## 08.12.2026 — 1-variant (eski dastur o'rniga)
+Asoschi: Samarqandga kelish (1 kecha 4★, 40 $ kishiga), «Afrosiyob» bilan Toshkentga (2 kecha 4★, xona 85 $), Amirsoyda shale
+(Le Chalet by Amirsoy Deluxe, 4 kishigacha ≈450 $/kecha), 5-kuni Toshkent aeroporti. 1–16 kishi, ingliz yoki arab tilli gid.
+- Mashina (butun marshrut, netto, hamkorlar bazasidan): sedan 270 (1–2), miniven 8 o'rin 470 (3–7), Sprinter 810 (8–16).
+- Gid 70 $/kun × 3 kun (`guideFee`, poyezdga chiqmaydi — `guideTrain:false`), arab tili +20 $/kun (`cfg.langs.ar`).
+- Kirish 73 $, zaxira 20 $, poyezd Samarqand → Toshkent 50 $.
+- Dvigatelga yangi maydonlar: `hotelRates` (turning o'z xona narxi), `lodges` (butun shale: narx, sig'im, kecha), `guideFee`, `guideTrain`.
+- Baza: `supabase/winter_v1.sql` (costs + public). Hisobot PDF: «Qishki Ozbekiston 1-variant — ichki hisobot».

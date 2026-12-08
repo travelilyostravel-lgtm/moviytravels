@@ -278,3 +278,4 @@ UI.update({'dn_arrival': 'ताशकंद हवाई अड्डे पर
 UI.update({'cfg_tg_copied': 'टेक्स्ट कॉपी हो गया — इसे Telegram चैट में पेस्ट करें।'})
 import winter_i18n as _w; _w.merge_l10n('hi', globals())   # «Qishki O'zbekiston» (06.12.2026)
 import combo_i18n as _c; _c.merge_l10n('hi', globals())   # «Amirsoy + Toshkent kombo» (07.12.2026)
+import winter_v1_i18n as _w1; _w1.merge_l10n('hi', globals())   # Qishki O'zbekiston 1-variant (08.12.2026)
