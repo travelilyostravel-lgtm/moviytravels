@@ -36,7 +36,7 @@
   var PAL = ["#22a06b", "#e2483d", "#7b61ff", "#2d8cf0", "#f08c00", "#00a3c4", "#c2185b", "#5d4037"];
 
   var S = { view: "funnel", board: "pre", q: "", seg: "", rows: [], unr: {}, showClosed: false };
-  try { S.view = localStorage.getItem("mn_req_view") || "funnel"; S.board = localStorage.getItem("mn_req_board") || "pre"; } catch (e) {}
+  try { localStorage.removeItem("mn_req_view"); S.board = localStorage.getItem("mn_req_board") || "pre"; } catch (e) {}   // the funnel always opens first
 
   function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
   function d0(s) { if (!s || !/^\d{4}-\d\d-\d\d/.test(s)) return null; var d = new Date(s.slice(0, 10) + "T00:00:00"); return isNaN(d) ? null : d; }
@@ -548,7 +548,7 @@
     if (S.view === "list") {
       $("#rf").classList.add("filters");
       await listView();
-      var rf = $("#rf"); if (rf && !$("#pl-back")) { var b = document.createElement("button"); b.id = "pl-back"; b.textContent = "▦ Voronka"; b.style.marginLeft = "auto"; b.onclick = function () { S.view = "funnel"; try { localStorage.setItem("mn_req_view", "funnel"); } catch (e) {} var x = $("#pl-back"); if (x) x.remove(); A.requests(); }; rf.appendChild(b); }
+      var rf = $("#rf"); if (rf && !$("#pl-back")) { var b = document.createElement("button"); b.id = "pl-back"; b.textContent = "▦ Voronka"; b.style.marginLeft = "auto"; b.onclick = function () { S.view = "funnel"; var x = $("#pl-back"); if (x) x.remove(); A.requests(); }; rf.appendChild(b); }
       return;
     }
     A.show("requests");
@@ -559,7 +559,7 @@
     if (A.mgrChips) await A.mgrChips($("#pl-mgr"), A.requests);
     $$("#rf [data-board]").forEach(function (b) { b.onclick = function () { S.board = b.dataset.board; try { localStorage.setItem("mn_req_board", S.board); } catch (e) {} $$("#rf [data-board]").forEach(function (o) { o.classList.toggle("is-on", o === b); }); render(); }; });
     $$("#rf [data-seg]").forEach(function (b) { b.onclick = function () { S.seg = b.dataset.seg; $$("#rf [data-seg]").forEach(function (o) { o.classList.toggle("is-on", o === b); }); render(); }; });
-    $("#rf [data-view=list]").onclick = function () { S.view = "list"; try { localStorage.setItem("mn_req_view", "list"); } catch (e) {} A.requests(); };
+    $("#rf [data-view=list]").onclick = function () { S.view = "list"; A.requests(); };
     if ($("#pl-chan")) $("#pl-chan").onclick = channels;
     $("#pl-closed-t").onclick = function () { S.showClosed = !S.showClosed; this.classList.toggle("is-on", S.showClosed); render(); };
     var tm; $("#pl-q").oninput = function () { var v = this.value; clearTimeout(tm); tm = setTimeout(function () { S.q = v.trim(); render(); }, 200); };
