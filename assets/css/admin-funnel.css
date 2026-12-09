@@ -91,3 +91,15 @@ body.pl-dragging .pl-drops{display:flex}
 .pl-att{font-size:12px;color:#5b4a00;margin-top:6px}
 .pl-steps{padding-left:20px;margin:8px 0;line-height:1.6}
 .pl-code{width:100%;font:12px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:#0f2238;color:#d6e4f5;margin-top:8px}
+/* Omon-style inline quick add */
+.pl-qf{margin:0 10px 8px;background:#fff;border:1.5px solid #2d8cf0;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.pl-qf[hidden]{display:none}
+.pl-qf input,.pl-qf select{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;background:#fff}
+.pl-qf input:focus,.pl-qf select:focus{outline:2px solid #2d8cf0;border-color:#2d8cf0}
+.pl-qf__btns{display:flex;gap:6px}
+.pl-qf__btns button{flex:1;border:0;border-radius:10px;padding:9px;font-weight:800;cursor:pointer}
+.pl-qf__x{background:#eef2f7;color:var(--navy)}
+.pl-qf__ok{background:#2d6cdf;color:#fff}
+.pl-qf__more{border:0;background:none;color:#1d5fb8;font-weight:700;font-size:12.5px;cursor:pointer;padding:2px}
+.pl-qf .msg:empty{display:none}
+.pl-chip--src{background:#eef7f0;color:#1e7a46}

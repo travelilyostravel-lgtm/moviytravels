@@ -111,6 +111,7 @@
         '<small>' + esc(x.company ? x.company : (x.phone || d.contact_email || x.email || "")) + '</small></div>' +
         '<span class="pl-seg pl-seg--' + (x.segment === "b2b" ? "b2b" : "b2c") + '">' + (x.segment === "b2b" ? "B2B" : "B2C") + '</span></div>' +
       '<div class="pl-chips"><span class="pl-chip">📍 ' + esc(what(x)) + '</span>' +
+        (d.source ? '<span class="pl-chip pl-chip--src">🔗 ' + esc(d.source) + '</span>' : '') +
         (x.pax ? '<span class="pl-chip">👥 ' + x.pax + '</span>' : '') +
         (amt ? '<span class="pl-chip pl-chip--money">💵 ' + esc(P.money(amt)) + (x.price_total ? '' : ' ~') + '</span>' : '') +
         (x.start_date ? '<span class="pl-chip pl-chip--date">✈ ' + esc(P.date(x.start_date)) + '</span>' : '') + '</div>' +
@@ -127,7 +128,7 @@
     var sum = list.reduce(function (a, x) { return a + amount(x); }, 0);
     return '<div class="pl-col" data-col="' + st.k + '"' + (draggable ? ' data-drop="1"' : '') + ' style="--c:' + (st.c || "#999") + '">' +
       '<header><div><i></i><b>' + esc(st.t) + '</b><span class="pl-n">' + list.length + '</span></div><small>' + money(sum) + '</small></header>' +
-      (st.k === "new" && A.role === "admin" ? '<button type="button" class="pl-quick" id="pl-quick">＋ Tez qo\'shish</button>' : '') +
+      (st.k === "new" ? quickBox() : '') +
       '<div class="pl-list">' + (list.length ? list.map(card).join("") : '<p class="pl-empty">Bu bosqichda lid yo\'q</p>') + '</div></div>';
   }
 
@@ -202,7 +203,7 @@
       z.addEventListener("dragleave", function () { z.classList.remove("is-over"); });
       z.addEventListener("drop", function (e) { e.preventDefault(); z.classList.remove("is-over"); var id = e.dataTransfer.getData("text/plain"); if (id) move(id, z.dataset.col); });
     });
-    var qk = $("#pl-quick"); if (qk) qk.onclick = quickAdd;
+    bindQuick(box);
   }
 
   // ---- small UI helpers (no browser dialogs) -------------------------------------------------
@@ -221,22 +222,64 @@
   }
 
   // ---- quick add (manual lead: phone call, e-mail, Instagram DM, B2B letter) ------------------
+  var SOURCES = ["Telegram", "WhatsApp", "Instagram", "Telefon qo'ng'irog'i", "E-mail", "Sayt", "Tanish / tavsiya", "Ofis", "Facebook", "Boshqa"];
+  // Omon-style inline quick add at the top of «Yangi lid»: name + source required, the rest optional
+  function quickBox() {
+    return '<button type="button" class="pl-quick" id="pl-quick">＋ Tez qo\'shish</button>' +
+      '<div class="pl-qf" id="pl-qf" hidden>' +
+      '<input id="qf-name" maxlength="120" placeholder="Ism *">' +
+      '<input id="qf-ph" maxlength="40" placeholder="+998901234567" inputmode="tel">' +
+      '<input id="qf-tg" maxlength="60" placeholder="@username">' +
+      '<select id="qf-src"><option value="">Manba (qayerdan keldi) *</option>' + SOURCES.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join("") + '</select>' +
+      '<input id="qf-what" maxlength="160" placeholder="Nima so\'rayapti: Samarqand turi, Amirsoy…">' +
+      '<div class="msg" id="qf-m"></div>' +
+      '<div class="pl-qf__btns"><button type="button" class="pl-qf__x" id="qf-x">Bekor</button><button type="button" class="pl-qf__ok" id="qf-ok">＋ Qo\'shish</button></div>' +
+      '<button type="button" class="pl-qf__more" id="qf-more">Batafsil forma (B2B, sana, kishi soni…)</button></div>';
+  }
+  function newRef() { return "MR-" + String(new Date().getFullYear()).slice(2) + "-M" + Date.now().toString(36).slice(-5).toUpperCase(); }
+  function phoneOk(v) { return !v || /^\+?[\d\s()-]{7,20}$/.test(v); }
+  async function saveLead(row, mgrPick) {
+    if (A.role !== "admin") row.assigned_to = A.me && A.me.id;          // a manager's card is always his own
+    else if (mgrPick) row.assigned_to = mgrPick;
+    var r = await sb.from("site_requests").insert(row).select("*").single();
+    if (r.error) throw r.error;
+    S.rows.unshift(r.data); render(); toast("Qo'shildi: " + r.data.ref + " — «Yangi lid»");
+    return r.data;
+  }
+  function bindQuick(box) {
+    var b = $("#pl-quick", box), f = $("#pl-qf", box); if (!b || !f) return;
+    b.onclick = function () { b.hidden = true; f.hidden = false; $("#qf-name", f).focus(); };
+    $("#qf-x", f).onclick = function () { f.hidden = true; b.hidden = false; };
+    $("#qf-more", f).onclick = quickAdd;
+    $("#qf-ok", f).onclick = async function () {
+      var g = function (id) { return ($("#" + id, f).value || "").trim(); }, tg = g("qf-tg").replace(/^@?/, "@");
+      if (!g("qf-name") || !g("qf-src")) return P.msg("#qf-m", "Ism va manba majburiy", "err");
+      if (!phoneOk(g("qf-ph"))) return P.msg("#qf-m", "Telefon raqami noto'g'ri", "err");
+      this.disabled = true;
+      try {
+        await saveLead({ ref: newRef(), kind: "service", service: "partner", contact_name: g("qf-name"), phone: g("qf-ph") || "—", email: null, segment: "b2c",
+          lang: "uz", messenger: g("qf-src"), message: null,
+          details: { what: g("qf-what") || undefined, source: g("qf-src"), telegram: tg.length > 1 ? tg : undefined, manual: true } });
+      } catch (e) { this.disabled = false; return P.msg("#qf-m", P.err(e), "err"); }
+    };
+  }
+
   async function quickAdd() {
-    var mg = A.mgrSelect ? await A.mgrSelect("", "fq-mgr") : "";
+    var mg = A.role === "admin" && A.mgrSelect ? await A.mgrSelect("", "fq-mgr") : "";
     var w = document.createElement("div"); w.className = "pl-modal";
     w.innerHTML = '<div class="pl-modal__box pl-modal__box--wide"><h3>＋ Yangi lid</h3><p class="p-sub">Telefon, Instagram, e-mail yoki xorijiy agentlikdan kelgan so\'rovni qo\'lda kiriting.</p>' +
       '<div class="pl-form">' +
       '<label>Turi<select id="fq-seg"><option value="b2c">B2C — turist</option><option value="b2b">B2B — tur agentlik</option></select></label>' +
       '<label>Ism *<input id="fq-name" maxlength="120"></label>' +
       '<label>Kompaniya (B2B)<input id="fq-co" maxlength="160"></label>' +
-      '<label>Telefon / WhatsApp *<input id="fq-ph" maxlength="40" placeholder="+998 …"></label>' +
+      '<label>Telefon / WhatsApp<input id="fq-ph" maxlength="40" placeholder="+998 …"></label>' +
       '<label>E-mail<input id="fq-em" type="email" maxlength="160"></label>' +
       '<label>Telegram<input id="fq-tg" maxlength="60" placeholder="@username"></label>' +
-      '<label>Nima so\'rayapti *<input id="fq-what" maxlength="160" placeholder="Masalan: Classic Uzbekistan, Amirsoy kombo"></label>' +
+      '<label>Nima so\'rayapti<input id="fq-what" maxlength="160" placeholder="Masalan: Classic Uzbekistan, Amirsoy kombo"></label>' +
       '<label>Kishi soni<input id="fq-pax" type="number" min="1" max="500"></label>' +
       '<label>Sayohat sanasi<input id="fq-date" type="date"></label>' +
-      '<label>Manba<select id="fq-src"><option>Telefon</option><option>Instagram</option><option>WhatsApp</option><option>Telegram</option><option>E-mail</option><option>Tanish / tavsiya</option><option>Ofis</option><option>Boshqa</option></select></label>' +
-      '<label>Menejer' + mg + '</label>' +
+      '<label>Manba *<select id="fq-src"><option value="">— tanlang —</option>' + SOURCES.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join("") + '</select></label>' +
+      (mg ? '<label>Menejer' + mg + '</label>' : '') +
       '<label class="pl-form__full">Izoh<textarea id="fq-msg" rows="3" maxlength="3000"></textarea></label>' +
       '<label class="pl-form__full pl-form__chk"><input type="checkbox" id="fq-mail"> Mijozga avtomatik «so\'rovingiz qabul qilindi» xati ketsin (e-mail bo\'lsa)</label>' +
       '</div><div class="msg" id="fq-m"></div><div class="p-actions"><button class="btn btn--outline btn--sm" id="fq-x">Bekor</button><button class="btn btn--gold btn--sm" id="fq-ok">Qo\'shish</button></div></div>';
@@ -244,18 +287,17 @@
     $("#fq-x", w).onclick = function () { w.remove(); };
     $("#fq-ok", w).onclick = async function () {
       var g = function (id) { return ($("#" + id, w).value || "").trim(); };
-      if (!g("fq-name") || !g("fq-ph") || !g("fq-what")) return P.msg("#fq-m", "Ism, telefon va «nima so'rayapti» majburiy", "err");
+      if (!g("fq-name") || !g("fq-src")) return P.msg("#fq-m", "Ism va manba majburiy", "err");
+      if (!phoneOk(g("fq-ph"))) return P.msg("#fq-m", "Telefon raqami noto'g'ri", "err");
       if (g("fq-seg") === "b2b" && !g("fq-co")) return P.msg("#fq-m", "B2B uchun kompaniya nomini yozing", "err");
       var mail = $("#fq-mail", w).checked, em = g("fq-em") || null;
-      var row = { ref: "MR-" + String(new Date().getFullYear()).slice(2) + "-M" + Date.now().toString(36).slice(-5).toUpperCase(), kind: "service", service: "partner",
-        contact_name: g("fq-name"), phone: g("fq-ph"), email: mail ? em : null, segment: g("fq-seg"), company: g("fq-co") || null, pax: Number(g("fq-pax")) || null,
+      var row = { ref: newRef(), kind: "service", service: "partner",
+        contact_name: g("fq-name"), phone: g("fq-ph") || "—", email: mail ? em : null, segment: g("fq-seg"), company: g("fq-co") || null, pax: Number(g("fq-pax")) || null,
         start_date: g("fq-date") || null, message: g("fq-msg") || null, lang: "uz", messenger: g("fq-src"),
-        details: { what: g("fq-what"), source: g("fq-src"), telegram: g("fq-tg") || undefined, contact_email: (!mail && em) ? em : undefined, manual: true } };
-      var mv = g("fq-mgr"); if (mv) row.assigned_to = mv;
+        details: { what: g("fq-what") || undefined, source: g("fq-src"), telegram: g("fq-tg") ? g("fq-tg").replace(/^@?/, "@") : undefined, contact_email: (!mail && em) ? em : undefined, manual: true } };
       this.disabled = true;
-      var r = await sb.from("site_requests").insert(row).select("*").single();
-      if (r.error) { this.disabled = false; return P.msg("#fq-m", r.error.message, "err"); }
-      w.remove(); S.rows.unshift(r.data); render(); toast("Qo'shildi: " + r.data.ref);
+      try { await saveLead(row, $("#fq-mgr", w) ? g("fq-mgr") : ""); } catch (e) { this.disabled = false; return P.msg("#fq-m", P.err(e), "err"); }
+      w.remove();
     };
   }
 
