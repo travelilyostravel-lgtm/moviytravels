@@ -52,15 +52,18 @@
       ["Hamkor (gid)", d.partner_name],
       ["🎟 Tadbir", d.event ? d.event + (d.date_tba ? " (sana hali aniq emas)" : "") : ""], ["Tadbir joyi", [d.venue, d.city].filter(Boolean).join(", ")],
       ["Yana tashkil qilish", (d.extras || []).join(", ")], ["Chipta narxi (tashkilotchi)", d.price_uzs ? Math.round(d.price_uzs).toLocaleString("ru-RU") + " so'm dan" : ""], ["Chipta sotuvi", d.ticket_url],
-      ["Mijoz", x.contact_name], ["Telefon / WhatsApp", x.phone], ["Telegram", d.telegram], ["E-mail", x.email], ["Bog'lanish", x.messenger], ["Fuqarolik", x.citizenship], ["Izoh", x.message]];
-    var h = '<p><a href="#" id="r-back">← B2C so\'rovlar</a></p><div class="p-card"><h2><span class="pill" style="background:#fff4dc;color:#8a5a00">🧳 B2C</span> ' + esc(x.ref) + ' ' + badge(x.status) + '</h2><table class="tbl">' +
+      ["Kompaniya (B2B)", x.company], ["Nima so'rayapti", d.what], ["Manba", d.source], ["Mijoz", x.contact_name], ["Telefon / WhatsApp", x.phone], ["Telegram", d.telegram], ["E-mail", x.email || d.contact_email], ["Bog'lanish", x.messenger], ["Fuqarolik", x.citizenship], ["Izoh", x.message]];
+    var h = '<p><a href="#" id="r-back">← So\'rovlar (voronka)</a></p><div class="p-card"><h2><span class="pill" style="background:' + (x.segment === "b2b" ? "#e3f0ff;color:#1d4f91" : "#fff4dc;color:#8a5a00") + '">' + (x.segment === "b2b" ? "🏢 B2B" : "🧳 B2C") + '</span> ' + esc(x.ref) + ' ' + badge(x.status) + '</h2><table class="tbl">' +
       rows.filter(function (a) { return a[1] != null && a[1] !== "" && a[1] !== "—"; }).map(function (a) { return '<tr><th style="width:200px">' + esc(a[0]) + '</th><td style="white-space:pre-wrap">' + esc(a[1]) + '</td></tr>'; }).join("") + '</table>' +
       '<div class="p-actions">' + (x.phone ? '<a class="btn btn--wa btn--sm" target="_blank" rel="noopener" href="' + wa(x.phone) + '">WhatsApp\'da yozish</a>' : '') +
-      (d.telegram ? '<a class="btn btn--gold btn--sm" target="_blank" rel="noopener" href="' + (/^@/.test(d.telegram) || !/^\+?[\d\s-]+$/.test(d.telegram) ? "https://t.me/" + d.telegram.replace(/^@/, "") : "https://t.me/+" + d.telegram.replace(/\D/g, "")) + '">✈ Telegram</a>' : '') + (x.email ? '<a class="btn btn--outline btn--sm" href="mailto:' + esc(x.email) + '">E-mail</a>' : '') + '</div></div>';
+      (d.telegram ? '<a class="btn btn--gold btn--sm" target="_blank" rel="noopener" href="' + (/^@/.test(d.telegram) || !/^\+?[\d\s-]+$/.test(d.telegram) ? "https://t.me/" + d.telegram.replace(/^@/, "") : "https://t.me/+" + d.telegram.replace(/\D/g, "")) + '">✈ Telegram</a>' : '') + ((x.email || d.contact_email) ? '<a class="btn btn--outline btn--sm" href="mailto:' + esc(x.email || d.contact_email) + '">E-mail</a>' : '') + '</div></div>';
     if (tr.length) h += '<div class="p-card"><h3>Sayohatchilar (' + tr.length + ')</h3><table class="tbl"><thead><tr><th>#</th><th>Ism</th><th>Familiya</th><th>Jinsi</th><th>Tug\'ilgan</th></tr></thead><tbody>' +
       tr.map(function (t, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(t.first) + '</td><td>' + esc(t.last) + '</td><td>' + esc(t.gender) + '</td><td>' + esc(t.dob) + '</td></tr>'; }).join("") + '</tbody></table></div>';
     var mgSel = A.role === "admin" && A.mgrSelect ? await A.mgrSelect(x.assigned_to, "r-mgr") : "";
     h += '<div class="p-card"><h3>Holat va izoh</h3>' + (mgSel ? '<div class="fld" style="margin-bottom:12px"><label>Menejer (kimning mijozi)</label>' + mgSel + '</div>' : (A.role === "manager" ? '' : '')) + '<div class="fld"><label>Holat</label><select id="r-st">' + Object.keys(RS).map(function (k) { return '<option value="' + k + '"' + (k === x.status ? " selected" : "") + '>' + RS[k] + '</option>'; }).join("") + '</select></div>' +
+      (function () { var dd = x.details || {}, nt = dd.next_task || {}, SG = { callback: "Qayta aloqa", contacted: "Aloqa o'rnatildi", no_contact: "Aloqa o'rnatilmadi", offer: "Taklif yuborildi" };
+        return '<div class="fld" id="r-sg-w" style="margin-top:12px' + (x.status === "in_progress" ? "" : ";display:none") + '"><label>Voronka bosqichi (Ishlanmoqda ichida)</label><select id="r-sg">' + Object.keys(SG).map(function (k) { return '<option value="' + k + '"' + (k === (dd.stage || "contacted") ? " selected" : "") + '>' + SG[k] + '</option>'; }).join("") + '</select></div>' +
+          '<div class="fld" style="margin-top:12px"><label>⏰ Keyingi qadam (vazifa) — voronkada kartochkada ko\'rinadi, muddati o\'tsa qizil</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="r-nt" maxlength="200" style="flex:1;min-width:220px" placeholder="Masalan: KP yuborish, qo\'ng\'iroq qilish" value="' + esc(nt.text || "") + '"><input id="r-nd" type="datetime-local" value="' + esc(nt.due ? new Date(new Date(nt.due) - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : "") + '"></div></div>'; })() +
       '<div class="fld" id="r-cr-w" style="margin-top:12px' + (x.status === "cancelled" ? "" : ";display:none") + '"><label>Bekor qilish sababi (mijoz kabinetida ko\'rinadi)</label><input id="r-cr" maxlength="300" value="' + esc(x.cancel_reason || "") + '" placeholder="Masalan: sanada joy qolmadi — boshqa sana tanlang"></div>' +
       '<div class="fld" style="margin-top:12px"><label>🔒 Ichki izoh (mijoz KO\'RMAYDI)</label><textarea id="r-note">' + esc(x.admin_note || "") + '</textarea></div><div class="msg" id="m-r"></div>' +
       '<div class="p-actions"><button class="btn btn--gold btn--sm" id="r-save">Saqlash</button></div>' +
@@ -82,7 +85,7 @@
     bindPay(x, id);
     $("#r-back").onclick = function (e) { e.preventDefault(); A.requests(); };
     if ($("#r-mgr")) $("#r-mgr").onchange = async function () { var u = await sb.from("site_requests").update({ assigned_to: this.value || null }).eq("id", id); P.msg("#m-r", u.error ? u.error.message : "Menejer o'zgartirildi", u.error ? "err" : "ok"); };
-    $("#r-st").onchange = function () { $("#r-cr-w").style.display = this.value === "cancelled" ? "" : "none"; };
+    $("#r-st").onchange = function () { $("#r-cr-w").style.display = this.value === "cancelled" ? "" : "none"; $("#r-sg-w").style.display = this.value === "in_progress" ? "" : "none"; };
     chat(x, id);
     $$("[data-qs]", box).forEach(function (b) { b.onclick = async function () {
       var st = b.getAttribute("data-qs"); b.disabled = true;
@@ -99,7 +102,10 @@
     $("#r-save").onclick = async function () {
       var st = $("#r-st").value, cr = $("#r-cr").value.trim();
       if (st === "cancelled" && !cr) return P.msg("#m-r", "Bekor qilish sababini yozing — mijoz kabinetida ko'radi va tuzatib qayta yubora oladi", "err");
-      var u = await sb.from("site_requests").update({ status: st, cancel_reason: st === "cancelled" ? cr : null, admin_note: $("#r-note").value.trim() || null, updated_at: new Date().toISOString() }).eq("id", id);
+      var dd = Object.assign({}, x.details || {}), ntt = $("#r-nt").value.trim(), ntd = $("#r-nd").value;
+      if (st === "in_progress") { if (dd.stage !== $("#r-sg").value) dd.stage_at = new Date().toISOString(); dd.stage = $("#r-sg").value; } else delete dd.stage;
+      if (ntt) dd.next_task = { text: ntt, due: ntd ? new Date(ntd).toISOString() : null }; else delete dd.next_task;
+      var u = await sb.from("site_requests").update({ status: st, cancel_reason: st === "cancelled" ? cr : null, admin_note: $("#r-note").value.trim() || null, details: dd, updated_at: new Date().toISOString() }).eq("id", id);
       if (u.error) return P.msg("#m-r", u.error.message, "err");
       P.msg("#m-r", "Saqlandi", "ok"); setTimeout(function () { openRequest(id); }, 500);
     };
