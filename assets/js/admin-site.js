@@ -77,12 +77,14 @@
       '</div></div>';
     if (x.details && x.details.cfg && A.tourcfgCard) h += await A.tourcfgCard(x.details);
     if (x.details && x.details.partner_id && A.partnerCostCard) h += await A.partnerCostCard({ request_id: id });
+    h += '<div id="r-lm"></div>';
     h += '<div class="p-card" id="r-chat"><h3>💬 Mijozga izoh (saytda, mijoz kabinetida ko\'rinadi)</h3><div id="r-thread"><p class="p-sub">…</p></div>' +
       '<div class="fld" style="margin-top:8px"><textarea id="r-cm" rows="3" maxlength="3000" placeholder="Mijozga yozing — u kabinetida ko\'radi va e-mail xabarnoma oladi"></textarea></div>' +
       '<div class="p-actions"><button class="btn btn--gold btn--sm" id="r-cm-send"' + (x.customer_id ? '' : ' disabled') + '>Mijozga yuborish</button><span id="r-acct"></span></div><div class="msg" id="m-cm"></div></div>';
     h += payCard(x);
     box.innerHTML = h;
     bindPay(x, id);
+    if (A.leadThread) A.leadThread(x, $("#r-lm"));
     $("#r-back").onclick = function (e) { e.preventDefault(); A.requests(); };
     if ($("#r-mgr")) $("#r-mgr").onchange = async function () { var u = await sb.from("site_requests").update({ assigned_to: this.value || null }).eq("id", id); P.msg("#m-r", u.error ? u.error.message : "Menejer o'zgartirildi", u.error ? "err" : "ok"); };
     $("#r-st").onchange = function () { $("#r-cr-w").style.display = this.value === "cancelled" ? "" : "none"; $("#r-sg-w").style.display = this.value === "in_progress" ? "" : "none"; };

@@ -31,6 +31,8 @@
     { k: "spam", t: "🗑 Soxta / spam", st: "spam" }
   ];
   var SV = { airport: "Aeroport kutib olish", airport_guide: "Aeroportda gid", transfer: "Transfer", car: "Haydovchili transport", hotel: "Mehmonxona", train: "Poyezd", guide: "Gid", mice: "Guruh / MICE", esim: "eSIM", partner: "Gid / hamkor", event: "Tadbir" };
+  var CH = { email: "✉️", telegram: "✈", whatsapp: "📱", instagram: "📷", site: "🌐", phone: "📞" };
+  var CHN = { email: "E-mail", telegram: "Telegram", whatsapp: "WhatsApp", instagram: "Instagram", site: "Sayt", phone: "Telefon" };
   var PAL = ["#22a06b", "#e2483d", "#7b61ff", "#2d8cf0", "#f08c00", "#00a3c4", "#c2185b", "#5d4037"];
 
   var S = { view: "funnel", board: "pre", q: "", seg: "", rows: [], unr: {}, showClosed: false };
@@ -83,6 +85,11 @@
     if (A.staffList) await A.staffList();
     S.unr = {};
     (((await sb.from("request_messages").select("customer_id,request_id").eq("author", "client").is("read_at", null).limit(3000)).data) || []).forEach(function (m) { S.unr[m.request_id || ("c" + m.customer_id)] = 1; });
+    S.lm = {};
+    (((await sb.from("lead_messages").select("request_id,channel,direction,read_at,body,subject,sent_at").order("sent_at", { ascending: false }).limit(3000)).data) || []).forEach(function (m) {
+      var o = S.lm[m.request_id] = S.lm[m.request_id] || { n: 0, unread: 0, last: null, ch: {} };
+      o.n++; o.ch[m.channel] = 1; if (!o.last) o.last = m; if (m.direction === "in" && !m.read_at) o.unread++;
+    });
     S.rows = rows;
   }
   function pass(x) {
@@ -96,7 +103,7 @@
   function card(x) {
     var d = x.details || {}, nm = x.contact_name || "—", mgr = A.staffName ? A.staffName(x.assigned_to) : "";
     var fresh = Date.now() - new Date(x.created_at) < 3600e3, late = x.status === "new" && Date.now() - new Date(x.created_at) > 15 * 60e3;
-    var unread = S.unr[x.id] || S.unr["c" + x.customer_id];
+    var lm = (S.lm || {})[x.id], unread = S.unr[x.id] || S.unr["c" + x.customer_id] || (lm && lm.unread);
     var task = d.next_task && d.next_task.text ? d.next_task : null, overdue = task && task.due && new Date(task.due) < new Date();
     var amt = amount(x);
     return '<article class="pl-card' + (late ? " is-late" : "") + '" draggable="true" data-id="' + x.id + '">' +
@@ -107,8 +114,9 @@
         (x.pax ? '<span class="pl-chip">👥 ' + x.pax + '</span>' : '') +
         (amt ? '<span class="pl-chip pl-chip--money">💵 ' + esc(P.money(amt)) + (x.price_total ? '' : ' ~') + '</span>' : '') +
         (x.start_date ? '<span class="pl-chip pl-chip--date">✈ ' + esc(P.date(x.start_date)) + '</span>' : '') + '</div>' +
+      (lm && lm.last ? '<div class="pl-last">' + CH[lm.last.channel] + ' ' + (lm.last.direction === "out" ? "Siz: " : "") + esc(String(lm.last.body || lm.last.subject || "").replace(/\s+/g, " ").slice(0, 90)) + (lm.n > 1 ? ' <small>(' + lm.n + ')</small>' : '') + '</div>' : '') +
       (task ? '<div class="pl-task' + (overdue ? " is-over" : "") + '">⏰ ' + esc(task.text) + (task.due ? ' · ' + esc(new Date(task.due).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) : '') + '</div>' : '') +
-      '<div class="pl-time' + (fresh ? " is-fresh" : "") + (late ? " is-late" : "") + '">🕒 ' + esc(when(x.created_at)) + ' · ' + esc(ago(x.created_at)) + (late ? ' · javob kutmoqda!' : '') + (unread ? ' <b class="pl-unr">🔴 xabar</b>' : '') + '</div>' +
+      '<div class="pl-time' + (fresh ? " is-fresh" : "") + (late ? " is-late" : "") + '">🕒 ' + esc(when(x.created_at)) + ' · ' + esc(ago(x.created_at)) + (late ? ' · javob kutmoqda!' : '') + (unread ? ' <b class="pl-unr">🔴 ' + (lm && lm.unread ? lm.unread + ' ' : '') + 'yangi xabar</b>' : '') + '</div>' +
       '<div class="pl-foot"><span class="pl-mgr"><span class="pl-av pl-av--s" style="background:' + colr(mgr || "x") + '">' + esc(initials(mgr || "—")) + '</span>' + esc(mgr || "tayinlanmagan") + '</span>' +
         '<span class="pl-acts">' + (waLink(x.phone) ? '<a href="' + waLink(x.phone) + '" target="_blank" rel="noopener" title="WhatsApp" data-stop>💬</a>' : '') +
         '<button type="button" title="Ko\'chirish" data-move="' + x.id + '">⇄</button><button type="button" title="Ochish" data-open="' + x.id + '">›</button></span></div>' +
@@ -130,7 +138,8 @@
       '<div class="pl-seg2"><button data-seg="" class="' + (!S.seg ? "is-on" : "") + '">Hammasi</button><button data-seg="b2c" class="' + (S.seg === "b2c" ? "is-on" : "") + '">B2C</button><button data-seg="b2b" class="' + (S.seg === "b2b" ? "is-on" : "") + '">B2B</button></div>' +
       '<input id="pl-q" type="search" placeholder="Ism, telefon, MR-raqam, kompaniya…" value="' + esc(S.q) + '">' +
       '<span class="pl-count" id="pl-count"></span>' +
-      '<button type="button" class="pl-closed-t' + (S.showClosed ? " is-on" : "") + '" id="pl-closed-t">Yopilganlar</button></div>' +
+      '<button type="button" class="pl-closed-t' + (S.showClosed ? " is-on" : "") + '" id="pl-closed-t">Yopilganlar</button>' +
+      (A.role === "admin" ? '<button type="button" class="pl-closed-t" id="pl-chan">🔌 Kanallar</button>' : '') + '</div>' +
       '<div class="filters" id="pl-mgr"></div>';
   }
 
@@ -250,6 +259,114 @@
     };
   }
 
+  // ---- conversation history on the request card (all channels) -------------------------------
+  function stripQuoted(t) {
+    var L = String(t || "").replace(/\r/g, "").split("\n"), out = [];
+    for (var i = 0; i < L.length; i++) {
+      var l = L[i];
+      if (/^\s*>/.test(l)) continue;
+      if (/^(On|В|Пн|Вт|Ср|Чт|Пт|Сб|Вс|Le|Am|El)\b.{4,160}(wrote|написал|пишет|a écrit|schrieb|escribió)[^\n]*:\s*$/i.test(l)) break;
+      if (/^-{2,}\s*(Original Message|Исходное сообщение|Пересылаемое)/i.test(l) || /^_{8,}$/.test(l.trim()) || (i > 2 && /^From:\s.+/.test(l))) break;
+      out.push(l);
+    }
+    return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  A.leadThread = async function (x, holder) {
+    if (!holder) return;
+    var r = await sb.from("lead_messages").select("*").eq("request_id", x.id).order("sent_at", { ascending: true }).limit(500);
+    if (r.error) { holder.innerHTML = ""; return; }
+    var L = r.data || [], d = x.details || {};
+    var em = x.email || d.contact_email, thr = L.filter(function (m) { return m.channel === "email" && m.thread_key; }).map(function (m) { return m.thread_key; }).pop();
+    var h = '<div class="p-card pl-thread"><div class="pl-thread__head"><h3>💬 Yozishmalar tarixi <small class="p-sub">(' + L.length + ')</small></h3><div class="p-actions" style="margin:0">' +
+      (thr ? '<a class="btn btn--outline btn--sm" target="_blank" rel="noopener" href="https://mail.google.com/mail/u/?authuser=moviynomad4214@gmail.com#all/' + esc(thr) + '">✉️ Gmail\'da javob yozish</a>' : (em ? '<a class="btn btn--outline btn--sm" href="mailto:' + esc(em) + '">✉️ Xat yozish</a>' : '')) + '</div></div>';
+    if (!L.length) h += '<p class="p-sub">Hali yozishma yo\'q. Mijoz Gmail (keyin Telegram, WhatsApp, Instagram) orqali yozsa, xabarlar shu yerda chiqadi.</p>';
+    else {
+      var day = "";
+      h += '<div class="pl-msgs">' + L.map(function (m) {
+        var dt = new Date(m.sent_at), dd = dt.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }), sep = dd !== day ? '<div class="pl-day">' + esc(dd) + '</div>' : ""; day = dd;
+        var body = m.channel === "email" ? stripQuoted(m.body) : String(m.body || ""), full = String(m.body || "");
+        var long = body.length > 700;
+        return sep + '<div class="pl-msg pl-msg--' + m.direction + (m.direction === "in" && !m.read_at ? " is-new" : "") + '">' +
+          '<div class="pl-msg__meta">' + CH[m.channel] + ' ' + esc(CHN[m.channel]) + ' · ' + (m.direction === "in" ? esc(m.from_name || m.from_addr || "Mijoz") : "Biz → " + esc(String(m.to_addr || "").slice(0, 60))) + ' · ' + dt.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) + '</div>' +
+          (m.subject ? '<b class="pl-msg__subj">' + esc(m.subject) + '</b>' : '') +
+          '<div class="pl-msg__body' + (long ? " is-clip" : "") + '">' + esc(body || "(matn yo'q)") + '</div>' +
+          (long || full.length > body.length + 40 ? '<button type="button" class="pl-more" data-full="' + m.id + '">To\'liq ko\'rish</button>' : '') +
+          ((m.attachments || []).length ? '<div class="pl-att">📎 ' + m.attachments.map(esc).join(", ") + '</div>' : '') + '</div>';
+      }).join("") + '</div>';
+    }
+    holder.innerHTML = h + '</div>';
+    $$("[data-full]", holder).forEach(function (b) { b.onclick = function () { var m = L.filter(function (z) { return z.id === b.dataset.full; })[0]; var el = b.previousElementSibling; el.classList.remove("is-clip"); el.textContent = m.body || ""; b.remove(); }; });
+    var unread = L.filter(function (m) { return m.direction === "in" && !m.read_at; }).map(function (m) { return m.id; });
+    if (unread.length) await sb.from("lead_messages").update({ read_at: new Date().toISOString() }).in("id", unread);
+  };
+
+  // ---- channels: how leads arrive (founder only) --------------------------------------------
+  async function channels() {
+    var r = await sb.from("inbox_settings").select("*").eq("id", 1).maybeSingle();
+    var w = document.createElement("div"); w.className = "pl-modal";
+    if (r.error || !r.data) { w.innerHTML = '<div class="pl-modal__box"><h3>🔌 Kanallar</h3><div class="msg msg--err">' + esc(r.error ? r.error.message : "Sozlama topilmadi — SQL (supabase/inbox_gmail.sql) ishga tushirilmagan") + '</div><div class="p-actions"><button class="btn btn--outline btn--sm" data-x>Yopish</button></div></div>'; document.body.appendChild(w); $("[data-x]", w).onclick = function () { w.remove(); }; return; }
+    var st = r.data, ok = st.gmail_last && Date.now() - new Date(st.gmail_last) < 20 * 60e3;
+    var code = gmailScript(st.gmail_key);
+    w.innerHTML = '<div class="pl-modal__box pl-modal__box--wide"><h3>🔌 Lidlar qayerdan tushadi</h3>' +
+      '<table class="tbl"><tr><th>✉️ Gmail (moviynomad4214)</th><td>' + (st.gmail_last ? (ok ? '✅ ishlayapti' : '⚠ oxirgi ulanish eski') + ' · oxirgi: ' + new Date(st.gmail_last).toLocaleString("ru-RU") + ' · jami xabar: ' + st.gmail_count : '⏳ hali ulanmagan') + '</td></tr>' +
+      '<tr><th>✈ Telegram</th><td>keyingi bosqich</td></tr><tr><th>📱 WhatsApp</th><td>keyingi bosqich (Meta)</td></tr><tr><th>📷 Instagram</th><td>keyingi bosqich (Meta)</td></tr></table>' +
+      '<h3 style="margin-top:16px">✉️ Gmail\'ni ulash (bir marta, 5 daqiqa)</h3><ol class="pl-steps">' +
+      '<li><b>moviynomad4214@gmail.com</b> akkauntida <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com → Yangi loyiha</a> oching.</li>' +
+      '<li>U yerdagi hamma matnni o\'chirib, pastdagi kodni to\'liq qo\'ying (<b>Kodni nusxa olish</b> tugmasi). Loyiha nomini «Moviy Nomad lidlar» deb qo\'ying va 💾 saqlang.</li>' +
+      '<li>Yuqoridagi funksiyalar ro\'yxatidan <b>setup</b> ni tanlab, <b>▶ Run</b> bosing.</li>' +
+      '<li>Google ruxsat so\'raydi: <b>Review permissions</b> → moviynomad4214 akkaunti → <b>Advanced</b> → <b>Go to Moviy Nomad lidlar</b> → <b>Allow</b>. (Skript faqat shu pochtani o\'qiydi va xatlarni portalga yuboradi.)</li>' +
+      '<li>Tayyor. Har 5 daqiqada yangi xatlar «Yangi lid» ga tushadi, eski mijozning xati uning kartochkasiga qo\'shiladi. Oxirgi 3 kunlik xatlar darhol tushadi.</li></ol>' +
+      '<div class="p-actions"><button class="btn btn--gold btn--sm" id="pl-copy">📋 Kodni nusxa olish</button><span class="p-sub" id="pl-copied"></span></div>' +
+      '<textarea class="pl-code" readonly rows="10">' + esc(code) + '</textarea>' +
+      '<p class="p-sub">Kodda maxfiy kalit bor — uni boshqalarga yubormang. Kalit faqat shu portalga xat yuborishga ruxsat beradi.</p>' +
+      '<div class="p-actions"><button class="btn btn--outline btn--sm" data-x>Yopish</button></div></div>';
+    document.body.appendChild(w);
+    $("[data-x]", w).onclick = function () { w.remove(); };
+    $("#pl-copy", w).onclick = function () { var t = $(".pl-code", w); t.select(); try { navigator.clipboard.writeText(code); } catch (e) { document.execCommand("copy"); } $("#pl-copied", w).textContent = "✅ Nusxa olindi"; };
+  }
+  function gmailScript(key) {
+    var c = window.MN_SB || {}, url = (c.url || "https://qlytfxwxauvlrbfnwzod.supabase.co") + "/rest/v1/rpc/inbox_ingest", anon = c.anonKey || "";
+    return [
+      "// Moviy Nomad — Gmail lidlari admin portalga (har 5 daqiqada). O'zgartirmang.",
+      "var URL = '" + url + "';",
+      "var ANON = '" + anon + "';",
+      "var KEY = '" + key + "';",
+      "",
+      "function setup() {",
+      "  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });",
+      "  ScriptApp.newTrigger('moviyNomadSync').timeBased().everyMinutes(5).create();",
+      "  moviyNomadSync();",
+      "}",
+      "",
+      "function moviyNomadSync() {",
+      "  var P = PropertiesService.getScriptProperties(), since = Number(P.getProperty('since') || 0), started = Date.now();",
+      "  var from = since ? since - 15 * 60 * 1000 : started - 3 * 24 * 3600 * 1000;",
+      "  var q = ' after:' + Math.floor(from / 1000);",
+      "  var me = Session.getEffectiveUser().getEmail().toLowerCase(), out = [], seen = {};",
+      "  [['in', 'in:inbox category:primary -from:me'], ['out', 'in:sent']].forEach(function (p) {",
+      "    GmailApp.search(p[1] + q, 0, 100).forEach(function (t) {",
+      "      t.getMessages().forEach(function (m) {",
+      "        if (m.getDate().getTime() < from || seen[m.getId()]) return;",
+      "        var mine = m.getFrom().toLowerCase().indexOf(me) > -1;",
+      "        if ((p[0] === 'out') !== mine) return;",
+      "        seen[m.getId()] = 1;",
+      "        out.push({ id: m.getId(), thread: t.getId(), dir: p[0], from: m.getFrom(), from_name: m.getFrom().replace(/<.*>/, '').replace(/\"/g, '').trim(),",
+      "          to: m.getTo(), subject: m.getSubject(), body: m.getPlainBody().slice(0, 20000), date: m.getDate().toISOString(),",
+      "          attachments: m.getAttachments().map(function (a) { return a.getName(); }) });",
+      "      });",
+      "    });",
+      "  });",
+      "  for (var i = 0; i < out.length; i += 20) {",
+      "    var r = UrlFetchApp.fetch(URL, { method: 'post', contentType: 'application/json', muteHttpExceptions: true,",
+      "      headers: { apikey: ANON, Authorization: 'Bearer ' + ANON },",
+      "      payload: JSON.stringify({ p_key: KEY, p_channel: 'email', p_msgs: out.slice(i, i + 20) }) });",
+      "    if (r.getResponseCode() >= 300) throw new Error('Portal: ' + r.getContentText().slice(0, 300));",
+      "  }",
+      "  P.setProperty('since', String(started));",
+      "}"
+    ].join("\n");
+  }
+
   // ---- entry: replaces the list view when "Voronka" is chosen --------------------------------
   var listView = A.requests;
   A.requests = async function () {
@@ -268,6 +385,7 @@
     $$("#rf [data-board]").forEach(function (b) { b.onclick = function () { S.board = b.dataset.board; try { localStorage.setItem("mn_req_board", S.board); } catch (e) {} $$("#rf [data-board]").forEach(function (o) { o.classList.toggle("is-on", o === b); }); render(); }; });
     $$("#rf [data-seg]").forEach(function (b) { b.onclick = function () { S.seg = b.dataset.seg; $$("#rf [data-seg]").forEach(function (o) { o.classList.toggle("is-on", o === b); }); render(); }; });
     $("#rf [data-view=list]").onclick = function () { S.view = "list"; try { localStorage.setItem("mn_req_view", "list"); } catch (e) {} A.requests(); };
+    if ($("#pl-chan")) $("#pl-chan").onclick = channels;
     $("#pl-closed-t").onclick = function () { S.showClosed = !S.showClosed; this.classList.toggle("is-on", S.showClosed); render(); };
     var tm; $("#pl-q").oninput = function () { var v = this.value; clearTimeout(tm); tm = setTimeout(function () { S.q = v.trim(); render(); }, 200); };
     try { await load(); } catch (e) { $("#rlist").innerHTML = '<div class="msg msg--err">' + esc(P.err(e)) + '</div>'; return; }
