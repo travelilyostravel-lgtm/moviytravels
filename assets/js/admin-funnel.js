@@ -163,12 +163,60 @@
 
   // ---- moving ---------------------------------------------------------------------------------
   function stageBy(k) { return PRE.concat(CLOSED).filter(function (s) { return s.k === k; })[0]; }
+  // ---- payment by drag: «Avans to'landi» / «To'landi» → confirm the money, the client gets the automatic e-mail ----
+  function addDays(d, n) { var t = new Date(d + "T12:00:00"); if (isNaN(t)) return ""; t.setDate(t.getDate() + n); return t.toISOString().slice(0, 10); }
+  function fullNow(x) { return !!x.start_date && addDays(x.start_date, -14) <= new Date().toISOString().slice(0, 10); }
+  function newKey() { var a = new Uint8Array(18); crypto.getRandomValues(a); return Array.from(a, function (n) { return ("0" + n.toString(16)).slice(-2); }).join(""); }
+  function payModal(x, target) {
+    var tot = +x.price_total || 0, paid0 = +x.paid_total || 0, dep = fullNow(x) ? tot : Math.round(tot * 0.3);
+    var need = target === "paid" ? Math.max(0, tot - paid0) : Math.max(0, dep - paid0);
+    var mail = x.email || "";
+    return new Promise(function (res) {
+      var w = document.createElement("div"); w.className = "pl-modal";
+      w.innerHTML = '<div class="pl-modal__box"><h3>💳 To\'lovni tasdiqlash — ' + esc(x.ref) + '</h3>' +
+        '<p class="p-sub">' + esc(x.contact_name || "") + ' · jami narx <b>' + esc(P.money(tot)) + '</b> · to\'langan ' + esc(P.money(paid0)) +
+        (target === "paid" ? ' · <b>qolgan to\'liq summa</b>' : ' · <b>oldindan to\'lov (' + (fullNow(x) ? "100% — safarga 14 kundan kam" : "30%") + ')</b>') + '</p>' +
+        '<div class="pl-form"><label>Tushgan summa (USD) *<input id="pm-a" type="number" min="1" step="0.01" value="' + (need || "") + '"></label>' +
+        '<label>Sana<input id="pm-d" type="date" value="' + new Date().toISOString().slice(0, 10) + '"></label>' +
+        '<label class="pl-form__full">Usul<select id="pm-m"><option value="bank">Bank o\'tkazmasi</option><option value="card">Karta (Visa/Mastercard)</option><option value="cash">Naqd</option><option value="other">Boshqa</option></select></label></div>' +
+        '<p class="pl-warn">⚠ Faqat pul hisobga <b>haqiqatan tushgan</b> bo\'lsa tasdiqlang. ' + (mail ? 'Mijozga (' + esc(mail) + ') avtomatik xat ketadi: ' + (target === "paid" ? '«to\'liq to\'lov qabul qilindi» + vaucherlar.' : '«oldindan to\'lov qabul qilindi».') : 'Mijozning e-maili yo\'q — xat ketmaydi, o\'zingiz xabar bering.') + '</p>' +
+        '<p class="p-sub">UZS yoki EUR\'da tushgan bo\'lsa — kartani ochib «To\'lov» bo\'limida MB kursi bilan kiriting.</p>' +
+        '<div class="msg" id="pm-msg"></div><div class="p-actions"><button class="btn btn--outline btn--sm" data-r="0">Bekor</button><button class="btn btn--outline btn--sm" data-r="card">Kartani ochish</button><button class="btn btn--gold btn--sm" data-r="1">✅ To\'lov tushdi — tasdiqlash</button></div></div>';
+      document.body.appendChild(w);
+      $$("[data-r]", w).forEach(function (b) { b.onclick = function () {
+        if (b.dataset.r === "1") { var a = +$("#pm-a", w).value; if (!(a > 0)) return P.msg("#pm-msg", "Summani kiriting", "err"); w.remove(); return res({ a: a, d: $("#pm-d", w).value, m: $("#pm-m", w).value, paid0: paid0, tot: tot, dep: dep }); }
+        w.remove(); res(b.dataset.r === "card" ? "card" : null);
+      }; });
+    });
+  }
+  async function payDrop(x, st) {
+    if (!(+x.price_total > 0)) { toast("Avval narxni kiriting — kartadagi «To'lov» bo'limida"); return A.openRequest(x.id).then(function () { var p = document.getElementById("pay-card"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }); }
+    var r = await payModal(x, st.k);
+    if (r === "card") return A.openRequest(x.id).then(function () { var p = document.getElementById("pay-card"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    if (!r) return;
+    var ins = await sb.from("payments").insert({ ref_kind: "request", ref_id: x.id, amount: r.a, currency: "USD", amount_orig: r.a, rate: null, paid_on: r.d, method: r.m });
+    if (ins.error) return toast("Xato: " + ins.error.message);
+    var paid = Math.round((r.paid0 + r.a) * 100) / 100, stt = paid >= r.tot - 0.5 ? "paid" : paid >= r.dep - 0.5 ? "deposit_paid" : "awaiting_payment";
+    var patch = { paid_total: paid, status: stt, updated_at: new Date().toISOString(), balance_due: x.balance_due || (x.start_date ? (fullNow(x) ? new Date().toISOString().slice(0, 10) : addDays(x.start_date, -14)) : null) };
+    if (!x.voucher_key) patch.voucher_key = newKey();
+    if (stt === "paid") { patch.status = "confirmed"; patch.voucher_at = new Date().toISOString(); }
+    var d = Object.assign({}, x.details || {}); delete d.stage; d.stage_at = new Date().toISOString(); patch.details = d;
+    var u = await sb.from("site_requests").update(patch).eq("id", x.id);
+    if (u.error) return toast("Xato: " + u.error.message);
+    Object.assign(x, patch);
+    toast(stt === "awaiting_payment" ? "To'lov yozildi (" + P.money(r.a) + "), lekin hali yetarli emas — lid «30% kutilmoqda» da qoldi" : x.ref + " → " + (stt === "paid" ? "To'landi ✅ — mijozga vaucher xati ketdi" : "Avans to'landi ✅ — mijozga xabar ketdi"));
+    render();
+  }
+
   async function move(id, k) {
     var x = S.rows.filter(function (r) { return r.id === id; })[0], st = stageBy(k);
     if (!x || !st || colOf(x) === k) return;
-    if (st.pay) { toast("To'lov summasini kiritish kerak — so'rov kartasidagi «To'lov» bo'limida belgilang"); return A.openRequest(id).then(function () { var p = document.getElementById("pay-card"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }); }
+    if (st.pay) return payDrop(x, st);
     var patch = { status: st.st, updated_at: new Date().toISOString() };
-    if (st.ask === "pay30") { if (!(await modal("«30% kutilmoqda» ga o'tkazilsinmi?", "Mijozga to'lov ma'lumotlari bilan avtomatik xat ketadi (e-maili bo'lsa). Narx kartada kiritilganini tekshiring.", null))) return; }
+    if (st.ask === "pay30") {
+      if (!(+x.price_total > 0)) { toast("Avval narxni kiriting — mijozga narxsiz to'lov xati ketmasin"); return A.openRequest(id).then(function () { var p = document.getElementById("pay-card"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }); }
+      if (!(await modal("«30% kutilmoqda» ga o'tkazilsinmi?", "Mijozga " + (x.email ? "(" + x.email + ") " : "") + "narx (" + P.money(+x.price_total) + ") va to'lov ma'lumotlari bilan avtomatik xat ketadi.", null))) return;
+    }
     if (st.ask === "reason") { var cr = await modal("Bekor qilish sababi", "Mijoz kabinetida ko'radi va tuzatib qayta yubora oladi.", "Masalan: sanada joy qolmadi — boshqa sana tanlang"); if (!cr) return; patch.cancel_reason = cr; }
     var d = Object.assign({}, x.details || {}); if (st.sg) d.stage = st.sg; else delete d.stage;
     d.stage_at = new Date().toISOString(); patch.details = d;
@@ -188,6 +236,12 @@
     setTimeout(function () { document.addEventListener("click", function h(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener("click", h); } }); }, 0);
   }
 
+  function panBoard(b) {           // drag the empty background left/right to see the other stages
+    var down = false, x0 = 0, s0 = 0;
+    b.addEventListener("mousedown", function (e) { if (e.target.closest(".pl-card,button,input,select,textarea,a,.pl-qf")) return; down = true; x0 = e.pageX; s0 = b.scrollLeft; b.classList.add("is-pan"); });
+    window.addEventListener("mouseup", function () { down = false; b.classList.remove("is-pan"); });
+    b.addEventListener("mousemove", function (e) { if (!down) return; e.preventDefault(); b.scrollLeft = s0 - (e.pageX - x0); });
+  }
   function bind(box) {
     $$(".pl-card", box).forEach(function (c) {
       c.addEventListener("click", function (e) {
@@ -204,6 +258,7 @@
       z.addEventListener("drop", function (e) { e.preventDefault(); z.classList.remove("is-over"); var id = e.dataTransfer.getData("text/plain"); if (id) move(id, z.dataset.col); });
     });
     bindQuick(box);
+    $$(".pl-board", box).forEach(panBoard);
   }
 
   // ---- small UI helpers (no browser dialogs) -------------------------------------------------
