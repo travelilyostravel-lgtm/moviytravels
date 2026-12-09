@@ -309,13 +309,19 @@
     var code = gmailScript(st.gmail_key);
     w.innerHTML = '<div class="pl-modal__box pl-modal__box--wide"><h3>🔌 Lidlar qayerdan tushadi</h3>' +
       '<table class="tbl"><tr><th>✉️ Gmail (moviynomad4214)</th><td>' + (st.gmail_last ? (ok ? '✅ ishlayapti' : '⚠ oxirgi ulanish eski') + ' · oxirgi: ' + new Date(st.gmail_last).toLocaleString("ru-RU") + ' · jami xabar: ' + st.gmail_count : '⏳ hali ulanmagan') + '</td></tr>' +
-      '<tr><th>✈ Telegram</th><td>keyingi bosqich</td></tr><tr><th>📱 WhatsApp</th><td>keyingi bosqich (Meta)</td></tr><tr><th>📷 Instagram</th><td>keyingi bosqich (Meta)</td></tr></table>' +
+      '<tr><th>✈ Telegram (@moviy_safina)</th><td>' + (st.tg_connected ? '✅ ulangan' + (st.tg_owner ? ' (' + esc(st.tg_owner) + ')' : '') + (st.tg_last ? ' · oxirgi: ' + new Date(st.tg_last).toLocaleString("ru-RU") : '') + ' · jami xabar: ' + (st.tg_count || 0) : '⏳ hali ulanmagan — pastdagi «Telegram\'ni ulash» ga qarang') + '</td></tr><tr><th>📱 WhatsApp</th><td>keyingi bosqich (Meta)</td></tr><tr><th>📷 Instagram</th><td>keyingi bosqich (Meta)</td></tr></table>' +
       '<h3 style="margin-top:16px">✉️ Gmail\'ni ulash (bir marta, 5 daqiqa)</h3><ol class="pl-steps">' +
       '<li><b>moviynomad4214@gmail.com</b> akkauntida <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com → Yangi loyiha</a> oching.</li>' +
       '<li>U yerdagi hamma matnni o\'chirib, pastdagi kodni to\'liq qo\'ying (<b>Kodni nusxa olish</b> tugmasi). Loyiha nomini «Moviy Nomad lidlar» deb qo\'ying va 💾 saqlang.</li>' +
       '<li>Yuqoridagi funksiyalar ro\'yxatidan <b>setup</b> ni tanlab, <b>▶ Run</b> bosing.</li>' +
       '<li>Google ruxsat so\'raydi: <b>Review permissions</b> → moviynomad4214 akkaunti → <b>Advanced</b> → <b>Go to Moviy Nomad lidlar</b> → <b>Allow</b>. (Skript faqat shu pochtani o\'qiydi va xatlarni portalga yuboradi.)</li>' +
       '<li>Tayyor. Har 5 daqiqada yangi xatlar «Yangi lid» ga tushadi, eski mijozning xati uning kartochkasiga qo\'shiladi. Oxirgi 3 kunlik xatlar darhol tushadi.</li></ol>' +
+      '<h3 style="margin-top:16px">✈ Telegram\'ni ulash (@moviy_safina, 3 qadam)</h3><ol class="pl-steps">' +
+      '<li><b>@moviy_safina</b> akkauntida <b>Telegram Premium</b> yoqilgan bo\'lishi kerak (Sozlamalar → Telegram Premium). Busiz Telegram bot ulashga ruxsat bermaydi.</li>' +
+      '<li>Botni yaratgan akkauntda <b>@BotFather</b> → /mybots → <b>@moviynomad_partners_bot</b> → Bot Settings → <b>Business Mode</b> → <b>Turn on</b>.</li>' +
+      '<li>@moviy_safina telefonida: <b>Sozlamalar → Telegram Business → Chat-botlar</b> → <b>@moviynomad_partners_bot</b> ni yozing → «Barcha shaxsiy chatlar» → <b>Qo\'shish</b>. «Javob berish» ruxsati shart emas — bot faqat o\'qiydi.</li></ol>' +
+      '<p class="p-sub">Ulangach, shu oynada «✅ ulangan» chiqadi. Mijozlar bilan yozishmalar, Safinaning javoblari ham, kartochkalarga o\'zi tushadi; yangi odam yozsa — «Yangi lid». Bot mijozga hech narsa yozmaydi, mijoz uni ko\'rmaydi.</p>' +
+      '<h3 style="margin-top:16px">✉️ Gmail kodi</h3>' +
       '<div class="p-actions"><button class="btn btn--gold btn--sm" id="pl-copy">📋 Kodni nusxa olish</button><span class="p-sub" id="pl-copied"></span></div>' +
       '<textarea class="pl-code" readonly rows="10">' + esc(code) + '</textarea>' +
       '<p class="p-sub">Kodda maxfiy kalit bor — uni boshqalarga yubormang. Kalit faqat shu portalga xat yuborishga ruxsat beradi.</p>' +

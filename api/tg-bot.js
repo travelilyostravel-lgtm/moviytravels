@@ -37,7 +37,7 @@ module.exports = async function handler(req, res) {
   var q = req.query || {};
 
   if (req.method === "GET" && q.setup) {
-    var r = await tg(token, "setWebhook", { url: SITE + "/api/tg-bot", secret_token: hookSecret(token), allowed_updates: ["message", "callback_query"], drop_pending_updates: true });
+    var r = await tg(token, "setWebhook", { url: SITE + "/api/tg-bot", secret_token: hookSecret(token), allowed_updates: ["message", "callback_query", "business_connection", "business_message"], drop_pending_updates: true });
     var me = await tg(token, "getMe", {});
     return res.status(200).json({ ok: !!r.ok, webhook: r.description || "", bot: me.result ? me.result.username : "" });
   }
@@ -67,7 +67,24 @@ module.exports = async function handler(req, res) {
 
   if (req.method === "POST") {
     if (req.headers["x-telegram-bot-api-secret-token"] !== hookSecret(token)) return res.status(401).end();
-    var u = await readBody(req), msg = u.message || {}, chat = msg.chat && msg.chat.id, text = String(msg.text || "").trim();
+    var u = await readBody(req);
+    // Telegram Business: the manager account (@moviy_safina) connected this bot → its private chats go to the admin pipeline
+    if (u.business_connection) {
+      var bc = u.business_connection;
+      try { await rpc("inbox_tg_conn", { p_key: key, p_owner: bc.user && bc.user.username ? "@" + bc.user.username : String(bc.user && bc.user.first_name || ""), p_on: !!bc.is_enabled }); } catch (e) { console.error("tg conn", e); }
+      return res.status(200).end();
+    }
+    if (u.business_message) {
+      var bm = u.business_message, bchat = bm.chat || {};
+      if (bchat.type && bchat.type !== "private") return res.status(200).end();
+      var media = bm.photo ? "📷 rasm" : bm.video ? "🎬 video" : bm.voice ? "🎤 ovozli xabar" : bm.video_note ? "🎥 video xabar" : bm.document ? "📎 " + (bm.document.file_name || "fayl") : bm.sticker ? "stiker " + (bm.sticker.emoji || "") : bm.location ? "📍 joylashuv" : bm.contact ? "👤 kontakt: " + (bm.contact.phone_number || "") : null;
+      var one = { id: bchat.id + ":" + bm.message_id, chat: String(bchat.id), dir: bm.from && bm.from.id === bchat.id ? "in" : "out",
+        name: [bchat.first_name, bchat.last_name].filter(Boolean).join(" "), username: bchat.username || "",
+        text: String(bm.text || bm.caption || (media ? "[" + media + "]" : "")), date: bm.date, media: media };
+      try { await rpc("inbox_ingest_tg", { p_key: key, p_msgs: [one] }); } catch (e) { console.error("tg inbox", e); }
+      return res.status(200).end();
+    }
+    var msg = u.message || {}, chat = msg.chat && msg.chat.id, text = String(msg.text || "").trim();
     var api = function (m, b) { return tg(token, m, b); };
     var mm = /^\/start(?:\s+(p[0-9a-f]{18}))?$/.exec(text);
     if (u.callback_query || !(mm && mm[1])) {                       // registration questions, buttons, /kabinet
