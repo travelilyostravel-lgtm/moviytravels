@@ -755,6 +755,8 @@ def render_admin():
     <div id="v-2fa" class="hidden"></div></div></section>
   <section id="v-today" class="hidden"></section>
   <section id="v-cabinet" class="hidden"></section>
+  <section id="v-finance" class="hidden"></section>
+  <section id="v-calendar" class="hidden"></section>
   <section id="v-team" class="hidden"></section>
   <section id="v-customers" class="hidden"></section>
   <section id="v-stats" class="hidden"></section>

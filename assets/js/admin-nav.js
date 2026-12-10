@@ -9,25 +9,37 @@
   var P = window.MNP; if (!P || !P.sb) return;
   var sb = P.sb, $ = P.$, $$ = P.$$, esc = P.esc, A = window.MNA = window.MNA || {};
 
+  // 10.12.2026: Omon CRM kabi — tepada asosiy sahifalar, pastda yig'iladigan guruhlar, bo'lim ichida tezkor amallar
   var MENU = [
-    { g: "Sotuv", items: [["requests", "🧳", "B2C so'rovlar"], ["bookings", "🏢", "B2B agent bronlari"], ["agencies", "🤝", "Agentliklar"], ["customers", "👥", "Mijozlar bazasi"]] },
+    { g: "Asosiy", k: "main", items: [["today", "🏠", "Bosh sahifa"], ["finance", "💰", "Moliya"], ["requests", "🧳", "So'rovlar (lidlar)"], ["calendar", "📆", "Kalendar"], ["cabinet", "👤", "Kabinet"]] },
+    { g: "Savdo", items: [["bookings", "🏢", "B2B agent bronlari"], ["agencies", "🤝", "Agentliklar"], ["customers", "👥", "Mijozlar bazasi"]] },
     { g: "Turlar", items: [["groups", "📅", "Guruh sanalari"], ["tourcfg", "🚐", "Konfigurator va mashinalar"], ["prices", "💲", "Narxlar"], ["posts", "📝", "Hikoyalar"]] },
     { g: "Hamkorlar", items: [["partners", "🧭", "Hamkorlar"]] },
     { g: "Sayt va xizmatlar", items: [["events", "🎟", "Tadbirlar"], ["food", "🍽", "Restoranlar"], ["esim", "📶", "eSIM"]] },
-    { g: "Tahlil", items: [["stats", "📈", "Statistika"]] },
+    { g: "O'sish", items: [["stats", "📈", "Statistika"]] },
     { g: "Jamoa", items: [["team", "👔", "Menejerlar va qurilmalar"]] }
   ];
   var DESK = { sales: ["requests", "bookings", "agencies", "customers", "groups", "tourcfg", "partners"], ops: ["bookings", "groups", "partners"], content: ["posts", "events", "food"] };
   var DESK_N = { sales: "Sotuv", ops: "Operatsiya", content: "Kontent" };
   var FAV0 = ["requests", "groups", "tourcfg", "partners"];
-  var HASH = { today: "bugun", cabinet: "kabinet", bookings: "b2b", requests: "b2c", agencies: "agentliklar", customers: "mijozlar", groups: "groups", tourcfg: "konfigurator", prices: "narxlar", posts: "hikoyalar", partners: "hamkorlar", events: "tadbirlar", food: "restoranlar", esim: "esim", stats: "statistika", team: "jamoa" };
+  var BASE = ["today", "cabinet", "finance", "calendar"];   // everyone (founder and managers) has these; managers see only their own figures
+  // tezkor amallar: bo'lim ochiladi, keyin shu tugma bosiladi (ro'yxat filtri, voronka bosqichi …) yoki sahifaning shu qismiga o'tiladi
+  var SUB = {
+    finance: [["📊", "Umumiy ko'rsatkichlar", "#fn-top"], ["🗓", "Oylar bo'yicha", "#fn-month"], ["💳", "Tushgan to'lovlar", "#fn-pay"], ["⏳", "Qarzdorlar", "#fn-due"]],
+    requests: [["🎯", "Sotuvgacha voronka", "#rf [data-board=pre]"], ["✈", "Sotuvdan keyin", "#rf [data-board=post]"], ["➕", "Yangi lid qo'shish", ["#rf [data-board=pre]", "#pl-quick"]], ["🅱", "Faqat B2B", "#rf [data-seg=b2b]"], ["🔌", "Kanallar", "#pl-chan", "admin"]],
+    cabinet: [["▦", "Voronka", "#cab-fun"], ["💳", "To'lov kutilayotganlar", "#cab-due"], ["📋", "Ochiq ishlar", "#cab-open"]],
+    bookings: [["🆕", "Yangi so'rovlar", "#bf [data-f=request]"], ["💸", "To'lov qilinganlar", "#bf [data-f=payment_reported]"], ["✅", "To'langanlar", "#bf [data-f=paid]"], ["📂", "Hammasi", "#bf [data-f=all]"]],
+    agencies: [["🕓", "Tekshiruvda", "#af [data-f=pending]"], ["✅", "Tasdiqlangan", "#af [data-f=approved]"], ["📂", "Hammasi", "#af [data-f=all]"]],
+    partners: [["🕓", "Tekshiruvda", "[data-pf=pending]"], ["🌐", "Saytda", "[data-pf=approved]"], ["⏸", "Yopiq", "[data-pf=paused]"], ["📂", "Hammasi", "[data-pf=all]"]]
+  };
+  var HASH = { today: "bugun", cabinet: "kabinet", finance: "moliya", calendar: "kalendar", bookings: "b2b", requests: "b2c", agencies: "agentliklar", customers: "mijozlar", groups: "groups", tourcfg: "konfigurator", prices: "narxlar", posts: "hikoyalar", partners: "hamkorlar", events: "tadbirlar", food: "restoranlar", esim: "esim", stats: "statistika", team: "jamoa" };
   var PARENT = { booking: "bookings", agency: "agencies", request: "requests", group: "groups" };
   var ITEM = {}; MENU.forEach(function (g) { g.items.forEach(function (it) { ITEM[it[0]] = it; }); });
 
   var me = null, allowed = [], favs = [], current = "", favStore = "db";
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function tabBtn(v) { return $('#tabs button[data-view="' + v + '"]'); }
-  function can(v) { return v === "today" || v === "cabinet" || allowed.indexOf(v) > -1; }
+  function can(v) { return BASE.indexOf(v) > -1 || allowed.indexOf(v) > -1; }
   function label(v) { return ITEM[v] ? ITEM[v][2] : ((tabBtn(v) || {}).textContent || v).replace(/🔴\s*\d+/, "").trim(); }
   function icon(v) { return ITEM[v] ? ITEM[v][1] : "•"; }
 
@@ -67,7 +79,25 @@
     if (!can(v)) v = "today";
     if (v === "today") return A.today();
     if (v === "cabinet") return A.cabinet();
+    if (v === "finance") return A.finance();
+    if (v === "calendar") return A.calendar();
     var b = tabBtn(v); if (b) b.click(); else A.today();
+  }
+  // tezkor amal: bo'limni ochib, kerakli tugmani bosadi yoki sahifaning kerakli qismiga o'tadi
+  function runSub(v, sel) {
+    var list = Array.isArray(sel) ? sel.slice() : [sel];
+    var nav = current !== v; if (nav) go(v);
+    var tries = 0;
+    var step = (function () {
+      if (!list.length) return;
+      var el = document.querySelector(list[0]);
+      if (!el) { if (++tries < 40) return setTimeout(step, 150); return; }
+      tries = 0; list.shift();
+      if (el.tagName === "BUTTON" || el.tagName === "A") el.click();
+      else { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("an-flash"); setTimeout(function () { el.classList.remove("an-flash"); }, 1600); }
+      if (list.length) setTimeout(step, 350);
+    }); setTimeout(step, nav ? 700 : 0);   // bo'lim to'liq chizilishini kutamiz
+    closeDrawer();
   }
   A.go = go;
   function note(t) {
@@ -93,39 +123,102 @@
 
   // ---------------------------------------------------------------- side menu
   function row(v, isFav) {
-    var f = favs.indexOf(v) > -1, n = badge(v);
+    var f = favs.indexOf(v) > -1, n = badge(v), sub = !isFav && (SUB[v] || []).filter(function (x) { return x[3] !== "admin" || me.role === "admin"; });
+    var op = sub && sub.length && openSub[v];
     return '<div class="an-row' + (isFav ? " an-fav" : "") + '"' + (isFav ? ' draggable="true" data-fav="' + v + '"' : "") + '>' +
       '<button type="button" class="an-item" data-go="' + v + '" title="' + esc(label(v)) + '"><i aria-hidden="true">' + icon(v) + '</i><span>' + esc(label(v)) + '</span><b class="an-badge" data-badge="' + v + '"' + (n ? "" : " hidden") + '>' + n + '</b></button>' +
-      '<button type="button" class="an-star" data-star="' + v + '" aria-pressed="' + f + '" aria-label="' + (f ? "Sevimlilardan olib tashlash" : "Sevimlilarga qo'shish") + '" title="' + (f ? "Sevimlilardan olib tashlash" : "Sevimlilarga qo'shish") + '">' + (f ? "⭐" : "☆") + '</button></div>';
+      (sub && sub.length ? '<button type="button" class="an-tw" data-tw="' + v + '" aria-expanded="' + !!op + '" aria-label="' + esc(label(v)) + ': tezkor amallar">' + (op ? "▾" : "▸") + '</button>' :
+        '<button type="button" class="an-star" data-star="' + v + '" aria-pressed="' + f + '" aria-label="' + (f ? "Sevimlilardan olib tashlash" : "Sevimlilarga qo'shish") + '" title="' + (f ? "Sevimlilardan olib tashlash" : "Sevimlilarga qo'shish") + '">' + (f ? "⭐" : "☆") + '</button>') + '</div>' +
+      (sub && sub.length ? '<div class="an-sub"' + (op ? "" : " hidden") + '>' + sub.map(function (x, i) { return '<button type="button" class="an-si" data-sv="' + v + '" data-si="' + i + '"><i aria-hidden="true">' + x[0] + '</i><span>' + esc(x[1]) + '</span></button>'; }).join("") + '</div>' : "");
   }
+  var openSub = {}, openG = {};
+  try { openSub = JSON.parse(ls("mn_an_sub") || "{}"); openG = JSON.parse(ls("mn_an_g") || "{}"); } catch (e) {}
   function drawSide() {
     var side = $("#an-side"); if (!side) return;
-    var open = ls("mn_an_all") !== "0";
-    var groups = MENU.map(function (g) { return { g: g.g, items: g.items.map(function (i) { return i[0]; }).filter(can) }; });
+    var groups = MENU.map(function (g) { return { g: g.g, k: g.k || g.g, main: g.k === "main", items: g.items.map(function (i) { return i[0]; }).filter(can) }; });
     var known = Object.keys(ITEM), extra = allowed.filter(function (v) { return known.indexOf(v) < 0; });   // nothing gets lost
-    if (extra.length) groups.push({ g: "Boshqa", items: extra });
-    var fv = favs.filter(can);
-    side.innerHTML = '<nav class="an-nav">' +
-      '<div class="an-row"><button type="button" class="an-item an-home" data-go="today" title="Bosh sahifa — Bugun"><i aria-hidden="true">🏠</i><span>Bosh sahifa</span></button></div>' +
-      '<div class="an-row"><button type="button" class="an-item" data-go="cabinet" title="' + (me.role === "admin" ? "Menejerlar kabineti" : "Mening kabinetim") + '"><i aria-hidden="true">👤</i><span>' + (me.role === "admin" ? "Menejerlar kabineti" : "Mening kabinetim") + '</span></button></div>' +
-      '<div class="an-h"><i aria-hidden="true">⭐</i><span>Sevimlilar</span></div>' +
-      '<div class="an-favs" id="an-favs">' + (fv.length ? fv.map(function (v) { return row(v, true); }).join("") : '<p class="an-empty">☆ belgisini bosib bo\'limni shu yerga qo\'shing</p>') + '</div>' +
-      '<button type="button" class="an-h an-all" id="an-all" aria-expanded="' + open + '" aria-controls="an-groups"><i aria-hidden="true">📂</i><span>Barcha bo\'limlar</span><b class="an-badge" id="an-allbadge" hidden></b><em aria-hidden="true">' + (open ? "▾" : "▸") + '</em></button>' +
-      '<div class="an-groups" id="an-groups"' + (open ? "" : " hidden") + '>' + groups.filter(function (g) { return g.items.length; }).map(function (g) {
-        return '<div class="an-g"><div class="an-gh">' + esc(g.g) + '</div>' + g.items.map(function (v) { return row(v, false); }).join("") + '</div>';
-      }).join("") + '</div>' +
-      '<button type="button" class="an-collapse" id="an-collapse" aria-label="Menyuni yig\'ish yoki ochish"><i aria-hidden="true">⇤</i><span>Yig\'ish</span></button></nav>';
-    $$("[data-go]", side).forEach(function (b) { b.onclick = function () { go(b.dataset.go); }; });
+    if (extra.length) groups.push({ g: "Boshqa", k: "Boshqa", items: extra });
+    var fv = favs.filter(can), owner = me.role === "admin";
+    var gOpen = function (k) { return openG[k] !== false; };
+    side.innerHTML = '<div class="an-brand"><span class="an-bt"><small>' + (owner ? "Rahbar portali" : "Menejer portali") + '</small></span>' +
+      '<button type="button" class="an-collapse" id="an-collapse" aria-label="Menyuni yig\'ish yoki ochish" title="Menyuni yig\'ish / ochish">◧</button></div>' +
+      '<nav class="an-nav">' + groups.filter(function (g) { return g.items.length; }).map(function (g) {
+        var op = g.main || gOpen(g.k), sum = 0; g.items.forEach(function (v) { sum += badge(v); });
+        return '<div class="an-g">' + (g.main ? '<div class="an-gh">' + esc(g.g) + '</div>' :
+          '<button type="button" class="an-gh an-ghb" data-g="' + esc(g.k) + '" aria-expanded="' + op + '"><span>' + esc(g.g) + '</span>' + (!op && sum ? '<b class="an-badge">' + sum + '</b>' : '') + '<em aria-hidden="true">' + (op ? "▾" : "▸") + '</em></button>') +
+          '<div class="an-gi"' + (op ? "" : " hidden") + '>' + g.items.map(function (v) { return row(v, false); }).join("") + '</div></div>';
+      }).join("") +
+      '<div class="an-g"><button type="button" class="an-gh an-ghb" data-g="fav" aria-expanded="' + gOpen("fav") + '"><span>⭐ Sevimlilar</span><em aria-hidden="true">' + (gOpen("fav") ? "▾" : "▸") + '</em></button>' +
+      '<div class="an-favs an-gi" id="an-favs"' + (gOpen("fav") ? "" : " hidden") + '>' + (fv.length ? fv.map(function (v) { return row(v, true); }).join("") : '<p class="an-empty">☆ belgisini bosib bo\'limni shu yerga qo\'shing</p>') + '</div></div>' +
+      '</nav>' +
+      '<div class="an-me"><button type="button" class="an-mebtn" id="an-mebtn" aria-haspopup="true" aria-expanded="false" title="Kabinetlar: ' + (owner ? "menejer kabinetiga o'tish" : "boshqa akkauntga kirish") + '">' +
+        '<span class="an-ava" aria-hidden="true">' + esc(((me.full_name || me.email || "?").trim()[0] || "?").toUpperCase()) + '</span>' +
+        '<span class="an-mt"><b>' + esc(firstName(me.full_name || me.email || "")) + '</b><small>' + (owner ? "Rahbar · Admin" : "Menejer") + '</small></span><em aria-hidden="true">⇅</em></button>' +
+        '<div class="an-mepop" id="an-mepop" hidden></div></div>';
+    $$("[data-go]", side).forEach(function (b) { b.onclick = function () { var v = b.dataset.go; if (SUB[v] && !openSub[v]) { openSub[v] = true; ls("mn_an_sub", JSON.stringify(openSub)); drawSide(); } go(v); }; });
     $$("[data-star]", side).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); toggleFav(b.dataset.star); }; });
-    $("#an-all").onclick = function () { ls("mn_an_all", open ? "0" : "1"); drawSide(); };
+    $$("[data-tw]", side).forEach(function (b) { b.onclick = function () { var v = b.dataset.tw; openSub[v] = !openSub[v]; ls("mn_an_sub", JSON.stringify(openSub)); drawSide(); }; });
+    $$("[data-si]", side).forEach(function (b) { b.onclick = function () { var x = SUB[b.dataset.sv].filter(function (q) { return q[3] !== "admin" || me.role === "admin"; })[+b.dataset.si]; runSub(b.dataset.sv, x[2]); }; });
+    $$("[data-g]", side).forEach(function (b) { b.onclick = function () { var k = b.dataset.g; openG[k] = !gOpen(k); ls("mn_an_g", JSON.stringify(openG)); drawSide(); }; });
     $("#an-collapse").onclick = function () { var c = !document.body.classList.contains("an-mini"); ls("mn_an_mini", c ? "1" : "0"); applyMini(); };
+    $("#an-mebtn").onclick = function (e) { e.stopPropagation(); mePop(); };
     dragFavs();
     applyMini(); updateBadges(); onShow();
+  }
+
+  // ---------------------------------------------------------------- pastki tugma: kabinetlar o'rtasida o'tish
+  // Asoschi: istalgan menejer kabinetini ochadi (o'z akkauntidan chiqmaydi).
+  // Menejer: faqat o'z kabineti. Boshqa menejer kabinetiga faqat o'sha menejerning login-paroli bilan kiradi.
+  async function mePop() {
+    var pop = $("#an-mepop"), btn = $("#an-mebtn"); if (!pop) return;
+    if (!pop.hidden) { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); return; }
+    var owner = me.role === "admin", st = [];
+    try { st = (A.staffList ? await A.staffList() : []).filter(function (x) { return x.active !== false && (x.role === "manager" || x.role === "admin"); }); } catch (e) {}
+    var cur = owner ? cabWho : me.id;
+    var it = function (id, nm, sub, on) { return '<button type="button" class="an-po' + (on ? " is-on" : "") + '" data-who="' + esc(id) + '"><span class="an-ava an-ava--s">' + esc((nm.trim()[0] || "?").toUpperCase()) + '</span><span><b>' + esc(nm) + '</b><small>' + esc(sub) + '</small></span>' + (on ? '<i>✓</i>' : '') + '</button>'; };
+    var h = '<div class="an-ph">' + (owner ? "Kimning kabinetini ochamiz?" : "Kabinetlar") + '</div>';
+    if (owner) {
+      h += it("all", "Hamma menejerlar", "umumiy ko'rinish", cur === "all");
+      st.filter(function (x) { return x.role === "manager"; }).forEach(function (x) { h += it(x.id, x.full_name || x.email, "Menejer kabineti", cur === x.id); });
+    } else {
+      h += it(me.id, me.full_name || me.email || "Men", "Mening kabinetim", true);
+      st.filter(function (x) { return x.id !== me.id; }).forEach(function (x) { h += it("as:" + x.id, x.full_name || x.email, (x.role === "admin" ? "Rahbar" : "Menejer") + " · login-parol bilan", false); });
+      h += '<button type="button" class="an-po" data-who="as:"><span class="an-ava an-ava--s">🔑</span><span><b>Boshqa akkauntga kirish</b><small>login va parol bilan</small></span></button>';
+    }
+    h += '<div class="an-psep"></div><button type="button" class="an-po" data-who="logout"><span class="an-ava an-ava--s">🚪</span><span><b>Chiqish</b></span></button>';
+    pop.innerHTML = h; pop.hidden = false; btn.setAttribute("aria-expanded", "true");
+    $$("[data-who]", pop).forEach(function (b) { b.onclick = function () {
+      var w = b.dataset.who; pop.hidden = true; btn.setAttribute("aria-expanded", "false");
+      if (w === "logout") { sb.auth.signOut().then(function () { location.reload(); }); return; }
+      if (w.indexOf("as:") === 0) { var x = st.filter(function (s) { return s.id === w.slice(3); })[0]; return loginAs(x); }
+      if (owner) { cabWho = w; go("cabinet"); if (current === "cabinet") A.cabinet(); }
+      else go("cabinet");
+    }; });
+    setTimeout(function () { document.addEventListener("click", function off(e) { if (!pop.contains(e.target)) { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); document.removeEventListener("click", off); } }); }, 0);
+  }
+  function loginAs(x) {
+    var d = document.createElement("div"); d.className = "an-modal";
+    d.innerHTML = '<div class="an-mbox" role="dialog" aria-modal="true" aria-labelledby="an-mt"><h3 id="an-mt">🔑 ' + (x ? esc(x.full_name || x.email) + " kabinetiga kirish" : "Boshqa akkauntga kirish") + '</h3>' +
+      '<p class="p-sub">Shu xodimning o\'z login (e-mail) va parolini yozing. Kirgach, siz u xodim nomidan ishlaysiz; o\'z kabinetingizga qaytish uchun yana o\'z parolingiz bilan kirasiz.</p>' +
+      '<form><div class="fld"><label>E-mail (login)</label><input type="email" name="em" required value="' + esc((x && x.email) || "") + '" autocomplete="username"></div>' +
+      '<div class="fld" style="margin-top:10px"><label>Parol</label><input type="password" name="pw" required autocomplete="current-password"></div>' +
+      '<div class="msg" id="an-lm" role="status"></div><div class="p-actions"><button class="btn btn--gold" type="submit">Kirish</button><button class="btn btn--outline" type="button" data-x>Bekor qilish</button></div></form></div>';
+    document.body.appendChild(d);
+    var f = $("form", d); (x && x.email ? f.pw : f.em).focus();
+    var close = function () { d.remove(); };
+    $("[data-x]", d).onclick = close; d.onclick = function (e) { if (e.target === d) close(); };
+    d.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    f.onsubmit = async function (e) {
+      e.preventDefault(); P.msg("#an-lm", "Tekshirilmoqda…");
+      var r = await sb.auth.signInWithPassword({ email: f.em.value.trim().toLowerCase(), password: f.pw.value });
+      if (r.error) return P.msg("#an-lm", "Login yoki parol noto'g'ri.", "err");   // o'z sessiyangiz saqlanib qoladi
+      location.hash = "#kabinet"; location.reload();
+    };
   }
   function applyMini() {
     var c = ls("mn_an_mini") === "1";
     document.body.classList.toggle("an-mini", c);
-    var b = $("#an-collapse"); if (b) { $("i", b).textContent = c ? "⇥" : "⇤"; $("span", b).textContent = c ? "Ochish" : "Yig'ish"; }
+    var b = $("#an-collapse"); if (b) b.title = c ? "Menyuni ochish" : "Menyuni yig'ish";
   }
   // mobile: ☰ opens the menu as a slide-out panel
   function closeDrawer() { document.body.classList.remove("an-open"); var b = $("#an-burger"); if (b) b.setAttribute("aria-expanded", "false"); }
@@ -311,16 +404,16 @@
       (owner ? '<div class="filters" id="cab-who"><button data-w="all" class="' + (cabWho === "all" ? "is-on" : "") + '">Hammasi</button>' + staff.map(function (x) { return '<button data-w="' + x.id + '" class="' + (cabWho === x.id ? "is-on" : "") + '">' + esc(x.full_name || x.email) + '</button>'; }).join("") + '<button data-w="none" class="' + (cabWho === "none" ? "is-on" : "") + '">Biriktirilmagan</button></div>' : '') +
       '<div class="an-kpi">' +
       [["🧳", open.length, "Ochiq B2C ishlar"], ["👥", Object.keys(cust).length, "Mijozlar"], ["💰", usd(sold), "Sotilgan (B2C)"], ["✅", usd(paid), "To'langan"], ["⏳", usd(sold - paid), "Qoldiq (kutilmoqda)"], ["🏢", bk.filter(function (b) { return b.status !== "cancelled"; }).length, "B2B bronlar"]].map(function (k) { return '<div class="an-k"><i aria-hidden="true">' + k[0] + '</i><b>' + k[1] + '</b><small>' + k[2] + '</small></div>'; }).join("") + '</div></div>';
-    h += '<div class="p-card"><h3 style="margin:0 0 10px">Voronka — B2C so\'rovlar qaysi bosqichda</h3><div class="an-fun">' + STG.map(function (s) {
+    h += '<div class="p-card" id="cab-fun"><h3 style="margin:0 0 10px">Voronka — B2C so\'rovlar qaysi bosqichda</h3><div class="an-fun">' + STG.map(function (s) {
       var k = byS[s[0]] || { n: 0, sum: 0 };
       return '<button type="button" class="an-fr" data-st="' + s[0] + '"><span>' + s[1] + '</span><i style="width:' + Math.max(2, Math.round(k.n / mx * 100)) + '%"></i><b>' + k.n + '</b><small>' + (k.sum ? usd(k.sum) : "") + '</small></button>';
     }).join("") + '</div>' +
       '<p class="p-sub" style="margin-top:10px">B2B bronlar: ' + BST.map(function (s) { return s[1] + ' <b>' + (byB[s[0]] || 0) + '</b>'; }).join(" · ") + '</p></div>';
-    h += '<div class="p-card"><h3 style="margin:0 0 8px">💳 To\'lov kutilayotganlar</h3>' + (due.length ? '<ul class="an-todo">' + due.slice(0, 30).map(function (x) {
+    h += '<div class="p-card" id="cab-due"><h3 style="margin:0 0 8px">💳 To\'lov kutilayotganlar</h3>' + (due.length ? '<ul class="an-todo">' + due.slice(0, 30).map(function (x) {
       var late = x.balance_due < dayStr(new Date());
       return '<li class="an-t an-t--' + (late ? "r" : "y") + '"><button type="button" data-tk="rq" data-id="' + x.id + '"><span class="an-dot"></span><span><b>' + esc(x.ref) + '</b> — ' + esc(x.contact_name || "") + ' · qoldiq ' + usd((+x.price_total || 0) - (+x.paid_total || 0)) + ' / ' + usd(x.price_total) + '</span><small>' + (late ? "muddati o'tdi " : "muddat ") + P.date(x.balance_due) + '</small></button></li>';
     }).join("") + '</ul>' : '<p class="an-empty">To\'lov kutilayotgan ish yo\'q.</p>') + '</div>';
-    h += '<div class="p-card"><h3 style="margin:0 0 8px">Ochiq ishlar (' + open.length + ')</h3>' + (open.length ? '<div style="overflow:auto"><table class="tbl"><thead><tr><th>Raqam</th><th>Mijoz</th><th>Tur / xizmat</th><th>Bosqich</th><th>Safar</th><th class="num">Narx</th><th class="num">To\'langan</th>' + (owner && cabWho === "all" ? '<th>Menejer</th>' : '') + '</tr></thead><tbody>' +
+    h += '<div class="p-card" id="cab-open"><h3 style="margin:0 0 8px">Ochiq ishlar (' + open.length + ')</h3>' + (open.length ? '<div style="overflow:auto"><table class="tbl"><thead><tr><th>Raqam</th><th>Mijoz</th><th>Tur / xizmat</th><th>Bosqich</th><th>Safar</th><th class="num">Narx</th><th class="num">To\'langan</th>' + (owner && cabWho === "all" ? '<th>Menejer</th>' : '') + '</tr></thead><tbody>' +
       open.slice(0, 200).map(function (x) {
         var st = (STG.filter(function (s) { return s[0] === x.status; })[0] || [0, x.status])[1], mg = (staff.filter(function (m) { return m.id === x.assigned_to; })[0] || {}).full_name;
         return '<tr class="click" data-rq="' + x.id + '"><td><b>' + esc(x.ref) + '</b><br><small>' + P.date(x.created_at) + '</small></td><td>' + esc(x.contact_name || "—") + '</td><td>' + esc(x.tour_title || x.service || x.kind || "") + '</td><td>' + esc(st) + '</td><td>' + (x.start_date ? P.date(x.start_date) : "—") + '</td><td class="num">' + (x.price_total ? usd(x.price_total) : "—") + '</td><td class="num">' + usd(x.paid_total) + '</td>' + (owner && cabWho === "all" ? '<td>' + esc(mg || "—") + '</td>' : '') + '</tr>';
@@ -331,6 +424,103 @@
     $$("[data-rq]", box).forEach(function (tr) { tr.onclick = function () { A.openRequest(tr.dataset.rq); }; });
     $$("[data-st]", box).forEach(function (b) { b.onclick = function () { var t = tabBtn("requests"); if (t) t.click(); }; });
   };
+
+  // ---------------------------------------------------------------- 💰 Moliya (10.12.2026)
+  // Asoschi hammasini ko'radi; menejer faqat o'z mijozlarining raqamlarini (baza qoidalari shunday qiladi).
+  // B2C: sotilgan = mijozga aytilgan narx, tushum = kiritilgan to'lovlar. B2B: brutto, netto (agent to'laydi) va komissiya.
+  var finPer = "month";
+  function ym(d) { return String(d).slice(0, 7); }
+  function monName(k) { var p = k.split("-"); return ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"][+p[1] - 1] + " " + p[0]; }
+  A.finance = async function () {
+    A.show("finance"); current = "finance"; onShowMark("finance");
+    var box = $("#v-finance"); if (!box) return;
+    box.innerHTML = '<div class="p-card">Yuklanmoqda…</div>';
+    var owner = me.role === "admin", now = new Date(), t0 = dayStr(now);
+    var from = finPer === "month" ? t0.slice(0, 8) + "01" : finPer === "prev" ? dayStr(new Date(now.getFullYear(), now.getMonth() - 1, 1)) : finPer === "year" ? now.getFullYear() + "-01-01" : "2000-01-01";
+    var to = finPer === "prev" ? t0.slice(0, 8) + "01" : "2999-12-31";
+    var inP = function (d) { d = String(d || "").slice(0, 10); return d >= from && d < to; };
+    var rq = (await sb.from("site_requests").select("id,ref,contact_name,tour_title,service,status,price_total,paid_total,balance_due,start_date,created_at,assigned_to").not("status", "in", "(spam,other)").limit(5000)).data || [];
+    var bk = (await sb.from("bookings").select("id,ref,tour_title,status,brutto,netto,commission_pct,start_date,created_at").limit(5000)).data || [];
+    var pay = owner ? ((await sb.from("payments").select("id,ref_kind,ref_id,amount,currency,paid_on,method,note").order("paid_on", { ascending: false }).limit(3000)).data || []) : [];
+    var live = rq.filter(function (x) { return x.status !== "cancelled" && (+x.price_total || 0) > 0; });
+    var bkOk = bk.filter(function (b) { return ["paid", "confirmed", "payment_reported", "awaiting_payment"].indexOf(b.status) > -1; });
+    var sold = live.filter(function (x) { return inP(x.created_at); }).reduce(function (a, x) { return a + (+x.price_total || 0); }, 0);
+    var inc = owner ? pay.filter(function (x) { return inP(x.paid_on); }).reduce(function (a, x) { return a + (+x.amount || 0); }, 0)
+      : live.filter(function (x) { return inP(x.created_at); }).reduce(function (a, x) { return a + (+x.paid_total || 0); }, 0);
+    var rest = live.filter(function (x) { return ["closed"].indexOf(x.status) < 0; }).reduce(function (a, x) { return a + Math.max(0, (+x.price_total || 0) - (+x.paid_total || 0)); }, 0);
+    var due = live.filter(function (x) { return x.balance_due && (+x.price_total || 0) > (+x.paid_total || 0) && ["awaiting_payment", "deposit_paid"].indexOf(x.status) > -1; }).sort(function (a, b) { return a.balance_due < b.balance_due ? -1 : 1; });
+    var late = due.filter(function (x) { return x.balance_due < t0; }), lateSum = late.reduce(function (a, x) { return a + (+x.price_total || 0) - (+x.paid_total || 0); }, 0);
+    var bP = bkOk.filter(function (b) { return inP(b.created_at); });
+    var bBr = bP.reduce(function (a, b) { return a + (+b.brutto || 0); }, 0), bNet = bP.reduce(function (a, b) { return a + (+b.netto || 0); }, 0);
+    // oylar bo'yicha (oxirgi 12 oy)
+    var M = {}; for (var i = 11; i >= 0; i--) { var d = new Date(now.getFullYear(), now.getMonth() - i, 1); M[dayStr(d).slice(0, 7)] = { s: 0, p: 0, bb: 0, bn: 0, n: 0 }; }
+    live.forEach(function (x) { var m = M[ym(x.created_at)]; if (m) { m.s += +x.price_total || 0; m.n++; if (!owner) m.p += +x.paid_total || 0; } });
+    if (owner) pay.forEach(function (x) { var m = M[ym(x.paid_on)]; if (m) m.p += +x.amount || 0; });
+    bkOk.forEach(function (b) { var m = M[ym(b.created_at)]; if (m) { m.bb += +b.brutto || 0; m.bn += +b.netto || 0; } });
+    var mx = 1; Object.keys(M).forEach(function (k) { mx = Math.max(mx, M[k].s, M[k].p, M[k].bb); });
+    var refOf = {}; rq.forEach(function (x) { refOf["request:" + x.id] = x; }); bk.forEach(function (b) { refOf["booking:" + b.id] = b; });
+    var PER = [["month", "Bu oy"], ["prev", "O'tgan oy"], ["year", "Bu yil"], ["all", "Hammasi"]];
+    var h = '<div class="p-card" id="fn-top"><h2 style="margin:0 0 4px">💰 Moliya' + (owner ? "" : " — mening mijozlarim") + '</h2><p class="p-sub">' + (owner ? "Butun kompaniya bo'yicha: sotuv, tushgan pul, qoldiq va qarzlar. Summalar AQSh dollarida." : "Faqat sizga biriktirilgan mijozlar bo'yicha. Summalar AQSh dollarida.") + '</p>' +
+      '<div class="filters" id="fn-per">' + PER.map(function (x) { return '<button data-per="' + x[0] + '" class="' + (finPer === x[0] ? "is-on" : "") + '">' + x[1] + '</button>'; }).join("") + '</div>' +
+      '<div class="an-kpi">' + [["🧾", usd(sold), "Sotilgan (B2C)", ""], ["💵", usd(inc), "Tushgan pul", ""], ["⏳", usd(rest), "Mijozlar qoldig'i (hammasi)", ""], ["🔴", usd(lateSum), "Muddati o'tgan qarz (" + late.length + ")", late.length ? "an-k--r" : ""],
+        ["🏢", usd(bBr), "B2B brutto (agentlar)", ""], ["📥", usd(bNet), "B2B netto (bizga tushadi)", ""], ["🤝", usd(bBr - bNet), "Agentlar komissiyasi", ""]].map(function (k) { return '<div class="an-k ' + k[3] + '"><i aria-hidden="true">' + k[0] + '</i><b>' + k[1] + '</b><small>' + esc(k[2]) + '</small></div>'; }).join("") + '</div>' +
+      '<p class="p-sub" style="margin-top:10px">ℹ B2C sof foydani ko\'rish uchun har bir so\'rovning tannarxi (netto) kerak — u hali kiritilmaydi. Keyingi bosqichda so\'rov kartochkasiga «tannarx» qo\'shsak, shu yerda foyda ham chiqadi.</p></div>';
+    h += '<div class="p-card" id="fn-month"><h3 style="margin:0 0 10px">🗓 Oylar bo\'yicha (oxirgi 12 oy)</h3><div style="overflow:auto"><table class="tbl"><thead><tr><th>Oy</th><th class="num">So\'rovlar</th><th>Sotilgan (B2C)</th><th>Tushgan pul</th><th class="num">B2B brutto</th><th class="num">B2B netto</th></tr></thead><tbody>' +
+      Object.keys(M).reverse().map(function (k) { var m = M[k]; return '<tr><td><b>' + monName(k) + '</b></td><td class="num">' + m.n + '</td><td><div class="fn-bar"><i style="width:' + Math.round(m.s / mx * 100) + '%"></i><span>' + usd(m.s) + '</span></div></td><td><div class="fn-bar fn-bar--g"><i style="width:' + Math.round(m.p / mx * 100) + '%"></i><span>' + usd(m.p) + '</span></div></td><td class="num">' + usd(m.bb) + '</td><td class="num">' + usd(m.bn) + '</td></tr>'; }).join("") +
+      '</tbody></table></div></div>';
+    if (owner) h += '<div class="p-card" id="fn-pay"><h3 style="margin:0 0 8px">💳 Tushgan to\'lovlar' + (finPer === "all" ? "" : " — tanlangan davr") + '</h3>' + (function () {
+      var L = pay.filter(function (x) { return inP(x.paid_on); }).slice(0, 200);
+      return L.length ? '<div style="overflow:auto"><table class="tbl"><thead><tr><th>Sana</th><th>Raqam</th><th>Mijoz / tur</th><th>Usul</th><th class="num">Summa</th></tr></thead><tbody>' + L.map(function (x) {
+        var r = refOf[x.ref_kind + ":" + x.ref_id] || {};
+        return '<tr class="click" data-tk="' + (x.ref_kind === "booking" ? "bk" : "rq") + '" data-id="' + x.ref_id + '"><td>' + P.date(x.paid_on) + '</td><td><b>' + esc(r.ref || "—") + '</b></td><td>' + esc(r.contact_name || r.tour_title || "") + '</td><td>' + esc(({ bank: "Bank", card: "Karta", cash: "Naqd", other: "Boshqa" })[x.method] || x.method || "") + '</td><td class="num"><b>' + usd(x.amount) + '</b>' + (x.currency && x.currency !== "USD" ? " <small>" + esc(x.currency) + "</small>" : "") + '</td></tr>';
+      }).join("") + '</tbody></table></div>' : '<p class="an-empty">Bu davrda to\'lov kiritilmagan. To\'lov voronkada kartochkani «30% to\'landi» / «To\'landi» bosqichiga sudraganda kiritiladi.</p>';
+    })() + '</div>';
+    else h += '<div id="fn-pay"></div>';
+    h += '<div class="p-card" id="fn-due"><h3 style="margin:0 0 8px">⏳ Qarzdorlar — to\'lov kutilayotganlar (' + due.length + ')</h3>' + (due.length ? '<ul class="an-todo">' + due.slice(0, 60).map(function (x) {
+      var lt = x.balance_due < t0;
+      return '<li class="an-t an-t--' + (lt ? "r" : "y") + '"><button type="button" data-tk="rq" data-id="' + x.id + '"><span class="an-dot"></span><span><b>' + esc(x.ref) + '</b> — ' + esc(x.contact_name || "") + ' · qoldiq <b>' + usd((+x.price_total || 0) - (+x.paid_total || 0)) + '</b> / ' + usd(x.price_total) + '</span><small>' + (lt ? "muddati o'tdi " : "muddat ") + P.date(x.balance_due) + '</small></button></li>';
+    }).join("") + '</ul>' : '<p class="an-empty">Qarzdor yo\'q 🎉</p>') + '</div>';
+    box.innerHTML = h;
+    $$("[data-per]", box).forEach(function (b) { b.onclick = function () { finPer = b.dataset.per; A.finance(); }; });
+    $$("[data-tk]", box).forEach(function (b) { b.onclick = function () { openRec(b.dataset.tk, b.dataset.id); }; });
+  };
+
+  // ---------------------------------------------------------------- 📆 Kalendar: safarlar, guruh sanalari, to'lov muddatlari
+  var calM = null;
+  A.calendar = async function () {
+    A.show("calendar"); current = "calendar"; onShowMark("calendar");
+    var box = $("#v-calendar"); if (!box) return;
+    var now = new Date(); if (!calM) calM = new Date(now.getFullYear(), now.getMonth(), 1);
+    var y = calM.getFullYear(), m = calM.getMonth(), first = dayStr(new Date(y, m, 1)), last = dayStr(new Date(y, m + 1, 0));
+    box.innerHTML = '<div class="p-card">Yuklanmoqda…</div>';
+    var ev = {}, add = function (d, e) { d = String(d || "").slice(0, 10); if (d >= first && d <= last) (ev[d] = ev[d] || []).push(e); };
+    var rq = (await sb.from("site_requests").select("id,ref,contact_name,tour_title,service,status,start_date,end_date,balance_due,price_total,paid_total").not("status", "in", "(spam,other,cancelled)").or("and(start_date.gte." + first + ",start_date.lte." + last + "),and(balance_due.gte." + first + ",balance_due.lte." + last + ")").limit(1000)).data || [];
+    rq.forEach(function (x) {
+      if (x.start_date && ["new", "in_progress"].indexOf(x.status) < 0) add(x.start_date, { c: "trip", k: "rq", id: x.id, t: "✈ " + (x.contact_name || x.ref) + (x.tour_title ? " · " + x.tour_title : "") });
+      else if (x.start_date) add(x.start_date, { c: "lead", k: "rq", id: x.id, t: "🧳 " + (x.contact_name || x.ref) + " (so'rov)" });
+      if (x.balance_due && (+x.price_total || 0) > (+x.paid_total || 0) && ["awaiting_payment", "deposit_paid"].indexOf(x.status) > -1) add(x.balance_due, { c: "pay", k: "rq", id: x.id, t: "💳 To'lov: " + (x.contact_name || x.ref) });
+    });
+    if (can("bookings")) ((await sb.from("bookings").select("id,ref,tour_title,status,start_date").neq("status", "cancelled").gte("start_date", first).lte("start_date", last).limit(500)).data || []).forEach(function (b) { add(b.start_date, { c: "b2b", k: "bk", id: b.id, t: "🏢 " + (b.ref || "") + " · " + (b.tour_title || "") }); });
+    if (can("groups")) ((await sb.from("group_departures").select("id,tour_id,start_date,booked,capacity,published").gte("start_date", first).lte("start_date", last).limit(300)).data || []).forEach(function (g) { add(g.start_date, { c: "grp", k: "gd", id: g.id, t: "📅 " + tourTitle(g.tour_id) + " · " + (g.booked || 0) + "/" + g.capacity }); });
+    var MN = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
+    var lead = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate(), t0 = dayStr(now);
+    var cells = ""; for (var i = 0; i < lead; i++) cells += '<div class="cal-d cal-d--x"></div>';
+    for (var d = 1; d <= days; d++) {
+      var ds = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0"), L = ev[ds] || [];
+      cells += '<div class="cal-d' + (ds === t0 ? " cal-d--t" : "") + '"><span class="cal-n">' + d + '</span>' + L.slice(0, 4).map(function (e) { return '<button type="button" class="cal-e cal-e--' + e.c + '" data-tk="' + e.k + '" data-id="' + e.id + '" title="' + esc(e.t) + '">' + esc(e.t) + '</button>'; }).join("") + (L.length > 4 ? '<button type="button" class="cal-more" data-day="' + ds + '">+' + (L.length - 4) + ' yana</button>' : '') + '</div>';
+    }
+    box.innerHTML = '<div class="p-card"><div class="cal-top"><h2 style="margin:0">📆 Kalendar — ' + MN[m] + ' ' + y + '</h2><div class="filters"><button data-cm="-1">‹ Oldingi</button><button data-cm="0">Bugun</button><button data-cm="1">Keyingi ›</button></div></div>' +
+      '<p class="p-sub">' + (me.role === "admin" ? "Hamma safarlar, B2B bronlar, guruh sanalari va to'lov muddatlari." : "Sizning mijozlaringiz safarlari va to'lov muddatlari.") + ' Yozuvni bossangiz kartochkasi ochiladi.</p>' +
+      '<div class="cal-leg"><span class="cal-e cal-e--trip">✈ Safar</span><span class="cal-e cal-e--lead">🧳 So\'rov sanasi</span><span class="cal-e cal-e--pay">💳 To\'lov muddati</span><span class="cal-e cal-e--b2b">🏢 B2B bron</span><span class="cal-e cal-e--grp">📅 Guruh sanasi</span></div>' +
+      '<div class="cal-g">' + ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"].map(function (w) { return '<div class="cal-w">' + w + '</div>'; }).join("") + cells + '</div><div id="cal-day"></div></div>';
+    $$("[data-cm]", box).forEach(function (b) { b.onclick = function () { var k = +b.dataset.cm; calM = k ? new Date(y, m + k, 1) : null; A.calendar(); }; });
+    $$("[data-tk]", box).forEach(function (b) { b.onclick = function () { openRec(b.dataset.tk, b.dataset.id); }; });
+    $$("[data-day]", box).forEach(function (b) { b.onclick = function () { var L = ev[b.dataset.day] || []; $("#cal-day").innerHTML = '<h3 style="margin:14px 0 6px">' + P.date(b.dataset.day) + '</h3><ul class="an-todo">' + L.map(function (e) { return '<li class="an-t an-t--g"><button type="button" data-tk="' + e.k + '" data-id="' + e.id + '"><span class="an-dot"></span><span>' + esc(e.t) + '</span></button></li>'; }).join("") + '</ul>'; $$("#cal-day [data-tk]").forEach(function (x) { x.onclick = function () { openRec(x.dataset.tk, x.dataset.id); }; }); }; });
+  };
+  function onShowMark(v) {
+    $$("#an-side [data-go]").forEach(function (b) { var on = b.dataset.go === v; b.classList.toggle("is-on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    if (HASH[v] && viewFromHash() !== v) history.replaceState(null, "", "#" + HASH[v]);
+  }
 
   // ---------------------------------------------------------------- manager: configurator is view-only
   function lockTourcfg() {
@@ -352,7 +542,7 @@
     var r = await sb.from("profiles").select("id,full_name,email,desk,sections,active").eq("role", "manager").order("created_at");
     var card = document.createElement("div"); card.className = "p-card"; box.appendChild(card);
     if (r.error) { card.innerHTML = '<h3>🧭 Menyu: menejer qaysi bo\'limlarni ko\'radi</h3><p class="msg msg--info">Buning uchun bazada supabase/admin_nav.sql bir marta ishga tushirilishi kerak.</p>'; return; }
-    var all = []; MENU.forEach(function (g) { g.items.forEach(function (i) { if (["team", "esim"].indexOf(i[0]) < 0) all.push(i); }); });
+    var all = []; MENU.forEach(function (g) { g.items.forEach(function (i) { if (["team", "esim"].concat(BASE).indexOf(i[0]) < 0) all.push(i); }); });
     card.innerHTML = '<h3 style="margin:0 0 4px">🧭 Menyu: menejer qaysi bo\'limlarni ko\'radi</h3><p class="p-sub">Rolni tanlang yoki bo\'limlarni o\'zingiz belgilang. Ma\'lumotlar baribir baza qoidalari bilan himoyalangan: menejer faqat o\'z mijozlarini ko\'radi; Mijozlar bazasi va Hikoyalar hozircha faqat asoschiga ochiq (belgilansa ham menejerga ko\'rinmaydi).</p>' +
       ((r.data || []).length ? r.data.map(function (m) {
         var sel = (m.sections && m.sections.length) ? m.sections : (DESK[m.desk] || DESK.sales);
@@ -387,7 +577,7 @@
     var vs = variants(q), low = vs.map(function (x) { return x.toLowerCase(); });
     var hit = function (s) { s = String(s || "").toLowerCase(); return low.some(function (v) { return s.indexOf(v) > -1; }); };
     var G = [];
-    var secs = allowed.concat(["today", "cabinet"]).filter(function (v) { return hit(v === "today" ? "Bosh sahifa Bugun" : v === "cabinet" ? "Kabinet Mening kabinetim voronka" : label(v)) || hit(HASH[v]); }).slice(0, 5);
+    var secs = allowed.concat(BASE).filter(function (v) { return hit(v === "today" ? "Bosh sahifa Bugun" : v === "cabinet" ? "Kabinet Mening kabinetim voronka" : label(v)) || hit(HASH[v]); }).slice(0, 5);
     if (secs.length) G.push(Promise.resolve({ g: "Bo'limlar", items: secs.map(function (v) { return { k: "go", id: v, t: (v === "today" ? "🏠 Bosh sahifa" : v === "cabinet" ? "👤 Kabinet" : icon(v) + " " + label(v)) }; }) }));
     var Q = function (name, v, tbl, sel, cols, k, fmt) {
       if (!can(v)) return;
