@@ -391,17 +391,20 @@
       rq = rq.filter(function (x) { return (x.assigned_to || "none") === cabWho; });
       bk = bk.filter(function (b) { return ((b.agencies && b.agencies.manager_id) || "none") === cabWho; });
     }
-    var cust = {}; rq.forEach(function (x) { if (x.customer_id) cust[x.customer_id] = 1; });
-    var live = rq.filter(function (x) { return x.status !== "cancelled"; });
+    var rg = A.range("cabinet", "all"), inR = function (d) { d = String(d || "").slice(0, 10); return d >= rg.from && d <= rg.to; };
+    var rqP = rq.filter(function (x) { return inR(x.created_at); });   // sana bo'yicha: KPI va voronka; ochiq ishlar va to'lovlar — hammasi
+    var cust = {}; rqP.forEach(function (x) { if (x.customer_id) cust[x.customer_id] = 1; });
+    var live = rqP.filter(function (x) { return x.status !== "cancelled"; });
     var sold = live.reduce(function (a, x) { return a + (+x.price_total || 0); }, 0), paid = live.reduce(function (a, x) { return a + (+x.paid_total || 0); }, 0);
-    var byS = {}; rq.forEach(function (x) { var k = byS[x.status] = byS[x.status] || { n: 0, sum: 0 }; k.n++; k.sum += +x.price_total || 0; });
+    var byS = {}; rqP.forEach(function (x) { var k = byS[x.status] = byS[x.status] || { n: 0, sum: 0 }; k.n++; k.sum += +x.price_total || 0; });
     var mx = Math.max.apply(null, STG.map(function (s) { return (byS[s[0]] || { n: 0 }).n; }).concat([1]));
     var byB = {}; bk.forEach(function (b) { byB[b.status] = (byB[b.status] || 0) + 1; });
-    var due = live.filter(function (x) { return x.balance_due && (+x.price_total || 0) > (+x.paid_total || 0) && ["awaiting_payment", "deposit_paid"].indexOf(x.status) > -1; }).sort(function (a, b) { return a.balance_due < b.balance_due ? -1 : 1; });
+    var due = rq.filter(function (x) { return x.status !== "cancelled"; }).filter(function (x) { return x.balance_due && (+x.price_total || 0) > (+x.paid_total || 0) && ["awaiting_payment", "deposit_paid"].indexOf(x.status) > -1; }).sort(function (a, b) { return a.balance_due < b.balance_due ? -1 : 1; });
     var open = rq.filter(function (x) { return ["closed", "cancelled", "confirmed"].indexOf(x.status) < 0; });
     var nm = owner ? (cabWho === "all" ? "Hamma menejerlar" : cabWho === "none" ? "Biriktirilmagan" : ((staff.filter(function (x) { return x.id === cabWho; })[0] || {}).full_name || "")) : (me.full_name || "");
     var h = '<div class="p-card"><h2 style="margin:0 0 4px">👤 ' + (owner ? "Menejerlar kabineti" : "Mening kabinetim") + ' — ' + esc(nm) + '</h2><p class="p-sub">' + (owner ? "Har bir menejerning ishlari, voronkasi va to'lovlari. Menejer o'z kabinetida faqat o'zinikini ko'radi." : "Faqat sizga biriktirilgan mijozlar va ishlar. Boshqa menejerlar ularni ko'rmaydi.") + '</p>' +
       (owner ? '<div class="filters" id="cab-who"><button data-w="all" class="' + (cabWho === "all" ? "is-on" : "") + '">Hammasi</button>' + staff.map(function (x) { return '<button data-w="' + x.id + '" class="' + (cabWho === x.id ? "is-on" : "") + '">' + esc(x.full_name || x.email) + '</button>'; }).join("") + '<button data-w="none" class="' + (cabWho === "none" ? "is-on" : "") + '">Biriktirilmagan</button></div>' : '') +
+      A.rangeBar("cabinet", function () { A.cabinet(); }, { def: "all" }) + '<p class="p-sub rg-now">Mijozlar, sotuv, to\'lov va voronka — <b>' + A.rangeLabel(rg) + '</b> oralig\'ida kelgan so\'rovlar bo\'yicha. Ochiq ishlar va to\'lov kutilayotganlar — hammasi.</p>' +
       '<div class="an-kpi">' +
       [["🧳", open.length, "Ochiq B2C ishlar"], ["👥", Object.keys(cust).length, "Mijozlar"], ["💰", usd(sold), "Sotilgan (B2C)"], ["✅", usd(paid), "To'langan"], ["⏳", usd(sold - paid), "Qoldiq (kutilmoqda)"], ["🏢", bk.filter(function (b) { return b.status !== "cancelled"; }).length, "B2B bronlar"]].map(function (k) { return '<div class="an-k"><i aria-hidden="true">' + k[0] + '</i><b>' + k[1] + '</b><small>' + k[2] + '</small></div>'; }).join("") + '</div></div>';
     h += '<div class="p-card" id="cab-fun"><h3 style="margin:0 0 10px">Voronka — B2C so\'rovlar qaysi bosqichda</h3><div class="an-fun">' + STG.map(function (s) {
@@ -425,10 +428,45 @@
     $$("[data-st]", box).forEach(function (b) { b.onclick = function () { var t = tabBtn("requests"); if (t) t.click(); }; });
   };
 
+  // ---------------------------------------------------------------- 📅 sana / oraliq tanlash (10.12.2026, asoschi): har bir statistikada
+  // Tayyor tugmalar (Bugun, Kecha, 7 kun, 30 kun, Bu oy, O'tgan oy, Bu yil) + kalendardan «dan» va «gacha». Bir kun = ikkala sana bir xil.
+  function dAdd(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); return x; }
+  A.rangePresets = function () {
+    var t = new Date(), y = t.getFullYear(), m = t.getMonth();
+    return [["today", "Bugun", dayStr(t), dayStr(t)], ["yday", "Kecha", dayStr(dAdd(t, -1)), dayStr(dAdd(t, -1))], ["d7", "7 kun", dayStr(dAdd(t, -6)), dayStr(t)],
+      ["d30", "30 kun", dayStr(dAdd(t, -29)), dayStr(t)], ["month", "Bu oy", dayStr(new Date(y, m, 1)), dayStr(t)], ["prev", "O'tgan oy", dayStr(new Date(y, m - 1, 1)), dayStr(new Date(y, m, 0))],
+      ["year", "Bu yil", y + "-01-01", dayStr(t)], ["y1", "1 yil", dayStr(dAdd(t, -364)), dayStr(t)], ["all", "Hammasi", "2025-01-01", dayStr(t)]];
+  };
+  A.range = function (key, def) {   // har bir bo'lim o'z tanlovini eslab qoladi (shu brauzerda)
+    var R = A._ranges = A._ranges || {};
+    if (!R[key]) { var sv = null; try { sv = JSON.parse(sessionStorage.getItem("mn_rg_" + key) || "null"); } catch (e) {}
+      var pr = A.rangePresets().filter(function (x) { return x[0] === (sv && sv.p || def || "d30"); })[0];
+      R[key] = sv && sv.p === "custom" ? sv : { p: pr[0], from: pr[2], to: pr[3] }; }
+    else if (R[key].p !== "custom") { var q = A.rangePresets().filter(function (x) { return x[0] === R[key].p; })[0]; if (q) { R[key].from = q[2]; R[key].to = q[3]; } }
+    return R[key];
+  };
+  A.rangeLabel = function (r) { return r.from === r.to ? P.date(r.from) : P.date(r.from) + " — " + P.date(r.to); };
+  A.rangeBar = function (key, onChange, opts) {
+    opts = opts || {}; var r = A.range(key, opts.def), id = "rg-" + key;
+    var html = '<div class="rg" id="' + id + '"><div class="filters rg-p">' + A.rangePresets().filter(function (x) { return !opts.only || opts.only.indexOf(x[0]) > -1; }).map(function (x) { return '<button type="button" data-rp="' + x[0] + '" class="' + (r.p === x[0] ? "is-on" : "") + '">' + x[1] + '</button>'; }).join("") + '</div>' +
+      '<div class="rg-c' + (r.p === "custom" ? " is-on" : "") + '"><span>📅</span><label>dan <input type="date" data-rf value="' + r.from + '" max="' + dayStr(new Date()) + '"></label><label>gacha <input type="date" data-rt value="' + r.to + '" max="' + dayStr(new Date()) + '"></label>' +
+      '<button type="button" class="btn btn--navy btn--sm" data-rgo>Ko\'rsatish</button><small>Bitta kunni ko\'rish uchun ikkala sanani bir xil tanlang</small></div></div>';
+    setTimeout(function () {
+      var el = document.getElementById(id); if (!el) return;
+      var save = function () { try { sessionStorage.setItem("mn_rg_" + key, JSON.stringify(A._ranges[key])); } catch (e) {} };
+      $$("[data-rp]", el).forEach(function (b) { b.onclick = function () { var q = A.rangePresets().filter(function (x) { return x[0] === b.dataset.rp; })[0]; A._ranges[key] = { p: q[0], from: q[2], to: q[3] }; save(); onChange(A._ranges[key]); }; });
+      var f = $("[data-rf]", el), t = $("[data-rt]", el);
+      var go = function () { if (!f.value || !t.value) return; var a = f.value, b = t.value; if (a > b) { var z = a; a = b; b = z; } A._ranges[key] = { p: "custom", from: a, to: b }; save(); onChange(A._ranges[key]); };
+      $("[data-rgo]", el).onclick = go;
+      f.onchange = function () { if (!t.value || t.value < f.value) t.value = f.value; };
+      [f, t].forEach(function (i) { i.onkeydown = function (e) { if (e.key === "Enter") go(); }; });
+    }, 0);
+    return html;
+  };
+
   // ---------------------------------------------------------------- 💰 Moliya (10.12.2026)
   // Asoschi hammasini ko'radi; menejer faqat o'z mijozlarining raqamlarini (baza qoidalari shunday qiladi).
   // B2C: sotilgan = mijozga aytilgan narx, tushum = kiritilgan to'lovlar. B2B: brutto, netto (agent to'laydi) va komissiya.
-  var finPer = "month";
   function ym(d) { return String(d).slice(0, 7); }
   function monName(k) { var p = k.split("-"); return ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"][+p[1] - 1] + " " + p[0]; }
   A.finance = async function () {
@@ -436,9 +474,8 @@
     var box = $("#v-finance"); if (!box) return;
     box.innerHTML = '<div class="p-card">Yuklanmoqda…</div>';
     var owner = me.role === "admin", now = new Date(), t0 = dayStr(now);
-    var from = finPer === "month" ? t0.slice(0, 8) + "01" : finPer === "prev" ? dayStr(new Date(now.getFullYear(), now.getMonth() - 1, 1)) : finPer === "year" ? now.getFullYear() + "-01-01" : "2000-01-01";
-    var to = finPer === "prev" ? t0.slice(0, 8) + "01" : "2999-12-31";
-    var inP = function (d) { d = String(d || "").slice(0, 10); return d >= from && d < to; };
+    var rg = A.range("finance", "month"), from = rg.from, to = rg.to;
+    var inP = function (d) { d = String(d || "").slice(0, 10); return d >= from && d <= to; };
     var rq = (await sb.from("site_requests").select("id,ref,contact_name,tour_title,service,status,price_total,paid_total,balance_due,start_date,created_at,assigned_to").not("status", "in", "(spam,other)").limit(5000)).data || [];
     var bk = (await sb.from("bookings").select("id,ref,tour_title,status,brutto,netto,commission_pct,start_date,created_at").limit(5000)).data || [];
     var pay = owner ? ((await sb.from("payments").select("id,ref_kind,ref_id,amount,currency,paid_on,method,note").order("paid_on", { ascending: false }).limit(3000)).data || []) : [];
@@ -459,16 +496,15 @@
     bkOk.forEach(function (b) { var m = M[ym(b.created_at)]; if (m) { m.bb += +b.brutto || 0; m.bn += +b.netto || 0; } });
     var mx = 1; Object.keys(M).forEach(function (k) { mx = Math.max(mx, M[k].s, M[k].p, M[k].bb); });
     var refOf = {}; rq.forEach(function (x) { refOf["request:" + x.id] = x; }); bk.forEach(function (b) { refOf["booking:" + b.id] = b; });
-    var PER = [["month", "Bu oy"], ["prev", "O'tgan oy"], ["year", "Bu yil"], ["all", "Hammasi"]];
     var h = '<div class="p-card" id="fn-top"><h2 style="margin:0 0 4px">💰 Moliya' + (owner ? "" : " — mening mijozlarim") + '</h2><p class="p-sub">' + (owner ? "Butun kompaniya bo'yicha: sotuv, tushgan pul, qoldiq va qarzlar. Summalar AQSh dollarida." : "Faqat sizga biriktirilgan mijozlar bo'yicha. Summalar AQSh dollarida.") + '</p>' +
-      '<div class="filters" id="fn-per">' + PER.map(function (x) { return '<button data-per="' + x[0] + '" class="' + (finPer === x[0] ? "is-on" : "") + '">' + x[1] + '</button>'; }).join("") + '</div>' +
+      A.rangeBar("finance", function () { A.finance(); }, { def: "month" }) + '<p class="p-sub rg-now">Ko\'rsatilmoqda: <b>' + A.rangeLabel(rg) + '</b></p>' +
       '<div class="an-kpi">' + [["🧾", usd(sold), "Sotilgan (B2C)", ""], ["💵", usd(inc), "Tushgan pul", ""], ["⏳", usd(rest), "Mijozlar qoldig'i (hammasi)", ""], ["🔴", usd(lateSum), "Muddati o'tgan qarz (" + late.length + ")", late.length ? "an-k--r" : ""],
         ["🏢", usd(bBr), "B2B brutto (agentlar)", ""], ["📥", usd(bNet), "B2B netto (bizga tushadi)", ""], ["🤝", usd(bBr - bNet), "Agentlar komissiyasi", ""]].map(function (k) { return '<div class="an-k ' + k[3] + '"><i aria-hidden="true">' + k[0] + '</i><b>' + k[1] + '</b><small>' + esc(k[2]) + '</small></div>'; }).join("") + '</div>' +
       '<p class="p-sub" style="margin-top:10px">ℹ B2C sof foydani ko\'rish uchun har bir so\'rovning tannarxi (netto) kerak — u hali kiritilmaydi. Keyingi bosqichda so\'rov kartochkasiga «tannarx» qo\'shsak, shu yerda foyda ham chiqadi.</p></div>';
-    h += '<div class="p-card" id="fn-month"><h3 style="margin:0 0 10px">🗓 Oylar bo\'yicha (oxirgi 12 oy)</h3><div style="overflow:auto"><table class="tbl"><thead><tr><th>Oy</th><th class="num">So\'rovlar</th><th>Sotilgan (B2C)</th><th>Tushgan pul</th><th class="num">B2B brutto</th><th class="num">B2B netto</th></tr></thead><tbody>' +
+    h += '<div class="p-card" id="fn-month"><h3 style="margin:0 0 10px">🗓 Oylar bo\'yicha (oxirgi 12 oy — tanlangan sanaga bog\'liq emas)</h3><div style="overflow:auto"><table class="tbl"><thead><tr><th>Oy</th><th class="num">So\'rovlar</th><th>Sotilgan (B2C)</th><th>Tushgan pul</th><th class="num">B2B brutto</th><th class="num">B2B netto</th></tr></thead><tbody>' +
       Object.keys(M).reverse().map(function (k) { var m = M[k]; return '<tr><td><b>' + monName(k) + '</b></td><td class="num">' + m.n + '</td><td><div class="fn-bar"><i style="width:' + Math.round(m.s / mx * 100) + '%"></i><span>' + usd(m.s) + '</span></div></td><td><div class="fn-bar fn-bar--g"><i style="width:' + Math.round(m.p / mx * 100) + '%"></i><span>' + usd(m.p) + '</span></div></td><td class="num">' + usd(m.bb) + '</td><td class="num">' + usd(m.bn) + '</td></tr>'; }).join("") +
       '</tbody></table></div></div>';
-    if (owner) h += '<div class="p-card" id="fn-pay"><h3 style="margin:0 0 8px">💳 Tushgan to\'lovlar' + (finPer === "all" ? "" : " — tanlangan davr") + '</h3>' + (function () {
+    if (owner) h += '<div class="p-card" id="fn-pay"><h3 style="margin:0 0 8px">💳 Tushgan to\'lovlar — ' + A.rangeLabel(rg) + '</h3>' + (function () {
       var L = pay.filter(function (x) { return inP(x.paid_on); }).slice(0, 200);
       return L.length ? '<div style="overflow:auto"><table class="tbl"><thead><tr><th>Sana</th><th>Raqam</th><th>Mijoz / tur</th><th>Usul</th><th class="num">Summa</th></tr></thead><tbody>' + L.map(function (x) {
         var r = refOf[x.ref_kind + ":" + x.ref_id] || {};
@@ -481,7 +517,6 @@
       return '<li class="an-t an-t--' + (lt ? "r" : "y") + '"><button type="button" data-tk="rq" data-id="' + x.id + '"><span class="an-dot"></span><span><b>' + esc(x.ref) + '</b> — ' + esc(x.contact_name || "") + ' · qoldiq <b>' + usd((+x.price_total || 0) - (+x.paid_total || 0)) + '</b> / ' + usd(x.price_total) + '</span><small>' + (lt ? "muddati o'tdi " : "muddat ") + P.date(x.balance_due) + '</small></button></li>';
     }).join("") + '</ul>' : '<p class="an-empty">Qarzdor yo\'q 🎉</p>') + '</div>';
     box.innerHTML = h;
-    $$("[data-per]", box).forEach(function (b) { b.onclick = function () { finPer = b.dataset.per; A.finance(); }; });
     $$("[data-tk]", box).forEach(function (b) { b.onclick = function () { openRec(b.dataset.tk, b.dataset.id); }; });
   };
 

@@ -79,13 +79,14 @@
   async function funnels(box) {
     var wrap = document.createElement("div"); wrap.id = "st-fn"; box.appendChild(wrap);
     wrap.innerHTML = '<div class="p-card">🚪 Chiqib ketish statistikasi yuklanmoqda…</div>';
-    var r = await sb.rpc("site_funnels", { p_days: fdays }), d = r.data;
+    var rg = A.range("stats", "d30"), r = await sb.rpc("site_funnels_range", { p_from: rg.from, p_to: rg.to }), d = r.data;
+    if (r.error && /function|schema cache/i.test(r.error.message)) { r = await sb.rpc("site_funnels", { p_days: fdays }); d = r.data; }
     if (r.error || !d) { wrap.innerHTML = '<div class="p-card"><h3>🚪 Qayerda chiqib ketishyapti</h3><p class="p-sub">Hali ishga tushmagan: bazada <code>supabase/site_funnels.sql</code> bajarilishi kerak.' + (r.error ? ' <small>(' + esc(r.error.message) + ')</small>' : '') + '</p></div>'; return; }
     var steps = d.steps || {};
     var STG = {}; Object.keys(FUN).forEach(function (k) { FUN[k].steps.concat(FUN[k].extra).forEach(function (x) { STG[k + ":" + x[0]] = (k === "p" ? "Hamkor: " : "Sayyoh: ") + x[1]; }); });
     wrap.innerHTML = '<div class="p-card"><h2 style="margin:0 0 4px">🚪 Qayerda chiqib ketishyapti</h2><p class="p-sub">Sayyohlar va hamkorlar saytning qaysi sahifasi, qaysi bo\'limi va qaysi bosqichida saytni tark etayotgani. ' +
       'Chiqish — odam sahifani yopgan va 30 daqiqa ichida qaytmagan holat (boshqa oynaga o\'tib qaytsa — chiqish emas). Robotlar, asoschi va menejerlar hisoblanmaydi. Ma\'lumot 06.12.2026 dan yig\'ila boshladi.</p>' +
-      '<div class="filters" style="margin:10px 0">' + [[7, "7 kun"], [30, "30 kun"], [90, "90 kun"]].map(function (x) { return '<button data-fd="' + x[0] + '" class="' + (x[0] === fdays ? "is-on" : "") + '">' + x[1] + '</button>'; }).join("") + '</div>' +
+      '<p class="p-sub rg-now">Sana: <b>' + A.rangeLabel(rg) + '</b> (sahifa tepasidagi kalendardan o\'zgartiriladi)</p>' +
       '<div class="st-kpi"><div><b>' + n(d.exits) + '</b><small>Saytdan chiqishlar</small></div><div><b>' + n(d.quick) + '</b><small>10 soniyadan oldin chiqib ketganlar</small></div></div></div>' +
       '<div class="st-grid">' + funnelCard("b2c", steps) + funnelCard("p", steps) + '</div>' +
       '<div class="st-grid">' +
@@ -95,7 +96,6 @@
       list("✍️ Hamkor arizasida qaysi joyda to'xtashdi", d.exit_fields, function (x) { return x.field; }) +
       list("🧾 Bron / so'rov formasida qaysi joyda to'xtashdi", d.form_fields, function (x) { return page(x.page) + " › " + x.field; }) +
       '</div>';
-    $$("[data-fd]", wrap).forEach(function (b) { b.onclick = function () { fdays = +b.dataset.fd; wrap.remove(); funnels(box); }; });
   }
   // 10.12.2026 (founder): who clicked WhatsApp / Telegram / e-mail / phone, from which ad campaign, page and country
   var cdays = 7;
@@ -103,13 +103,14 @@
   async function contacts(box, before) {
     var wrap = document.createElement("div"); wrap.id = "st-ct"; if (before) box.insertBefore(wrap, before); else box.appendChild(wrap);
     wrap.innerHTML = '<div class="p-card">📞 Yozganlar statistikasi yuklanmoqda…</div>';
-    var r = await sb.rpc("site_contacts", { p_days: cdays }), d = r.data;
+    var rg = A.range("stats", "d30"), r = await sb.rpc("site_contacts_range", { p_from: rg.from, p_to: rg.to }), d = r.data;
+    if (r.error && /function|schema cache/i.test(r.error.message)) { r = await sb.rpc("site_contacts", { p_days: cdays }); d = r.data; }
     if (r.error || !d) { wrap.innerHTML = '<div class="p-card"><h3>📞 Kim yozdi / qo\'ng\'iroq qildi</h3><p class="p-sub">Hali ishga tushmagan: bazada <code>supabase/site_contacts.sql</code> bajarilishi kerak.' + (r.error ? ' <small>(' + esc(r.error.message) + ')</small>' : '') + '</p></div>'; return; }
     var chn = function (k) { return CH[k] || k; };
     var tm = function (t) { try { return new Date(t).toLocaleString("ru", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tashkent" }); } catch (e) { return t; } };
     wrap.innerHTML = '<div class="p-card"><h2 style="margin:0 0 4px">📞 Kim yozdi / qo\'ng\'iroq qildi</h2><p class="p-sub">Saytda WhatsApp, Telegram, e-mail, telefon yoki Instagram tugmasini bosganlar — qaysi reklamadan (utm_campaign), qaysi manbadan, qaysi sahifadan va qaysi davlatdan. ' +
       'Bitta odam bir necha tugmani bossa — har biri alohida sanaladi; «kishi» — noyob tashrifchilar. Robotlar, asoschi va menejerlar hisoblanmaydi.</p>' +
-      '<div class="filters" style="margin:10px 0">' + [[1, "Bugun (24 soat)"], [7, "7 kun"], [30, "30 kun"], [90, "90 kun"]].map(function (x) { return '<button data-cd="' + x[0] + '" class="' + (x[0] === cdays ? "is-on" : "") + '">' + x[1] + '</button>'; }).join("") + '</div>' +
+      '<p class="p-sub rg-now">Sana: <b>' + A.rangeLabel(rg) + '</b></p>' +
       '<div class="st-kpi"><div><b>' + n(d.total) + '</b><small>Tugma bosishlar</small></div><div><b>' + n(d.people) + '</b><small>Kishi</small></div></div></div>' +
       '<div class="st-grid">' +
       list("Qaysi tugma", d.by_channel, function (x) { return chn(x.ch) + " · " + x.p + " kishi"; }) +
@@ -121,7 +122,6 @@
         return '<div class="st-row" style="grid-template-columns:1fr"><span>' + esc(tm(x.t) + " · " + chn(x.ch) + " · " + page(x.page) + (x.camp ? " · 🏷 " + x.camp : "") + (x.cc ? " · " + flag(x.cc) : "")) + '</span></div>';
       }).join("") : '<p class="p-sub">Hali ma\'lumot yo\'q.</p>') + '</div>' +
       '</div>';
-    $$("[data-cd]", wrap).forEach(function (b) { b.onclick = function () { cdays = +b.dataset.cd; var nx = wrap.nextSibling; wrap.remove(); contacts(box, nx); }; });
   }
   if (!document.getElementById("fn-css")) { var fcss = document.createElement("style"); fcss.id = "fn-css";
     fcss.textContent = ".fn-row{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.fn-n{flex:0 0 26px;height:26px;border-radius:50%;background:#12355b;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}" +
@@ -133,7 +133,8 @@
   A.stats = async function () {
     A.show("stats");
     var box = $("#v-stats"); box.innerHTML = '<div class="p-card">Yuklanmoqda…</div>';
-    var r = await sb.rpc("site_analytics", { p_period: per }); var d = r.data;
+    var rg = A.range("stats", "d30"), r = await sb.rpc("site_analytics_range", { p_from: rg.from, p_to: rg.to }); var d = r.data;
+    if (r.error && /function|schema cache/i.test(r.error.message)) { r = await sb.rpc("site_analytics", { p_period: per }); d = r.data; }
     if (r.error || !d) { box.innerHTML = '<div class="p-card">Xatolik: ' + esc(r.error ? r.error.message : "ruxsat yo'q") + '</div>'; return; }
     var s = d.series || [], mx = Math.max.apply(null, s.map(function (x) { return Math.max(x.v, 1); }).concat([1])), mxp = Math.max.apply(null, s.map(function (x) { return x.p; }).concat([1]));
     var bars = s.map(function (x) {
@@ -143,8 +144,8 @@
     var dev = d.devices || {}, dt = (dev.mobile || 0) + (dev.desktop || 0) || 1;
     box.innerHTML = '<div class="p-card"><h2 style="margin:0 0 4px">📈 Saytga kiruvchilar statistikasi</h2>' +
       '<p class="p-sub"><b>Tashrif</b> — har safar saytga kirish (bitta odam 3 marta kirsa — 3; 30 daqiqa ichidagi qayta ochish bitta tashrif). <b>Noyob</b> — bitta qurilma/brauzer bir marta sanaladi. Qidiruv robotlari, asoschi va menejerlar hisobga olinmaydi.</p>' +
-      '<div class="filters" style="margin:10px 0">' + PER.map(function (x) { return '<button data-per="' + x[0] + '" class="' + (x[0] === per ? "is-on" : "") + '">' + x[1] + '</button>'; }).join("") + '</div>' +
-      '<div class="st-kpi"><div><b>' + n(d.visits) + '</b><small>Tashriflar (davrda, har kirish)</small></div><div><b>' + n(d.visitors) + '</b><small>Noyob tashrifchilar (davrda)</small></div><div><b>' + n(d.views) + '</b><small>Sahifa ko\'rishlar</small></div>' +
+      (A.rangeBar ? A.rangeBar("stats", function () { A.stats(); }, { def: "d30" }) : '') + '<p class="p-sub rg-now">Ko\'rsatilmoqda: <b>' + A.rangeLabel(rg) + '</b>' + (d.unit === "week" ? " · grafik haftalar bo'yicha" : d.unit === "month" ? " · grafik oylar bo'yicha" : "") + '</p>' +
+      '<div class="st-kpi"><div><b>' + n(d.visits) + '</b><small>Tashriflar (tanlangan sanada, har kirish)</small></div><div><b>' + n(d.visitors) + '</b><small>Noyob tashrifchilar (tanlangan sanada)</small></div><div><b>' + n(d.views) + '</b><small>Sahifa ko\'rishlar</small></div>' +
       '<div><b>' + n(d.new) + '</b><small>Yangi tashrifchilar</small></div><div><b>' + n(d.total_visits) + '</b><small>Jami tashriflar (hamma vaqt)</small></div><div><b>' + n(d.total) + '</b><small>Jami noyob (hamma vaqt)</small></div>' +
       '<div class="st-live"><b>' + n(d.online) + '</b><small>🟢 Hozir saytda</small></div></div>' +
       '<div class="st-chart">' + bars + '</div><p class="st-leg"><i class="st-v"></i> Tashrifchilar &nbsp; <i class="st-p"></i> Sahifa ko\'rishlar</p></div>' +
@@ -161,6 +162,5 @@
       '</div>' + linksCard());
     contacts(box); funnels(box);
     $$("[data-copy]", box).forEach(function (b) { b.onclick = function () { try { navigator.clipboard.writeText(b.dataset.copy); b.textContent = "✓ Nusxalandi"; setTimeout(function () { b.textContent = "Nusxa"; }, 1500); } catch (e) {} }; });
-    $$("[data-per]", box).forEach(function (b) { b.onclick = function () { per = b.dataset.per; A.stats(); }; });
   };
 })();

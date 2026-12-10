@@ -214,3 +214,12 @@ body.an-mini .an-ghb{justify-content:center}
 @media (min-width:1280px){body.an-on #mn-alert{margin-left:var(--an-w)}body.an-on.an-mini #mn-alert{margin-left:var(--an-mini)}}
 @media (min-width:768px) and (max-width:1279px){body.an-on #mn-alert{margin-left:var(--an-mini)}}
 body.an-on.an-open #mn-alert{z-index:30}
+/* 📅 sana / oraliq tanlash (10.12.2026) */
+.rg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 4px}
+.rg .filters{margin:0}
+.rg-c{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 10px;border:1px solid #dbe6f4;border-radius:12px;background:#f7faff}
+.rg-c.is-on{border-color:#2f6bea;box-shadow:0 0 0 2px rgba(47,107,234,.15)}
+.rg-c label{display:flex;align-items:center;gap:6px;font-size:13px;color:#41536b;font-weight:600}
+.rg-c input[type=date]{height:34px;border:1px solid #cfdcee;border-radius:8px;padding:0 8px;font:inherit;color:#14233a;background:#fff}
+.rg-c small{color:#7a8ca5;font-size:12px;flex-basis:100%}
+.rg-now{margin:4px 0 0}
