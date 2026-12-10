@@ -12,7 +12,7 @@
   // 10.12.2026: Omon CRM kabi — tepada asosiy sahifalar, pastda yig'iladigan guruhlar, bo'lim ichida tezkor amallar
   var MENU = [
     { g: "Asosiy", k: "main", items: [["today", "🏠", "Bosh sahifa"], ["finance", "💰", "Moliya"], ["requests", "🧳", "So'rovlar (lidlar)"], ["calendar", "📆", "Kalendar"], ["cabinet", "👤", "Kabinet"]] },
-    { g: "Savdo", items: [["bookings", "🏢", "B2B agent bronlari"], ["agencies", "🤝", "Agentliklar"], ["customers", "👥", "Mijozlar bazasi"]] },
+    { g: "Savdo", items: [["programs", "📥", "Dasturlar (PDF, havola)"], ["bookings", "🏢", "B2B agent bronlari"], ["agencies", "🤝", "Agentliklar"], ["customers", "👥", "Mijozlar bazasi"]] },
     { g: "Turlar", items: [["groups", "📅", "Guruh sanalari"], ["tourcfg", "🚐", "Konfigurator va mashinalar"], ["prices", "💲", "Narxlar"], ["posts", "📝", "Hikoyalar"]] },
     { g: "Hamkorlar", items: [["partners", "🧭", "Hamkorlar"]] },
     { g: "Sayt va xizmatlar", items: [["events", "🎟", "Tadbirlar"], ["food", "🍽", "Restoranlar"], ["esim", "📶", "eSIM"]] },
@@ -22,7 +22,7 @@
   var DESK = { sales: ["requests", "bookings", "agencies", "customers", "groups", "tourcfg", "partners"], ops: ["bookings", "groups", "partners"], content: ["posts", "events", "food"] };
   var DESK_N = { sales: "Sotuv", ops: "Operatsiya", content: "Kontent" };
   var FAV0 = ["requests", "groups", "tourcfg", "partners"];
-  var BASE = ["today", "cabinet", "finance", "calendar"];   // everyone (founder and managers) has these; managers see only their own figures
+  var BASE = ["today", "cabinet", "finance", "calendar", "programs"];  // 10.12: «Dasturlar» — every manager sends programmes to clients/agents;   // everyone (founder and managers) has these; managers see only their own figures
   // tezkor amallar: bo'lim ochiladi, keyin shu tugma bosiladi (ro'yxat filtri, voronka bosqichi …) yoki sahifaning shu qismiga o'tiladi
   var SUB = {
     finance: [["📊", "Umumiy ko'rsatkichlar", "#fn-top"], ["🗓", "Oylar bo'yicha", "#fn-month"], ["💳", "Tushgan to'lovlar", "#fn-pay"], ["⏳", "Qarzdorlar", "#fn-due"]],
@@ -32,7 +32,7 @@
     agencies: [["🕓", "Tekshiruvda", "#af [data-f=pending]"], ["✅", "Tasdiqlangan", "#af [data-f=approved]"], ["📂", "Hammasi", "#af [data-f=all]"]],
     partners: [["🕓", "Tekshiruvda", "[data-pf=pending]"], ["🌐", "Saytda", "[data-pf=approved]"], ["⏸", "Yopiq", "[data-pf=paused]"], ["📂", "Hammasi", "[data-pf=all]"]]
   };
-  var HASH = { today: "bugun", cabinet: "kabinet", finance: "moliya", calendar: "kalendar", bookings: "b2b", requests: "b2c", agencies: "agentliklar", customers: "mijozlar", groups: "groups", tourcfg: "konfigurator", prices: "narxlar", posts: "hikoyalar", partners: "hamkorlar", events: "tadbirlar", food: "restoranlar", esim: "esim", stats: "statistika", team: "jamoa" };
+  var HASH = { today: "bugun", cabinet: "kabinet", finance: "moliya", calendar: "kalendar", bookings: "b2b", requests: "b2c", agencies: "agentliklar", customers: "mijozlar", groups: "groups", tourcfg: "konfigurator", prices: "narxlar", posts: "hikoyalar", partners: "hamkorlar", events: "tadbirlar", food: "restoranlar", esim: "esim", stats: "statistika", team: "jamoa", programs: "dasturlar" };
   var PARENT = { booking: "bookings", agency: "agencies", request: "requests", group: "groups" };
   var ITEM = {}; MENU.forEach(function (g) { g.items.forEach(function (it) { ITEM[it[0]] = it; }); });
 
