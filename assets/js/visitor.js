@@ -124,6 +124,9 @@
   // where the visitor came from: campaign tags (?utm_source=…), ad click ids, country (Vercel, cached 7 days)
   var QS = (function () { var o = {}; try { new URLSearchParams(location.search).forEach(function (v, k) { o[k.toLowerCase()] = v; }); } catch (e) {} return o; })();
   var CLID = QS.gclid ? "gclid" : QS.yclid ? "yclid" : QS.fbclid ? "fbclid" : "";
+  // 10.12.2026 (founder): visitors from paid ads (utm_medium=paid/cpc, or an ad click id) never see the sign-in box —
+  // they came for a tour, the box made them leave. The campaign is kept for the session.
+  if (/^(paid|cpc|ppc|ads?|paid_social)$/i.test(QS.utm_medium || "") || CLID) put("mn_gate_skip", "1", SS);
   function country() {
     var c = null; try { c = JSON.parse(get("mn_cc") || "null"); } catch (e) {}
     if (c && c.t > Date.now() - 7 * 864e5) return Promise.resolve(c.c || "");
@@ -216,6 +219,7 @@
     if (/wa\.me|whatsapp/i.test(h)) return ["contact", "WhatsApp"];
     if (/t\.me|telegram/i.test(h)) return ["contact", "Telegram"];
     if (/^mailto:/i.test(h)) return ["contact", "E-mail"];
+    if (/^tel:/i.test(h)) return ["contact", "Phone"];
     if (/instagram/i.test(h)) return ["contact", "Instagram"];
     return ["click", t + (h && !/^#/.test(h) ? " → " + h.slice(0, 120) : "")];
   }
@@ -226,6 +230,8 @@
     if (el.__mnPass) return;
     var l = label(el); track(l[0], l[1]);
     if (known() || skipped()) return;
+    // 10.12.2026: writing to us (WhatsApp, Telegram, e-mail, phone, the contact choice window) is never blocked by the sign-in box
+    if (l[0] === "contact" || el.hasAttribute("data-contact") || el.hasAttribute("data-wa") || el.closest("#contact,.contact-modal,[data-contact-modal]")) return;
     e.preventDefault(); e.stopImmediatePropagation();
     gate(function () { el.__mnPass = true; try { el.click(); } finally { setTimeout(function () { el.__mnPass = false; }, 0); } });
   }, true);

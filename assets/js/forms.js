@@ -102,10 +102,10 @@
       n++;
       var d = document.createElement("div"); d.className = "trav";
       d.innerHTML = '<b class="trav__n"></b>' +
-        '<label class="mf-f"><span>' + esc(X.bk_first) + ' *</span><input data-k="first" required maxlength="60" autocomplete="off"></label>' +
-        '<label class="mf-f"><span>' + esc(X.bk_last) + ' *</span><input data-k="last" required maxlength="60" autocomplete="off"></label>' +
+        '<label class="mf-f"><span>' + esc(X.bk_first) + ' *</span><input data-k="first"' + (online ? ' required' : '') + ' maxlength="60" autocomplete="off"></label>' +
+        '<label class="mf-f"><span>' + esc(X.bk_last) + ' *</span><input data-k="last"' + (online ? ' required' : '') + ' maxlength="60" autocomplete="off"></label>' +
         '<label class="mf-f mf-f--s"><span>' + esc(X.bk_gender) + '</span><select data-k="gender"><option value="M">' + esc(X.bk_m) + '</option><option value="F">' + esc(X.bk_f) + '</option></select></label>' +
-        '<label class="mf-f mf-f--s"><span>' + esc(X.bk_dob) + ' *</span><input type="date" data-k="dob" required min="1920-01-01" max="' + new Date().toISOString().slice(0, 10) + '"></label>' +
+        '<label class="mf-f mf-f--s"><span>' + esc(X.bk_dob) + ' *</span><input type="date" data-k="dob"' + (online ? ' required' : '') + ' min="1920-01-01" max="' + new Date().toISOString().slice(0, 10) + '"></label>' +
         '<button type="button" class="trav__rm" aria-label="' + esc(X.bk_remove) + '" title="' + esc(X.bk_remove) + '">×</button>';
       list.appendChild(d); renumber();
     }
@@ -182,6 +182,11 @@
       if (!online) bf.querySelector("input[name=pay_method][value=contact]").checked = true;
       var bw = $("#bank-wrap"); if (bw) bw.hidden = !online;
       $("button[type=submit]", bf).textContent = online ? X.bk_submit : X.bk_submit_req;
+      // 10.12.2026 (founder): while it is only a request (no online payment), ask just the essentials —
+      // travellers' names/birth dates and citizenship are collected later by the manager.
+      var tl = $("#trav-list"), tfs = tl && tl.closest("fieldset"); if (tfs) tfs.hidden = !online;
+      $$('[data-k="first"],[data-k="last"],[data-k="dob"]', bf).forEach(function (i) { i.required = online; });
+      var cz = bf.elements.citizenship; if (cz) { cz.required = online; var cs = cz.closest(".mf-f") && cz.closest(".mf-f").querySelector("span"); if (cs) cs.textContent = cs.textContent.replace(/\s*\*$/, "") + (online ? " *" : ""); }
     }
     setOnline(false);
     if (SB.url) fetch(SB.url + "/rest/v1/price_config?id=eq.public&select=data", { headers: hdr() })
@@ -193,7 +198,7 @@
       ev.preventDefault(); if (!check(bf)) return;
       if (!checkCitizenship(bf)) return;
       var seen = {}, rows = $$(".trav", list), today0 = new Date().toISOString().slice(0, 10);
-      for (var ri = 0; ri < rows.length; ri++) {
+      for (var ri = 0; online && ri < rows.length; ri++) {
         var g = function (k) { return $('[data-k="' + k + '"]', rows[ri]); };
         if (!g("first").value.trim() || !g("last").value.trim() || !g("dob").value) return bad(!g("first").value.trim() ? g("first") : !g("last").value.trim() ? g("last") : g("dob"), V[1], bf);
         var dob = g("dob").value; if (dob < "1920-01-01" || dob > today0) return bad(g("dob"), V[2], bf);
@@ -202,7 +207,8 @@
       }
       var opt = bf.elements.tour_id.selectedOptions[0];
       var pm = online ? ((bf.querySelector("input[name=pay_method]:checked") || {}).value || "contact") : "contact";
-      var trav = $$(".trav", list).map(function (r) { var o = {}; $$("[data-k]", r).forEach(function (i) { o[i.dataset.k] = i.value.trim(); }); return o; });
+      var trav = $$(".trav", list).map(function (r) { var o = {}; $$("[data-k]", r).forEach(function (i) { o[i.dataset.k] = i.value.trim(); }); return o; })
+        .filter(function (o) { return online || o.first || o.last || o.dob; });
       busy(bf, true);
       try {
         var ad = parseInt(val(bf, "adults"), 10) || 1, ch = parseInt(val(bf, "children"), 10) || 0;

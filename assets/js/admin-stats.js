@@ -97,6 +97,32 @@
       '</div>';
     $$("[data-fd]", wrap).forEach(function (b) { b.onclick = function () { fdays = +b.dataset.fd; wrap.remove(); funnels(box); }; });
   }
+  // 10.12.2026 (founder): who clicked WhatsApp / Telegram / e-mail / phone, from which ad campaign, page and country
+  var cdays = 7;
+  var CH = { WhatsApp: "🟢 WhatsApp", Telegram: "✈️ Telegram", "E-mail": "✉️ E-mail", Phone: "📞 Telefon", Instagram: "📸 Instagram" };
+  async function contacts(box, before) {
+    var wrap = document.createElement("div"); wrap.id = "st-ct"; if (before) box.insertBefore(wrap, before); else box.appendChild(wrap);
+    wrap.innerHTML = '<div class="p-card">📞 Yozganlar statistikasi yuklanmoqda…</div>';
+    var r = await sb.rpc("site_contacts", { p_days: cdays }), d = r.data;
+    if (r.error || !d) { wrap.innerHTML = '<div class="p-card"><h3>📞 Kim yozdi / qo\'ng\'iroq qildi</h3><p class="p-sub">Hali ishga tushmagan: bazada <code>supabase/site_contacts.sql</code> bajarilishi kerak.' + (r.error ? ' <small>(' + esc(r.error.message) + ')</small>' : '') + '</p></div>'; return; }
+    var chn = function (k) { return CH[k] || k; };
+    var tm = function (t) { try { return new Date(t).toLocaleString("ru", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tashkent" }); } catch (e) { return t; } };
+    wrap.innerHTML = '<div class="p-card"><h2 style="margin:0 0 4px">📞 Kim yozdi / qo\'ng\'iroq qildi</h2><p class="p-sub">Saytda WhatsApp, Telegram, e-mail, telefon yoki Instagram tugmasini bosganlar — qaysi reklamadan (utm_campaign), qaysi manbadan, qaysi sahifadan va qaysi davlatdan. ' +
+      'Bitta odam bir necha tugmani bossa — har biri alohida sanaladi; «kishi» — noyob tashrifchilar. Robotlar, asoschi va menejerlar hisoblanmaydi.</p>' +
+      '<div class="filters" style="margin:10px 0">' + [[1, "Bugun (24 soat)"], [7, "7 kun"], [30, "30 kun"], [90, "90 kun"]].map(function (x) { return '<button data-cd="' + x[0] + '" class="' + (x[0] === cdays ? "is-on" : "") + '">' + x[1] + '</button>'; }).join("") + '</div>' +
+      '<div class="st-kpi"><div><b>' + n(d.total) + '</b><small>Tugma bosishlar</small></div><div><b>' + n(d.people) + '</b><small>Kishi</small></div></div></div>' +
+      '<div class="st-grid">' +
+      list("Qaysi tugma", d.by_channel, function (x) { return chn(x.ch) + " · " + x.p + " kishi"; }) +
+      list("🏷 Qaysi reklamadan (kampaniya)", d.by_campaign, function (x) { return (x.camp || "belgisiz (reklamasiz)") + " → " + chn(x.ch); }) +
+      list("📣 Qayerdan kelgan", d.by_source, function (x) { return x.src ? srcName(x.src) : "aniqlanmagan"; }) +
+      list("📄 Qaysi sahifadan", d.by_page, function (x) { return page(x.page); }) +
+      list("🌍 Qaysi davlatdan", d.by_country, function (x) { return x.cc ? flag(x.cc) + " " + cName(x.cc) : "aniqlanmagan"; }) +
+      '<div class="p-card st-list"><h3>🕓 Oxirgilari</h3>' + ((d.recent || []).length ? d.recent.map(function (x) {
+        return '<div class="st-row" style="grid-template-columns:1fr"><span>' + esc(tm(x.t) + " · " + chn(x.ch) + " · " + page(x.page) + (x.camp ? " · 🏷 " + x.camp : "") + (x.cc ? " · " + flag(x.cc) : "")) + '</span></div>';
+      }).join("") : '<p class="p-sub">Hali ma\'lumot yo\'q.</p>') + '</div>' +
+      '</div>';
+    $$("[data-cd]", wrap).forEach(function (b) { b.onclick = function () { cdays = +b.dataset.cd; var nx = wrap.nextSibling; wrap.remove(); contacts(box, nx); }; });
+  }
   if (!document.getElementById("fn-css")) { var fcss = document.createElement("style"); fcss.id = "fn-css";
     fcss.textContent = ".fn-row{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.fn-n{flex:0 0 26px;height:26px;border-radius:50%;background:#12355b;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px}" +
       ".fn-b{flex:1}.fn-t{display:flex;justify-content:space-between;gap:8px;font-size:14px}.fn-t span{color:#4b5563;white-space:nowrap}.fn-bar{height:10px;background:#eef2f7;border-radius:6px;overflow:hidden;margin:4px 0}" +
@@ -133,7 +159,7 @@
       list2("🌐 Qaysi saytlardan", "Boshqa saytlardagi havolalar orqali kelganlar", d.sites, function (x) { return x.site; }) +
       list2("🏷 Kampaniyalar (utm_campaign)", "Belgili havolalar bo'yicha", d.campaigns, function (x) { return x.campaign; }) +
       '</div>' + linksCard());
-    funnels(box);
+    contacts(box); funnels(box);
     $$("[data-copy]", box).forEach(function (b) { b.onclick = function () { try { navigator.clipboard.writeText(b.dataset.copy); b.textContent = "✓ Nusxalandi"; setTimeout(function () { b.textContent = "Nusxa"; }, 1500); } catch (e) {} }; });
     $$("[data-per]", box).forEach(function (b) { b.onclick = function () { per = b.dataset.per; A.stats(); }; });
   };

@@ -154,10 +154,12 @@
 
   // seat request modal
   var modal = $("#gd-modal"), form = $("#gd-form");
+  // 10.12.2026 (founder): fewer required fields — citizenship is optional (the manager asks later)
+  if (form && form.elements.citizenship) { var cz = form.elements.citizenship; cz.required = false; var cs = cz.closest(".mf-f") && cz.closest(".mf-f").querySelector("span"); if (cs) cs.textContent = cs.textContent.replace(/\s*\*\s*$/, ""); }
   function openReq(id) {
     if (!modal) { location.href = "group-tours.html" + (id ? "#" + id : ""); return; }
     fillDepSelect(); if (form) { form.elements.dep.value = id || ""; form.querySelector(".mf-msg").textContent = ""; }
-    $("#gd-ok").hidden = true; form.hidden = false; modal.classList.add("is-open"); extras();
+    $("#gd-ok").hidden = true; form.hidden = false; modal.classList.add("is-open"); extras(); if (window.MN_STEP) window.MN_STEP("b2c", "form");
   }
   function curDep() { return form ? rows.filter(function (x) { return x.id === form.elements.dep.value; })[0] : null; }
   function extras() {
