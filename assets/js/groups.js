@@ -152,13 +152,34 @@
       return '<option value="' + x.id + '">' + esc(range(x) + " · " + (G["gr_k_" + x.group_kind] || title(x.tour_id)) + " · " + priceTxt(x)) + '</option>'; }).join("") + '<option value="">' + esc(G.gr_empty_btn) + '</option>';
   }
 
+  // 10.12.2026 (founder): ad visitors read ~30 s and leave before the table/button — put the two actions in the first screen
+  (function heroCta() {
+    var h = document.querySelector(".phero .container"); if (!h || !$("#gd-form") || h.querySelector(".phero-cta")) return;
+    var T = {
+      en: ["Get the program & price on WhatsApp", "Request a seat", "Hi! I'd like the program and price of the 8-day Classic Uzbekistan group tour.", "A real person replies — no bots, no obligation"],
+      de: ["Programm & Preis per WhatsApp", "Platz anfragen", "Hallo! Ich möchte das Programm und den Preis der 8-tägigen Gruppenreise Classic Uzbekistan.", "Ein echter Mensch antwortet — unverbindlich"],
+      ru: ["Программа и цена в WhatsApp", "Забронировать место", "Здравствуйте! Пришлите, пожалуйста, программу и цену 8-дневного группового тура по Узбекистану.", "Отвечает живой менеджер — без обязательств"]
+    };
+    var t = T[LANG] || T.en, ru = LANG === "ru" || GL === "Russian";
+    var wa = "https://wa.me/" + (ru ? "998776394214" : "998940733370") + "?text=" + encodeURIComponent(t[2]);
+    var d = document.createElement("div"); d.className = "phero-cta";
+    d.innerHTML = '<a class="btn btn--gold phero-cta__wa" href="' + wa + '" target="_blank" rel="noopener">💬 ' + esc(t[0]) + '</a>' +
+      '<button type="button" class="btn phero-cta__seat" data-gd="">' + esc(t[1]) + '</button><small>' + esc(t[3]) + '</small>';
+    h.appendChild(d);
+    var st = document.createElement("style");
+    st.textContent = ".phero-cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}.phero-cta .btn{font-size:16px;padding:14px 22px}" +
+      ".phero-cta__seat{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55)}.phero-cta__seat:hover{background:rgba(255,255,255,.1)}" +
+      ".phero-cta small{flex-basis:100%;color:#c5d4e6;font-size:13px}@media(max-width:560px){.phero-cta .btn{width:100%;justify-content:center}}";
+    document.head.appendChild(st);
+  })();
+
   // seat request modal
   var modal = $("#gd-modal"), form = $("#gd-form");
   // 10.12.2026 (founder): fewer required fields — citizenship is optional (the manager asks later)
   if (form && form.elements.citizenship) { var cz = form.elements.citizenship; cz.required = false; var cs = cz.closest(".mf-f") && cz.closest(".mf-f").querySelector("span"); if (cs) cs.textContent = cs.textContent.replace(/\s*\*\s*$/, ""); }
   function openReq(id) {
     if (!modal) { location.href = "group-tours.html" + (id ? "#" + id : ""); return; }
-    fillDepSelect(); if (form) { form.elements.dep.value = id || ""; form.querySelector(".mf-msg").textContent = ""; }
+    fillDepSelect(); if (form) { form.elements.dep.value = id || (form.elements.dep.options[0] || {}).value || ""; form.querySelector(".mf-msg").textContent = ""; }
     $("#gd-ok").hidden = true; form.hidden = false; modal.classList.add("is-open"); extras(); if (window.MN_STEP) window.MN_STEP("b2c", "form");
   }
   function curDep() { return form ? rows.filter(function (x) { return x.id === form.elements.dep.value; })[0] : null; }
