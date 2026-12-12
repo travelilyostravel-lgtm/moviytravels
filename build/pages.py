@@ -2,6 +2,7 @@
 """Extra public pages: services, booking, travellers' stories, privacy, terms + homepage trust blocks."""
 import hashlib as _hl, pathlib as _pl
 CSSV = _hl.md5((_pl.Path(__file__).resolve().parent.parent / "assets/css/site.css").read_bytes()).hexdigest()[:8]
+PCSSV = _hl.md5((_pl.Path(__file__).resolve().parent.parent / "assets/css/premium.css").read_bytes()).hexdigest()[:8]
 import html, importlib.util, json, os
 from content import CONFIG, LANGS, T, MANAGERS, cfg_for
 
@@ -286,8 +287,8 @@ def shell(lang, slug, title, desc, body, icon, logo, extra_font, lang_names, bod
 <meta property="og:title" content="{e(title)} — Moviy Nomad"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{c["site_url"]}/assets/img/hero.webp">
 <meta name="theme-color" content="#12355b"><script>(function(){{try{{var t=localStorage.getItem("mn_theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}}})()</script><link rel="icon" href="{A}favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700{extra_font}&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{A}css/site.css?v={CSSV}">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800{extra_font}&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{A}css/site.css?v={CSSV}"><link rel="stylesheet" href="{A}css/premium.css?v={PCSSV}">
 </head>
 <body class="subpage {body_cls}">
 <header class="header is-solid">

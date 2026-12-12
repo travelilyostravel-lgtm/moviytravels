@@ -4,6 +4,8 @@ import glob
 PPV = _hl.md5(b"".join(p.read_bytes() for p in sorted((_pl.Path(__file__).resolve().parent / "i18n" / "portal").glob("pp_*.tsv")))).hexdigest()[:8]
 MSGV = _hl.md5(b"".join(p.read_bytes() for p in sorted((_pl.Path(__file__).resolve().parent / "i18n" / "portal").glob("mail_*.json")))).hexdigest()[:8]
 CSSV = _hl.md5((_pl.Path(__file__).resolve().parent.parent / "assets/css/site.css").read_bytes()).hexdigest()[:8]
+# 12.12.2026 premium design layer (remove the premium.css links to go back to the old look)
+PCSSV = _hl.md5((_pl.Path(__file__).resolve().parent.parent / "assets/css/premium.css").read_bytes()).hexdigest()[:8]
 import os
 # -*- coding: utf-8 -*-
 """Moviy Nomad saytini yig'ish: python3 build/build.py
@@ -316,9 +318,9 @@ setTimeout(function(){{b.hidden=false;requestAnimationFrame(function(){{b.classL
 <meta name="theme-color" content="#12355b"><script>(function(){{try{{var t=localStorage.getItem("mn_theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}}})()</script>
 <link rel="icon" href="{A}favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700{EXTRA_FONT.get(lang, "")}&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800{EXTRA_FONT.get(lang, "")}&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="{A}img/hero.webp">
-<link rel="stylesheet" href="{A}css/site.css?v={CSSV}">
+<link rel="stylesheet" href="{A}css/site.css?v={CSSV}"><link rel="stylesheet" href="{A}css/premium.css?v={PCSSV}">
 <script type="application/ld+json">{ld}</script>
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebSite","name":"Moviy Nomad","alternateName":["Moviy Nomad — Uzbekistan Tours","moviy-travel.uz"],"url":"{cfg["site_url"]}/"}}</script>
 </head>
@@ -478,8 +480,8 @@ HEAD = """<!DOCTYPE html>
 <title>{title}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#12355b"><script>(function(){{try{{var t=localStorage.getItem("mn_theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}}})()</script>
 <link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700{font}&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{base}assets/css/site.css?v={CSSV}"><link rel="stylesheet" href="{base}assets/css/deck.css">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800{font}&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{base}assets/css/site.css?v={CSSV}"><link rel="stylesheet" href="{base}assets/css/deck.css"><link rel="stylesheet" href="{base}assets/css/premium.css?v={PCSSV}">
 </head>"""
 
 SCRIPTS = """<script>window.MN={cfg};</script>
@@ -500,7 +502,7 @@ def page_cfg(lang="en"):
 
 
 def head(lang, base, title, desc):
-    return HEAD.format(base=base, title=e(title), desc=e(desc), lang=lang, dir=T[lang]["dir"], font=EXTRA_FONT.get(lang, ""), CSSV=CSSV)
+    return HEAD.format(base=base, title=e(title), desc=e(desc), lang=lang, dir=T[lang]["dir"], font=EXTRA_FONT.get(lang, ""), CSSV=CSSV, PCSSV=PCSSV)
 
 
 def lang_menu(lang, base, page):
