@@ -19,7 +19,7 @@
   var RTL = { ar: 1, fa: 1, ur: 1 };
   var CIS = { ru: 1, uz: 1, kk: 1, ky: 1, tg: 1, tk: 1, az: 1, hy: 1, ka: 1, be: 1, uk: 1 };
   var MGR = {
-    safina: { n: "Safina", wa: "998940733370", ph: "+998 94 073 33 70", tg: "moviy_safina" },
+    safina: { n: "Safina", wa: "998999804214", ph: "+998 99 980 42 14", tg: "moviy_safina" },
     maftuna: { n: "Maftuna", wa: "998776394214", ph: "+998 77 639 42 14", tg: "moviy_maftuna" }
   };
   var EMAIL = "moviynomad4214@gmail.com";

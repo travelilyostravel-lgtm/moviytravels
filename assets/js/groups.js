@@ -161,7 +161,7 @@
       ru: ["Программа и цена в WhatsApp", "Забронировать место", "Здравствуйте! Пришлите, пожалуйста, программу и цену 8-дневного группового тура по Узбекистану.", "Отвечает живой менеджер — без обязательств"]
     };
     var t = T[LANG] || T.en, ru = LANG === "ru" || GL === "Russian";
-    var wa = "https://wa.me/" + (ru ? "998776394214" : "998940733370") + "?text=" + encodeURIComponent(t[2]);
+    var wa = "https://wa.me/" + (ru ? "998776394214" : "998999804214") + "?text=" + encodeURIComponent(t[2]);
     var d = document.createElement("div"); d.className = "phero-cta";
     d.innerHTML = '<a class="btn btn--gold phero-cta__wa" href="' + wa + '" target="_blank" rel="noopener">💬 ' + esc(t[0]) + '</a>' +
       '<button type="button" class="btn phero-cta__seat" data-gd="">' + esc(t[1]) + '</button><small>' + esc(t[3]) + '</small>';
