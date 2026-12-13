@@ -436,7 +436,7 @@ setTimeout(function(){{b.hidden=false;requestAnimationFrame(function(){{b.classL
         <li><a href="partners.html">{e(__import__("partners_i18n").S(lang)["eyebrow"])}</a> · <a href="partners.html#join">{e(__import__("partners_i18n").S(lang)["become"])}</a></li>
         {f'<li><a href="mailto:{cfg["email"]}">{cfg["email"]}</a></li>' if cfg["email"] else ""}
         <li><a href="{pre}agent/">{e(t["agent_login"])} →</a></li>
-        <li><a href="https://b2b.moviy-travel.uz/" rel="noopener">Moviy Travel B2B — O'zbekiston turfirmalari uchun →</a></li>
+        <li><a href="https://moviy-travel.uz/b2b/" rel="noopener">Moviy Travel B2B — O'zbekiston turfirmalari uchun →</a></li>
       </ul></div>
     </div>
     {pages.footer_legal(lang, pre)}

@@ -45,6 +45,11 @@
   },
   "redirects": [
     {
+      "source": "/b2b",
+      "destination": "/b2b/",
+      "permanent": true
+    },
+    {
       "source": "/en",
       "destination": "/",
       "permanent": false
@@ -58,6 +63,16 @@
       "source": "/en/(.*)",
       "destination": "/$1",
       "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/b2b/",
+      "destination": "https://moviy-b2b.vercel.app/"
+    },
+    {
+      "source": "/b2b/:path*",
+      "destination": "https://moviy-b2b.vercel.app/:path*"
     }
   ]
 }
