@@ -351,8 +351,10 @@ setTimeout(function(){{b.hidden=false;requestAnimationFrame(function(){{b.classL
         <p class="hero__sub">{e(t["hero_sub"])}</p>
         {videos.hero_button(lang)}
         <div class="hero__actions">
-          <button type="button" class="btn btn--gold" data-contact>{e(t["fab"])} →</button>
+          <a class="btn btn--gold btn--b2b" href="{pre}agent/#register">{e(AGS.get(lang, AGS["en"])[1])} →</a>
+          <button type="button" class="btn btn--outline btn--onhero" data-contact>{e(t["fab"])}</button>
         </div>
+        <p class="hero__b2b">{e(AGS.get(lang, AGS["en"])[0])}</p>
         <div class="chips">{chips}</div>
         <div class="hcount" id="hcount" hidden>{"".join(f'<span class="hcount__i hcount__i--{k}"{(" ") }>{"<i class=\"hcount__dot\" aria-hidden=\"true\"></i>" if k == "o" else ""}<b data-hc="{k}">0</b> <small>{e(lbl)}</small></span>' for k, lbl in zip("vuo", HC.get(lang, HC["en"])))}</div>
       </div>
@@ -370,7 +372,6 @@ setTimeout(function(){{b.hidden=false;requestAnimationFrame(function(){{b.classL
   </section>
 
 {videos.section(lang, cfg.get("youtube", ""))}
-{pages.groups_home(lang)}
 {XB["services"]}
 {XB["partners"]}
 
@@ -428,7 +429,7 @@ setTimeout(function(){{b.hidden=false;requestAnimationFrame(function(){{b.classL
       </div>
       <div><h4>{e(t["footer_nav"])}</h4><ul>{"".join(f'<li><a href="{h}">{e(nav[k])}</a></li>' for k, h in links[:4])}</ul></div>
       <div><h4>{e(t["footer_contact"])}</h4><ul>
-        {"".join(f'<li>{m["flag"]} <b>{m["mlang"]}</b> · {e(m["manager"])}<br><a href="tel:+{m["whatsapp"]}" dir="ltr">{m["phone"]}</a> · <a href="https://wa.me/{m["whatsapp"]}" target="_blank" rel="noopener">WhatsApp</a> · <a href="https://t.me/{m["telegram"]}" target="_blank" rel="noopener">@{m["telegram"]}</a></li>' for m in (__import__("content").MANAGERS["en"], __import__("content").MANAGERS["ru"]))}
+        {"".join(f'<li>{m["flag"]} <b>{m["mlang"]}</b> · {e(m["manager"])}<br><a href="tel:+{m["whatsapp"]}" dir="ltr">{m["phone"]}</a> · <a href="https://wa.me/{m["whatsapp"]}" target="_blank" rel="noopener">WhatsApp</a> · <a href="https://t.me/{m["telegram"]}" target="_blank" rel="noopener">@{m["telegram"]}</a></li>' for m in [__import__("content").MANAGERS[k] for k in __import__("content").ACTIVE_MANAGERS])}
         <li><a href="{ig}" target="_blank" rel="noopener">Instagram @{cfg["instagram"]}</a></li>
         <li><a href="{yt}" target="_blank" rel="noopener">YouTube @{cfg["youtube_channel"]}</a></li>
         <li><a href="https://instagram.com/{cfg["parent_instagram"]}" target="_blank" rel="noopener">Moviy Travel @{cfg["parent_instagram"]}</a></li>
@@ -613,7 +614,7 @@ def render_agent(lang="en"):
 <body class="portal">
 <header class="p-top"><div class="container p-top__bar"><a class="logo" href="../index.html">{LOGO}<span class="logo__text">MOVIY<span>NOMAD</span></span></a><span class="p-top__tag">Agent portal</span><span class="p-top__sp"></span>
   {lang_sel}<div class="p-top__who hidden" id="who"></div><button class="btn btn--ghost btn--sm hidden" id="logout">Log out</button></div>
-  <nav class="p-tabs hidden" id="tabs"><div class="container" style="display:flex;gap:4px"><button data-view="quote" class="is-on">New quote</button><button data-view="list">My bookings</button><button data-view="groups">Group departures</button><button data-view="services">Services / Guides</button><button data-view="agency">Agency</button></div></nav>
+  <nav class="p-tabs hidden" id="tabs"><div class="container" style="display:flex;gap:4px"><button data-view="quote" class="is-on">New quote</button><button data-view="list">My bookings</button><button data-view="groups" hidden>Group departures</button><button data-view="services">Services / Guides</button><button data-view="agency">Agency</button></div></nav>
 </header>
 <main class="container p-main">
   <div class="msg msg--err" id="notcfg" hidden>The portal is not connected to the database yet.</div>
@@ -788,6 +789,9 @@ def render_admin():
 """
 
 
+HIDDEN_PAGE = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta http-equiv="refresh" content="0;url=./"><link rel="canonical" href="./"><title>Moviy Nomad</title></head><body><a href="./">Moviy Nomad</a></body></html>\n'
+
+
 def main():
     write_tourcfg_pub()
     import winter_i18n
@@ -824,7 +828,7 @@ def main():
                "guides.html": pages.render_partners(lang, ICON, LOGO, font, names, "guide"),
                "transport.html": pages.render_partners(lang, ICON, LOGO, font, names, "driver"),
                "hotels.html": pages.render_partners(lang, ICON, LOGO, font, names, "hotel"),
-               "group-tours.html": pages.render_groups(lang, ICON, LOGO, font, names),
+               "group-tours.html": HIDDEN_PAGE,  # 16.12.2026: kafolatlangan guruh turlari yashirildi; qaytarish: pages.render_groups(lang, ICON, LOGO, font, names)
                "events.html": events_page.render(lang, pages, pages.X(lang), ICON, LOGO, font, names),
                **food_page.render_all(lang, pages, ICON, LOGO, font, names),
                "esim.html": esim_page.render(lang, pages, pages.X(lang), ICON, LOGO, font, names),

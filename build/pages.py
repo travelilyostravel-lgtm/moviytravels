@@ -85,7 +85,8 @@ def sec_box(x):
 def managers_html(icon, compact=False):
     """Two managers by language: English (Safina) and Russian (Maftuna) — WhatsApp, Telegram, phone (02.12.2026)."""
     out = []
-    for k in ("en", "ru"):
+    from content import ACTIVE_MANAGERS
+    for k in ACTIVE_MANAGERS:
         m = MANAGERS[k]
         out.append(f'<div class="mgr"><div class="mgr__who"><span class="mgr__flag" aria-hidden="true">{m["flag"]}</span><b>{m["mlang"]}</b><small>{e(m["manager"])}</small></div>'
                    f'<div class="mgr__btns"><a class="mgr__b mgr__b--wa" href="https://wa.me/{m["whatsapp"]}" target="_blank" rel="noopener" aria-label="WhatsApp {m["mlang"]}">{icon["wa"]}<span>WhatsApp</span></a>'
@@ -243,7 +244,7 @@ def nav_html(lang, base, on_home=False):
     svc += f'<a href="{base}partners.html?k=other">{e(partners_i18n.S(lang)["k_other"])}</a><a class="nav__all" href="{base}services.html">{e(x["svc_more"])} →</a>'
     VID = {"en":"Videos about Uzbekistan","ru":"Видео об Узбекистане","uz":"O'zbekiston haqida videolar","tr":"Özbekistan videoları","ar":"فيديوهات عن أوزبكستان","de":"Videos über Usbekistan","sv":"Videor om Uzbekistan","zh":"乌兹别克斯坦视频","hi":"उज़्बेकिस्तान के वीडियो","ko":"우즈베키스탄 영상"}
     more = (f'<a href="{base}videos.html">▶ {e(VID.get(lang, VID["en"]))}</a>'
-            f'<a href="{base}group-tours.html">{e(x["nav_groups"])}</a><a href="{base}stories.html">{e(x["nav_reviews"])}</a>'
+            f'<a href="{base}stories.html">{e(x["nav_reviews"])}</a>'
             f'<a href="{base}partners.html">{e(N["all_partners"])}</a><a href="{"#about" if on_home else base + "index.html#about"}">{e(x["nav_about"])}</a>'
             f'<a href="{base}{"" if lang == "en" else "../"}agent/">{e(t["agent_login"])}</a>')
     dd = lambda label, inner: f'<div class="nav__dd"><button type="button" class="nav__ddb" aria-haspopup="true">{e(label)}<i aria-hidden="true">▾</i></button><div class="nav__ddm">{inner}</div></div>'

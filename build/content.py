@@ -67,7 +67,10 @@ MANAGERS = {
     "ru": {"manager": "Maftuna Artikova", "whatsapp": "998776394214", "phone": "+998 77 639 42 14", "telegram": "moviy_maftuna", "mlang": "Русский", "flag": "🇷🇺"},
 }
 # Sayt shu tillarda ochilsa, asosiy tugmalar rus tilidagi menejerga boradi; qolgan tillarda — ingliz tilidagi menejerga
-RU_MANAGER_LANGS = {"ru", "kk", "ky", "tg", "tk", "az", "hy", "ka", "be", "uk"}
+# 16.12.2026 (asoschi): Maftuna hozircha ishlamaydi — hamma tillarda faqat Safina, javob faqat ingliz tilida.
+# Qaytarish uchun: RU_MANAGER_LANGS = {"ru", "kk", "ky", "tg", "tk", "az", "hy", "ka", "be", "uk"} va ACTIVE_MANAGERS = ("en", "ru")
+RU_MANAGER_LANGS = set()
+ACTIVE_MANAGERS = ("en",)
 
 
 def mgr(lang):

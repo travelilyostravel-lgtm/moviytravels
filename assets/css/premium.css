@@ -211,3 +211,10 @@ html[lang="ar"] .hero h1,html[lang="fa"] .hero h1,html[lang="ur"] .hero h1{line-
 /* inner page heroes: the star next to the title replaces the old diamond rule */
 .khero .orn-line{display:none}
 .khero h1{font-family:var(--font-display);font-weight:600;letter-spacing:-.015em}
+
+/* 16.12.2026: B2B focus — hero «Register as an agent» is the main button */
+.hero .hero__actions .btn--b2b{font-weight:800;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.hero .hero__actions .btn--onhero{border-color:rgba(255,255,255,.75);color:#fff;background:rgba(255,255,255,.06)}
+.hero .hero__actions .btn--onhero:hover{background:#fff;color:var(--navy)}
+.hero .hero__b2b{margin:-6px 0 14px;font-size:14px;color:rgba(255,255,255,.88);font-weight:600}
+@media(max-width:700px){.hero .hero__actions{flex-wrap:wrap}.hero .hero__actions .btn--b2b{flex:1 1 100%}}

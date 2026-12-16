@@ -56,7 +56,7 @@
   }
   function commRate(t) { try { var c = window.MN_ENGINE && window.MN_ENGINE.commission(t.id, 12); return (c > 1 ? c / 100 : c) || 0.12; } catch (e) { return 0.12; } }
   function priceOf(t) { if (state.mode === "none") return 0; var p = sitePrice(t); if (!p) return 0; return state.mode === "b2b" ? Math.round(p * (1 - commRate(t))) : p; }
-  function mgrFor(lang) { return MGR[state.mgr] || (CIS[lang] ? MGR.maftuna : MGR.safina); }
+  function mgrFor(lang) { return MGR.safina; }  // 16.12.2026: Maftuna hozircha ishlamaydi — faqat Safina
   function link(t, lang) { return SITE + (lang === "en" ? "" : lang + "/") + "tours/" + t.id + ".html?utm_source=manager&utm_medium=direct&utm_campaign=program_" + (state.mode === "b2b" ? "b2b" : "b2c"); }
   function money(n) { return "$" + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
   function cities(t) { var seen = [], out = []; t.days.forEach(function (d) { d.stops.forEach(function (s) { if (seen.indexOf(s.city) < 0) { seen.push(s.city); out.push(s.city); } }); }); return out; }
@@ -141,7 +141,7 @@
       '<b>Havola</b> va <b>WhatsApp matni</b> — nusxalanadi, chatga joylang. Netto va xarajatlar hech qayerda ko\'rinmaydi.</p>' +
       '<div class="pg-bar"><label>Til <select id="pg-lang">' + LANGS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === state.lang ? " selected" : "") + '>' + x[1] + '</option>'; }).join("") + '</select></label>' +
       '<label>Narx <select id="pg-mode"><option value="b2c"' + (state.mode === "b2c" ? " selected" : "") + '>Mijoz uchun (B2C, saytdagi narx)</option><option value="b2b"' + (state.mode === "b2b" ? " selected" : "") + '>Agent uchun (B2B, komissiya ayirilgan)</option><option value="none"' + (state.mode === "none" ? " selected" : "") + '>Narxsiz</option></select></label>' +
-      '<label>Menejer <select id="pg-mgr"><option value="">Til bo\'yicha avtomatik</option><option value="safina"' + (state.mgr === "safina" ? " selected" : "") + '>Safina (EN)</option><option value="maftuna"' + (state.mgr === "maftuna" ? " selected" : "") + '>Maftuna (RU)</option></select></label></div></div>' +
+      '<label>Menejer <select id="pg-mgr"><option value="">Til bo\'yicha avtomatik</option><option value="safina"' + (state.mgr === "safina" ? " selected" : "") + '>Safina (EN)</option></select></label></div></div>' +
       '<div class="pg-list">' + list.map(function (t) {
         var tt = (L.tours || {})[t.id], p = sitePrice(t), shown = state.mode === "none" ? "" : priceOf(t);
         return '<div class="p-card pg-row"><img src="../assets/img/p/' + esc(t.cover) + '.webp" alt=""><div class="pg-i"><b>' + esc(nm(tt) || t.id) + '</b><small>' + t.days.length + ' kun · ' + esc(cities(t).map(function (c) { return nm((L.cities || {})[c]) || c; }).join(" → ")) + '</small>' +
