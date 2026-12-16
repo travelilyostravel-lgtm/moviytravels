@@ -246,7 +246,7 @@ def nav_html(lang, base, on_home=False):
     more = (f'<a href="{base}videos.html">▶ {e(VID.get(lang, VID["en"]))}</a>'
             f'<a href="{base}stories.html">{e(x["nav_reviews"])}</a>'
             f'<a href="{base}partners.html">{e(N["all_partners"])}</a><a href="{"#about" if on_home else base + "index.html#about"}">{e(x["nav_about"])}</a>'
-            f'<a href="{base}{"" if lang == "en" else "../"}agent/">{e(t["agent_login"])}</a>')
+            f'<a href="{base}{"" if lang == "en" else "../"}agent/{"index.html?lang=en" if lang == "en" else lang + ".html"}">{e(t["agent_login"])}</a>')
     dd = lambda label, inner: f'<div class="nav__dd"><button type="button" class="nav__ddb" aria-haspopup="true">{e(label)}<i aria-hidden="true">▾</i></button><div class="nav__ddm">{inner}</div></div>'
     HOME = {"en":"Home","ru":"Главная","uz":"Bosh sahifa","tr":"Ana sayfa","ar":"الرئيسية","de":"Startseite","sv":"Hem","zh":"首页","hi":"होम","ko":"홈"}
     home_href = "#top" if on_home else (base or "./")

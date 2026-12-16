@@ -326,13 +326,13 @@ setTimeout(function(){{b.hidden=false;requestAnimationFrame(function(){{b.classL
 </head>
 <body class="subpage b2bhome">
 <header class="header">
-  <div class="hstrip"><div class="container"><span>{e(AGS.get(lang, AGS["en"])[0])}</span><a href="{pre}agent/#register">{e(AGS.get(lang, AGS["en"])[1])} →</a></div></div>
+  <div class="hstrip"><div class="container"><span>{e(AGS.get(lang, AGS["en"])[0])}</span><a href="{pre}agent/{agent_file(lang)}#register">{e(AGS.get(lang, AGS["en"])[1])} →</a></div></div>
   <div class="container header__bar">
     <a class="logo" href="{pre}{path_for(lang)}" aria-label="Moviy Nomad">{LOGO}<span class="logo__text">MOVIY<span>NOMAD</span></span></a>
     <nav class="nav">{navhtml}</nav>
     <div class="header__right">
       {pages.acct_link(lang, "")}
-      <a class="agent-link" href="{pre}agent/">{e(t["agent_login"])}</a>
+      <a class="agent-link" href="{pre}agent/{agent_file(lang)}">{e(t["agent_login"])}</a>
       <button class="hshare" data-share="site" aria-label="{e(U["share"])}" title="{e(U["share"])}">{ICON["share"]}</button>
       <div class="lang"><button class="lang__btn" aria-label="Language">{ICON["globe"]}{lang.upper()}</button><div class="lang__menu">{langs_menu}</div></div>
       <button class="btn btn--gold btn--sm header__cta" data-contact aria-label="{e(t["plan"])}" title="{e(t["plan"])}">{ICON["chat"]}{e(t["plan"])}</button>
@@ -398,7 +398,7 @@ setTimeout(function(){{b.hidden=false;requestAnimationFrame(function(){{b.classL
         <li><a href="services.html">{e(XX["nav_services"])}</a> · <a href="booking.html">{e(XX["bk_btn"])}</a></li>
         <li><a href="partners.html">{e(__import__("partners_i18n").S(lang)["eyebrow"])}</a> · <a href="partners.html#join">{e(__import__("partners_i18n").S(lang)["become"])}</a></li>
         {f'<li><a href="mailto:{cfg["email"]}">{cfg["email"]}</a></li>' if cfg["email"] else ""}
-        <li><a href="{pre}agent/">{e(t["agent_login"])} →</a></li>
+        <li><a href="{pre}agent/{agent_file(lang)}">{e(t["agent_login"])} →</a></li>
         <li><a href="https://moviy-travel.uz/b2b/" rel="noopener">Moviy Travel B2B — O'zbekiston turfirmalari uchun →</a></li>
       </ul></div>
     </div>
@@ -560,6 +560,11 @@ def agent_site_words(lang, html):
     return html[:m.start(1)] + json.dumps(D, ensure_ascii=False) + html[m.end(1):]
 
 
+def agent_file(lang):
+    """17.12.2026: site links open the agent portal in the visitor's site language (not the browser's)."""
+    return "index.html?lang=en" if lang == "en" else lang + ".html"
+
+
 def render_agent(lang="en"):
     import agent_i18n
     U = LD(lang)["ui"]
@@ -569,7 +574,7 @@ def render_agent(lang="en"):
     dict_js = json.dumps(agent_i18n.table().get(lang, {}), ensure_ascii=False) if lang != "en" else "{}"
     head = PORTAL_HEAD.format(lang=lang, title="Agent portal — Moviy Nomad", CSSV=CSSV).replace('dir="ltr"', f'dir="{T[lang]["dir"]}"', 1)
     if lang in EXTRA_FONT: head = head.replace("&display=swap", EXTRA_FONT[lang] + "&display=swap", 1)
-    redirect = ("""<script>(function(){try{var l=localStorage.getItem("mn_ag_lang");if(!l){var n=(navigator.language||"en").slice(0,2).toLowerCase();if(%s.indexOf(n)>-1)l=n;}if(l&&l!=="en"&&/^[a-z]{2}$/.test(l))location.replace(l+".html"+location.search+location.hash);}catch(e){}})();</script>""" % json.dumps([l for l in LANGS if l != "en"])) if lang == "en" else ""
+    redirect = ("""<script>(function(){try{var q=(location.search.match(/[?&]lang=([a-z]{2})/)||[])[1];if(q){localStorage.setItem("mn_ag_lang",q);}var l=q||localStorage.getItem("mn_ag_lang");if(!l){var n=(navigator.language||"en").slice(0,2).toLowerCase();if(%s.indexOf(n)>-1)l=n;}if(l&&l!=="en"&&/^[a-z]{2}$/.test(l))location.replace(l+".html"+location.search+location.hash);}catch(e){}})();</script>""" % json.dumps([l for l in LANGS if l != "en"])) if lang == "en" else ""
     head = head.replace("</head>", redirect + "</head>", 1)
     countries = "".join(f"<option>{c}</option>" for c in ["Germany", "Sweden", "Turkey", "United Arab Emirates", "Saudi Arabia", "China", "India", "South Korea", "Russia", "Kazakhstan", "United Kingdom", "France", "Italy", "Spain", "Netherlands", "Poland", "USA", "Japan", "Malaysia", "Indonesia", "Other"])
     return head + f"""

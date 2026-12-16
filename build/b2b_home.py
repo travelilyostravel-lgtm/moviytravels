@@ -190,7 +190,7 @@ def section(lang, pre, A, tours, main_img, wa):
         <img src="{img("registan")}" alt="" fetchpriority="high">
         <div class="bsx-banner__txt"><span class="bsx-eyebrow">{e(t["eyebrow"])}</span><h1>{e(t["title"])}</h1></div>
         <div class="bsx-chips">{chips}</div>
-        <a class="btn btn--gold bsx-reg" href="{pre}agent/#register">{e(t["reg"])} →</a>
+        <a class="btn btn--gold bsx-reg" href="{pre}agent/{"index.html?lang=en" if lang == "en" else lang + ".html"}#register">{e(t["reg"])} →</a>
       </div>
       <nav class="bsx-tabs" aria-label="{e(t["tab_tour"])}">{tabs}</nav>
       <form class="bsx-form" id="bsx-form" novalidate>
