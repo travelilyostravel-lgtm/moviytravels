@@ -195,7 +195,7 @@ def section(lang, pre, A, tours, main_img, wa):
       <nav class="bsx-tabs" aria-label="{e(t["tab_tour"])}">{tabs}</nav>
       <form class="bsx-form" id="bsx-form" novalidate>
         <div class="bsx-panel bsx-top">
-          <label class="bsx-l"><span>{e(t["city0"])}</span><select name="city0"><option>{e(t["tash"])}</option></select></label>
+          <label class="bsx-l"><span>{e(t["city0"])}</span><select name="city0"></select></label>
           <label class="bsx-l bsx-l--tour"><span>{e(t["f_tour"])}</span><select name="tour"><option value="">{e(t["any"])}</option>{opts}</select></label>
           <label class="bsx-l"><span>{e(t["country"])}</span><select name="country"><option>{e(t["uzb"])}</option></select></label>
         </div>

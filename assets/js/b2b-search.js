@@ -21,6 +21,11 @@
 
   // tour names, cities, guide languages
   form.tour.querySelectorAll("option").forEach(function (o) { if (o.value && TOURS[o.value]) o.textContent = TOURS[o.value].title + " · " + f(T.days, { n: TOURS[o.value].days.length }); });
+  // starting city (owner 16.12.2026): Tashkent, Samarkand, Bukhara, Khiva, Nukus — a tour matches when its route starts there
+  var NUKUS = { ru: "Нукус", uk: "Нукус", be: "Нукус", kk: "Нүкіс", ar: "نوكوس", fa: "نوکوس", ur: "نوکوس", zh: "努库斯", ko: "누쿠스", ja: "ヌクス", hi: "नुकुस", hy: "Նուկուս", ka: "ნუკუსი" };
+  function c0name(c) { return c === "nukus" ? (NUKUS[B.lang] || "Nukus") : cname(c); }
+  var anyLbl = T.anyf ? T.anyf.charAt(0).toUpperCase() + T.anyf.slice(1) : "Any";
+  form.city0.innerHTML = '<option value="">' + esc(anyLbl) + "</option>" + ["tashkent", "samarkand", "bukhara", "khiva", "nukus"].map(function (c) { return '<option value="' + c + '">' + esc(c0name(c)) + "</option>"; }).join("");
   var cities = [];
   ids.forEach(function (id) { route(TOURS[id]).forEach(function (c) { if (cities.indexOf(c) < 0) cities.push(c); }); });
   document.getElementById("bsx-cities").innerHTML = cities.map(function (c) { return '<label><input type="checkbox" name="city" value="' + c + '"> ' + esc(cname(c)) + "</label>"; }).join("");
@@ -56,12 +61,12 @@
   }
 
   function waLink(s, title) {
-    var msg = "Hello! Agency request: " + (title || "Uzbekistan tour") + ", start " + s.date + (s.date2 ? "–" + s.date2 : "") + ", " + s.pax + " pax, hotel " + s.tiers.join("/") + "*, guide " + s.lang + (s.single ? ", single rooms" : "") + ".";
+    var msg = "Hello! Agency request: " + (title || "Uzbekistan tour") + (s.city0 ? ", from " + s.city0 : "") + ", start " + s.date + (s.date2 ? "–" + s.date2 : "") + ", " + s.pax + " pax, hotel " + s.tiers.join("/") + "*, guide " + s.lang + (s.single ? ", single rooms" : "") + ".";
     return "https://wa.me/" + B.wa + "?text=" + encodeURIComponent(msg);
   }
 
   function run() {
-    var s = { tour: form.tour.value, date: form.date.value, date2: form.date2.value, nmin: +form.nmin.value, nmax: +form.nmax.value,
+    var s = { city0: form.city0.value, tour: form.tour.value, date: form.date.value, date2: form.date2.value, nmin: +form.nmin.value, nmax: +form.nmax.value,
       pax: (+form.adults.value) + (+form.kids.value), lang: (form.querySelector('[name="glang"]:checked') || {}).value || "en", single: form.single.checked,
       pmin: parseFloat(form.pmin.value) || 0, pmax: parseFloat(form.pmax.value) || 0,
       cities: $$('[name="city"]:checked').map(function (x) { return x.value; }),
@@ -71,6 +76,7 @@
     var rows = ids.filter(function (id) {
       var t = TOURS[id], n = nightsOf(t);
       if (s.tour && id !== s.tour) return false;
+      if (s.city0 && route(t)[0] !== s.city0) return false;
       if (!s.tour && (n < s.nmin || n > s.nmax)) return false;
       if (s.cities.length && !route(t).some(function (c) { return s.cities.indexOf(c) > -1; })) return false;
       return true;
