@@ -15,3 +15,9 @@ Asoschi qarori: sayt endi faqat chet ellik B2B agentlar va turfirmalar uchun. B2
    Bosh sahifadan olindi: eski hero, turlar kartochkalari, xizmatlar, hamkorlar, «o'zingiz yig'ing». Pastda qoldi: video, nega biz, biz haqimizda, sharhlar, FAQ, aloqa.
    Fayllar: `build/b2b_home.py` (matnlar 13 tilda, qolganlari ingliz tilida), `assets/js/b2b-search.js`, `assets/css/premium.css` (`.bsx-*`).
    Eski hero matni: git tarixida (commit c95c3c73a gacha).
+
+## 17.12.2026 — 3 bosqichli agent oqimi
+1. **1-oyna (qidiruv natijalari):** Moviy Travel B2B dagidek jadval — sana, tur, tun, ★, gid tili, joylashuv, `🛒 $narx` (savat) va "💬 Menejerdan so'rash". Har tur bitta qator (eng arzon toifa), `+n` boshqa toifalarni ochadi. Komissiya va tur programmasi tugmasi yo'q.
+2. **2-oyna (savat, `#bsx-cart`):** tur boshi (rasm, sana o'zgaradi, davomiylik, turistlar) → Joylashuv (toifa, single; mehmonxona nomini bossa rasmlar galereyasi; bazada bo'lmasa "nomini menejer tasdiqlaydi") → Transport va transferlar (mashina tanlash, reys vaqtlari) → Gid (til) → Turistlar ma'lumoti → Agentlik va kontaktlar → Narx (bitta umumiy narx). Pastda: 🖨 Chop etish, `%` (komissiya + agentlik to'laydigan summa), Bron qilish → `submit_site_request` (details.source = "b2b_home") → admin so'rovlar. Sug'urta yo'q.
+3. **3-oyna:** savatdagi "📖 Tur dasturi" tugmasi → `tours/<id>.html?view=agent`: kunlar, soatlar, xarita; narx va bron slaydlari yashirin, "⬇ PDF" tugmasi bor.
+Fayllar: `assets/js/b2b-search.js` (v=8), `assets/js/deck.js` (AGV bloki), `assets/css/premium.css`, `assets/css/deck.css`.
