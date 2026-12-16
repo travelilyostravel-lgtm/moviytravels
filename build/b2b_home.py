@@ -129,12 +129,43 @@ S = {
         "nights": "{n} nätter", "days": "{n} dagar", "reg": "Registrera dig som agent", "help": "Behöver du ett eget program? Vår chef svarar på engelska inom 24 timmar.",
         "note": "Priser i USD per person i dubbelrum. Barn räknas som resenärer. Slutpriset bekräftas av chefen.", "found": "Hittade resor: {n}"},
 }
+
+# 16.12.2026 (2): the search window is laid out like the Moviy Travel B2B portal — tour chosen on top
+S2 = {
+ "en": {"city0": "Starting city", "country": "Country", "uzb": "Uzbekistan", "tash": "Tashkent", "d1": "start from", "d2": "to", "n1": "nights from", "n2": "to",
+        "price": "price, USD", "anyf": "any", "cities": "city", "cat": "hotel category", "glang": "guide language", "extra": "options", "tour_col": "Tour", "dn": "Days / nights"},
+ "ru": {"city0": "Город начала", "country": "Страна", "uzb": "Узбекистан", "tash": "Ташкент", "d1": "начало от", "d2": "до", "n1": "ночей от", "n2": "до",
+        "price": "цена, USD", "anyf": "любой", "cities": "город", "cat": "категория отеля", "glang": "язык гида", "extra": "опции", "tour_col": "Тур", "dn": "Дней / ночей"},
+ "uz": {"city0": "Boshlanish shahri", "country": "Davlat", "uzb": "O'zbekiston", "tash": "Toshkent", "d1": "boshlanish", "d2": "gacha", "n1": "tunlar", "n2": "gacha",
+        "price": "narx, USD", "anyf": "istalgan", "cities": "shahar", "cat": "mehmonxona toifasi", "glang": "gid tili", "extra": "qo'shimcha", "tour_col": "Tur", "dn": "Kun / tun"},
+ "de": {"city0": "Startort", "country": "Land", "uzb": "Usbekistan", "tash": "Taschkent", "d1": "Beginn ab", "d2": "bis", "n1": "Nächte von", "n2": "bis",
+        "price": "Preis, USD", "anyf": "alle", "cities": "Stadt", "cat": "Hotelkategorie", "glang": "Sprache des Reiseleiters", "extra": "Optionen", "tour_col": "Reise", "dn": "Tage / Nächte"},
+ "fr": {"city0": "Ville de départ", "country": "Pays", "uzb": "Ouzbékistan", "tash": "Tachkent", "d1": "début du", "d2": "au", "n1": "nuits de", "n2": "à",
+        "price": "prix, USD", "anyf": "tous", "cities": "ville", "cat": "catégorie d'hôtel", "glang": "langue du guide", "extra": "options", "tour_col": "Circuit", "dn": "Jours / nuits"},
+ "it": {"city0": "Città di partenza", "country": "Paese", "uzb": "Uzbekistan", "tash": "Tashkent", "d1": "inizio dal", "d2": "al", "n1": "notti da", "n2": "a",
+        "price": "prezzo, USD", "anyf": "qualsiasi", "cities": "città", "cat": "categoria hotel", "glang": "lingua della guida", "extra": "opzioni", "tour_col": "Tour", "dn": "Giorni / notti"},
+ "es": {"city0": "Ciudad de inicio", "country": "País", "uzb": "Uzbekistán", "tash": "Taskent", "d1": "inicio desde", "d2": "hasta", "n1": "noches de", "n2": "a",
+        "price": "precio, USD", "anyf": "cualquiera", "cities": "ciudad", "cat": "categoría de hotel", "glang": "idioma del guía", "extra": "opciones", "tour_col": "Circuito", "dn": "Días / noches"},
+ "tr": {"city0": "Başlangıç şehri", "country": "Ülke", "uzb": "Özbekistan", "tash": "Taşkent", "d1": "başlangıç", "d2": "bitiş", "n1": "gece en az", "n2": "en çok",
+        "price": "fiyat, USD", "anyf": "tümü", "cities": "şehir", "cat": "otel kategorisi", "glang": "rehber dili", "extra": "seçenekler", "tour_col": "Tur", "dn": "Gün / gece"},
+ "ar": {"city0": "مدينة البداية", "country": "الدولة", "uzb": "أوزبكستان", "tash": "طشقند", "d1": "البدء من", "d2": "إلى", "n1": "الليالي من", "n2": "إلى",
+        "price": "السعر، دولار", "anyf": "الكل", "cities": "المدينة", "cat": "فئة الفندق", "glang": "لغة المرشد", "extra": "خيارات", "tour_col": "الرحلة", "dn": "أيام / ليالٍ"},
+ "zh": {"city0": "出发城市", "country": "国家", "uzb": "乌兹别克斯坦", "tash": "塔什干", "d1": "出发从", "d2": "到", "n1": "晚数从", "n2": "到",
+        "price": "价格（美元）", "anyf": "任意", "cities": "城市", "cat": "酒店等级", "glang": "导游语言", "extra": "选项", "tour_col": "线路", "dn": "天 / 晚"},
+ "ko": {"city0": "출발 도시", "country": "국가", "uzb": "우즈베키스탄", "tash": "타슈켄트", "d1": "시작일", "d2": "까지", "n1": "박 최소", "n2": "최대",
+        "price": "가격, USD", "anyf": "전체", "cities": "도시", "cat": "호텔 등급", "glang": "가이드 언어", "extra": "옵션", "tour_col": "투어", "dn": "일 / 박"},
+ "hi": {"city0": "शुरुआती शहर", "country": "देश", "uzb": "उज़्बेकिस्तान", "tash": "ताशकंद", "d1": "शुरुआत से", "d2": "तक", "n1": "रातें से", "n2": "तक",
+        "price": "कीमत, USD", "anyf": "कोई भी", "cities": "शहर", "cat": "होटल श्रेणी", "glang": "गाइड की भाषा", "extra": "विकल्प", "tour_col": "टूर", "dn": "दिन / रातें"},
+ "sv": {"city0": "Startstad", "country": "Land", "uzb": "Uzbekistan", "tash": "Tasjkent", "d1": "start från", "d2": "till", "n1": "nätter från", "n2": "till",
+        "price": "pris, USD", "anyf": "alla", "cities": "stad", "cat": "hotellkategori", "glang": "guidens språk", "extra": "tillval", "tour_col": "Resa", "dn": "Dagar / nätter"},
+}
+
 LANG_NAMES = {"en": "English", "ru": "Русский", "de": "Deutsch", "fr": "Français", "it": "Italiano", "es": "Español", "tr": "Türkçe",
               "ar": "العربية", "zh": "中文", "ko": "한국어", "hi": "हिन्दी", "sv": "Svenska", "ja": "日本語", "pl": "Polski", "nl": "Nederlands", "pt": "Português"}
 
 
 def tx(lang):
-    return dict(S["en"], **S.get(lang, {}))
+    d = dict(S["en"]); d.update(S.get(lang, {})); d.update(S2["en"]); d.update(S2.get(lang, {})); return d
 
 
 def section(lang, pre, A, tours, main_img, wa):
@@ -162,19 +193,35 @@ def section(lang, pre, A, tours, main_img, wa):
         <a class="btn btn--gold bsx-reg" href="{pre}agent/#register">{e(t["reg"])} →</a>
       </div>
       <nav class="bsx-tabs" aria-label="{e(t["tab_tour"])}">{tabs}</nav>
-      <form class="bsx-panel" id="bsx-form" novalidate>
-        <div class="bsx-row">
-          <label class="bsx-f bsx-f--tour"><span>{e(t["f_tour"])}</span><select name="tour"><option value="">{e(t["any"])}</option>{opts}</select></label>
-          <label class="bsx-f"><span>{e(t["f_date"])}</span><input type="date" name="date"></label>
-          <div class="bsx-f bsx-f--pair"><span>{e(t["f_nights"])}</span><div><small>{e(t["from"])}</small><select name="nmin">{nights}</select><small>{e(t["to"])}</small><select name="nmax">{nights.replace('value="14">', 'value="14" selected>')}</select></div></div>
+      <form class="bsx-form" id="bsx-form" novalidate>
+        <div class="bsx-panel bsx-top">
+          <label class="bsx-l"><span>{e(t["city0"])}</span><select name="city0"><option>{e(t["tash"])}</option></select></label>
+          <label class="bsx-l bsx-l--tour"><span>{e(t["f_tour"])}</span><select name="tour"><option value="">{e(t["any"])}</option>{opts}</select></label>
+          <label class="bsx-l"><span>{e(t["country"])}</span><select name="country"><option>{e(t["uzb"])}</option></select></label>
         </div>
-        <div class="bsx-row">
-          <label class="bsx-f bsx-f--s"><span>{e(t["f_adults"])}</span><select name="adults">{adults}</select></label>
-          <label class="bsx-f bsx-f--s"><span>{e(t["f_children"])}</span><select name="kids">{kids}</select></label>
-          <label class="bsx-f bsx-f--s"><span>{e(t["f_hotel"])}</span><select name="tier"><option value="3">★★★</option><option value="4">★★★★</option><option value="5">★★★★★</option></select></label>
-          <label class="bsx-f bsx-f--s"><span>{e(t["f_lang"])}</span><select name="glang"></select></label>
-          <label class="bsx-chk"><input type="checkbox" name="single"> {e(t["f_single"])}</label>
-          <button class="btn btn--gold bsx-go" type="submit">{e(t["btn"])}</button>
+        <div class="bsx-two">
+          <div class="bsx-panel bsx-grid4">
+            <span class="bsx-k">{e(t["d1"])}</span><input type="date" name="date">
+            <span class="bsx-k">{e(t["n1"])}</span><select name="nmin">{nights}</select>
+            <span class="bsx-k">{e(t["d2"])}</span><input type="date" name="date2">
+            <span class="bsx-k">{e(t["n2"])}</span><select name="nmax">{nights.replace('value="14">', 'value="14" selected>')}</select>
+          </div>
+          <div class="bsx-panel bsx-grid4">
+            <span class="bsx-k">{e(t["f_adults"])}</span><select name="adults">{adults}</select>
+            <span class="bsx-k">{e(t["price"])} {e(t["from"])}</span><input type="number" name="pmin" min="0" step="50" placeholder="{e(t["from"])}">
+            <span class="bsx-k">{e(t["f_children"])}</span><select name="kids">{kids}</select>
+            <span class="bsx-k">{e(t["to"])}</span><input type="number" name="pmax" min="0" step="50" placeholder="{e(t["to"])}">
+          </div>
+        </div>
+        <div class="bsx-panel">
+          <div class="bsx-lists">
+            <div class="bsx-list"><div class="bsx-lh"><span>{e(t["cities"])}</span><label><input type="checkbox" data-any="city" checked> {e(t["anyf"])}</label></div><div class="bsx-box" id="bsx-cities"></div></div>
+            <div class="bsx-list"><div class="bsx-lh"><span>{e(t["cat"])}</span><label><input type="checkbox" data-any="tier" checked> {e(t["anyf"])}</label></div><div class="bsx-box" id="bsx-tiers">
+              <label><input type="checkbox" name="tier" value="5"> <i class="bsx-st">★★★★★</i></label><label><input type="checkbox" name="tier" value="4"> <i class="bsx-st">★★★★</i></label><label><input type="checkbox" name="tier" value="3"> <i class="bsx-st">★★★</i></label></div></div>
+            <div class="bsx-list"><div class="bsx-lh"><span>{e(t["glang"])}</span></div><div class="bsx-box" id="bsx-langs"></div></div>
+            <div class="bsx-list"><div class="bsx-lh"><span>{e(t["extra"])}</span></div><div class="bsx-box"><label><input type="checkbox" name="single"> {e(t["f_single"])}</label></div></div>
+          </div>
+          <div class="bsx-foot"><button class="btn btn--gold bsx-go" type="submit">{e(t["btn"])}</button></div>
         </div>
       </form>
       <div class="bsx-res" id="bsx-res" aria-live="polite"></div>
