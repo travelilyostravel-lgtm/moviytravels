@@ -334,7 +334,7 @@ setTimeout(function(){{b.hidden=false;requestAnimationFrame(function(){{b.classL
       {pages.acct_link(lang, "")}
       <a class="agent-link" href="{pre}agent/{agent_file(lang)}">{e(t["agent_login"])}</a>
       <button class="hshare" data-share="site" aria-label="{e(U["share"])}" title="{e(U["share"])}">{ICON["share"]}</button>
-      <div class="lang"><button class="lang__btn" aria-label="Language">{ICON["globe"]}{lang.upper()}</button><div class="lang__menu">{langs_menu}</div></div>
+      <div class="lang"><button class="lang__btn" aria-label="Language" title="Language">{ICON["globe"]}<span class="lang__name">{T[lang]["name"]}</span><span class="lang__code">{lang.upper()}</span><span class="lang__car" aria-hidden="true">▾</span></button><div class="lang__menu">{langs_menu}</div></div>
       <button class="btn btn--gold btn--sm header__cta" data-contact aria-label="{e(t["plan"])}" title="{e(t["plan"])}">{ICON["chat"]}{e(t["plan"])}</button>
       <button class="burger" aria-label="Menu">{ICON["menu"]}</button>
     </div>
@@ -432,7 +432,7 @@ setTimeout(function(){{b.hidden=false;requestAnimationFrame(function(){{b.classL
 <script src="{A}data/catalog.js"></script><script src="{A}data/places.js"></script><script src="{A}data/tours.js"></script><script src="{A}data/l10n/{l10n_lang(lang)}.js"></script><script src="{A}js/sb-config.js"></script><script src="{A}data/tourcfg-pub.js"></script><script src="{A}js/tourcfg.js"></script><script src="{A}js/engine.js"></script><script src="{A}js/mn-cities.js"></script><script src="{A}js/b2b-search.js?v=9"></script><script src="{A}js/share.js"></script>
 <script>MN_ENGINE.onPrices(function(){{var E=MN_ENGINE;document.querySelectorAll("[data-from]").forEach(function(el){{var t=MN_TOURS[el.getAttribute("data-from")];if(!t)return;var open=E.tourOpen(t),card=el.closest(".tour"),pr=el.closest(".price");if(card)card.classList.toggle("is-locked",!open);if(pr)pr.classList.toggle("price--lock",!open);el.textContent=open?"$"+E.fromPrice(t).toLocaleString("en"):E.t("lock_price");}});document.querySelectorAll(".ttab[data-tc],.tab[data-tc]").forEach(function(b){{var l=!E.isOpen(b.getAttribute("data-tc").toUpperCase());b.classList.toggle("is-locked",l);b.disabled=l;if(l)b.setAttribute("aria-disabled","true");else b.removeAttribute("aria-disabled");}});}});</script>
 <script>window.MNX={pages.js_strings(lang)};window.MN_LANG="{lang}";</script><script src="{A}js/forms.js" defer></script>
-<script src="{A}js/site.js?v=3" defer></script><script src="{A}js/hero-extra.js" defer></script><script src="{A}js/visitor.js" defer></script><script src="{A}js/videos.js" defer></script><script>window.MNPT={json.dumps(__import__("partners_i18n").S(lang), ensure_ascii=False)};</script><script src="{A}js/partners.js?v=2" defer></script>
+<script src="{A}js/site.js?v=3" defer></script><script src="{A}js/hero-extra.js" defer></script><script src="{A}js/visitor.js?v=2" defer></script><script src="{A}js/videos.js" defer></script><script>window.MNPT={json.dumps(__import__("partners_i18n").S(lang), ensure_ascii=False)};</script><script src="{A}js/partners.js?v=2" defer></script>
 </body>
 </html>
 '''

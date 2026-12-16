@@ -204,7 +204,7 @@
   (function () {   /* extra small scripts on public pages; bump ?v= when the file changes (browser cache) */
     if (/\/(admin|agent|partner)\//.test(location.pathname)) return;
     var me = document.querySelector('script[src*="visitor.js"]'); if (!me) return;
-    ["cabdot.js?v=1", "fx.js?v=1", "theme.js?v=1"]   /* subscribe card removed 26.11.2026: the e-mail from the first sign-in already goes to the customer base */.forEach(function (f) { var sc = document.createElement("script"); sc.src = me.src.replace(/visitor\.js.*$/, f); sc.defer = true; document.body.appendChild(sc); });
+    ["cabdot.js?v=1", "fx.js?v=1", "theme.js?v=1", "langhint.js?v=1"]   /* subscribe card removed 26.11.2026: the e-mail from the first sign-in already goes to the customer base */.forEach(function (f) { var sc = document.createElement("script"); sc.src = me.src.replace(/visitor\.js.*$/, f); sc.defer = true; document.body.appendChild(sc); });
   })();
 
   // ---------------------------------------------------------------- what counts as an "action"
@@ -229,6 +229,9 @@
     if (el.closest("form") && (el.type === "submit" || (el.tagName === "BUTTON" && !el.getAttribute("type")))) return;   // the submit handler decides
     if (el.__mnPass) return;
     var l = label(el); track(l[0], l[1]);
+    // 17.12.2026 (founder): agents and visitors browse the whole site freely, in any language, without signing in.
+    // The sign-in box no longer stops clicks; it is only offered for site forms that have no e-mail field (below).
+    return;
     if (known() || skipped()) return;
     // 10.12.2026: writing to us (WhatsApp, Telegram, e-mail, phone, the contact choice window) is never blocked by the sign-in box
     if (l[0] === "contact" || el.hasAttribute("data-contact") || el.hasAttribute("data-wa") || el.closest("#contact,.contact-modal,[data-contact-modal]")) return;

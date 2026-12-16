@@ -1856,3 +1856,12 @@ html[data-theme=dark] .offer__body h3,html[data-theme=dark] .offer__price strong
 html[data-theme=dark] .offer__body p{color:#b8c6d6}
 @media(max-width:600px){.offer{inset-inline:12px;bottom:84px;width:auto}.offer__img{height:110px}.offer__body p{display:none}}
 .mt--offer .mt__rib{background:linear-gradient(135deg,#eaf4ff 0%,#bfdcff 60%,#8fc1ff 100%);color:#0d3563}
+/* 17.12.2026 — language: the header button names the language; a first-visit hint offers the visitor's own language */
+.lang__btn .lang__code{display:none}
+.lang__btn .lang__car{font-size:10px;opacity:.8}
+@media(max-width:900px){.lang__btn .lang__name{display:none}.lang__btn .lang__code{display:inline}}
+.mn-langhint{position:fixed;left:16px;bottom:16px;z-index:1100;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:min(520px,calc(100vw - 120px));background:#0f2c4c;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px rgba(8,20,36,.35);font:600 14.5px/1.35 Manrope,Inter,system-ui,sans-serif}
+.mn-langhint__go{background:#c8963e;color:#14100a;border-radius:9px;padding:7px 12px;font-weight:800;text-decoration:none;white-space:nowrap}
+.mn-langhint__go:hover{filter:brightness(1.08)}
+.mn-langhint__x{border:0;background:rgba(255,255,255,.14);color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:14px}
+[dir=rtl] .mn-langhint{left:auto;right:16px}
