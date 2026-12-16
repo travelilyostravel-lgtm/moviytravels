@@ -218,3 +218,59 @@ html[lang="ar"] .hero h1,html[lang="fa"] .hero h1,html[lang="ur"] .hero h1{line-
 .hero .hero__actions .btn--onhero:hover{background:#fff;color:var(--navy)}
 .hero .hero__b2b{margin:-6px 0 14px;font-size:14px;color:rgba(255,255,255,.88);font-weight:600}
 @media(max-width:700px){.hero .hero__actions{flex-wrap:wrap}.hero .hero__actions .btn--b2b{flex:1 1 100%}}
+
+/* 16.12.2026: B2B home — banner + tabs + tour search (layout of the Moviy Travel B2B portal, Moviy Nomad colours) */
+.bsx{padding:96px 0 34px;background:var(--sand)}
+.bsx-banner{position:relative;border-radius:22px;overflow:hidden;height:clamp(200px,26vw,330px);box-shadow:0 8px 28px rgba(15,44,76,.22);background:var(--navy)}
+.bsx-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.bsx-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,31,55,.82) 0%,rgba(10,31,55,.45) 45%,rgba(10,31,55,0) 75%)}
+.bsx-banner__txt{position:absolute;z-index:1;left:3%;top:12%;max-width:min(560px,60%);color:#fff}
+.bsx-eyebrow{display:inline-block;font:700 13px/1.3 Manrope,sans-serif;color:var(--gold);letter-spacing:.4px;margin-bottom:8px}
+.bsx-banner h1{font:700 clamp(24px,3.2vw,44px)/1.08 "Cormorant Garamond",serif;color:#fff;margin:0}
+.bsx-chips{position:absolute;z-index:1;left:3%;bottom:7%;display:flex;flex-wrap:wrap;gap:8px;max-width:70%}
+.bsx-chip{background:rgba(255,255,255,.92);color:var(--navy);font:700 12.5px Manrope,sans-serif;padding:6px 12px;border-radius:999px}
+.bsx-chip:first-child{background:var(--gold);color:#111}
+.bsx-reg{position:absolute;z-index:1;right:3%;top:12%;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.bsx-tabs{display:flex;gap:4px;margin-top:16px;overflow-x:auto;scrollbar-width:none}
+.bsx-tab{flex:0 0 auto;padding:11px 20px;border-radius:12px 12px 0 0;background:#e8e2d6;color:var(--navy);font:600 15px Manrope,sans-serif;border:0;cursor:pointer;text-decoration:none}
+.bsx-tab:hover{background:#ddd5c5}
+.bsx-tab.is-on{background:var(--navy);color:#fff;font-weight:800}
+.bsx-panel{background:var(--navy);color:#fff;border-radius:0 16px 16px 16px;padding:18px 20px;display:grid;gap:14px}
+.bsx-row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.bsx-f{display:flex;flex-direction:column;gap:6px;min-width:150px;flex:1 1 150px}
+.bsx-f>span{font:600 13px Manrope,sans-serif;color:#d9e3ef}
+.bsx-f--tour{flex:2 1 300px}
+.bsx-f--s{flex:1 1 120px;min-width:110px}
+.bsx-f select,.bsx-f input{height:44px;border-radius:10px;border:1px solid #c9d4e2;background:#fff;color:#0f2238;padding:0 12px;font:500 15px Manrope,sans-serif;width:100%}
+.bsx-f--pair>div{display:flex;align-items:center;gap:6px}
+.bsx-f--pair small{color:#d9e3ef;font-size:12.5px}
+.bsx-f--pair select{width:72px}
+.bsx-chk{display:flex;align-items:center;gap:8px;height:44px;font:600 14px Manrope,sans-serif;color:#fff;white-space:nowrap}
+.bsx-chk input{width:18px;height:18px}
+.bsx-go{height:46px;padding:0 34px;font-weight:800;margin-left:auto}
+.bsx-res{display:grid;gap:12px;margin-top:18px}
+.bsx-count{font:700 14px Manrope,sans-serif;color:var(--muted)}
+.bsx-empty{background:#fff;border-radius:14px;padding:18px;color:var(--ink)}
+.bsx-card{display:grid;grid-template-columns:132px 1fr auto;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 2px 10px rgba(15,44,76,.06)}
+.bsx-card__img{display:block;height:84px;border-radius:12px;background:#cfd8e3 center/cover}
+.bsx-card h3{margin:0 0 6px;font:700 19px/1.25 Manrope,sans-serif}
+.bsx-card h3 a{color:var(--navy);text-decoration:none}
+.bsx-meta{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+.bsx-card__p{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:230px}
+.bsx-pp{font:800 22px Manrope,sans-serif;color:var(--navy)}
+.bsx-card__p small{color:var(--muted)}
+.bsx-tot{font-size:14px;color:var(--ink)}
+.bsx-comm{font-size:12.5px;color:#1f7a4d;font-weight:700}
+.bsx-btns{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:flex-end}
+.bsx-help{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;background:#fff;border:1px dashed var(--gold);border-radius:14px;padding:14px 18px;font-weight:600;color:var(--ink)}
+.bsx-note{margin:10px 2px 0;font-size:12.5px;color:var(--muted)}
+html[data-theme="dark"] .bsx-card,html[data-theme="dark"] .bsx-help,html[data-theme="dark"] .bsx-empty{background:#152234;border-color:#2a3a4e}
+html[data-theme="dark"] .bsx-card h3 a,html[data-theme="dark"] .bsx-pp{color:#e8eef5}
+html[data-theme="dark"] .bsx-tab{background:#1c2b3e;color:#e8eef5}
+html[data-theme="dark"] .bsx-tab.is-on{background:var(--navy-2)}
+@media(max-width:760px){
+  .bsx-banner{height:240px}.bsx-banner__txt{max-width:88%;top:9%}.bsx-reg{top:auto;bottom:16px;right:16px;padding:10px 14px;font-size:13px}
+  .bsx-chips{display:none}.bsx-tab{padding:10px 14px;font-size:14px}
+  .bsx-card{grid-template-columns:96px 1fr}.bsx-card__img{height:84px}.bsx-card__p{grid-column:1/-1;align-items:flex-start;text-align:left;min-width:0}.bsx-btns{justify-content:flex-start}
+  .bsx-go{width:100%;margin-left:0}.bsx-f--pair select{width:64px;padding:0 6px}
+}

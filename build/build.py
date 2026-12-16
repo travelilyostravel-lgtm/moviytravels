@@ -17,7 +17,7 @@ from content import CONFIG, COUNTRIES, EXPERIENCES, LANGS, T, cfg_for
 import tours_data as TD
 import build_tours
 import pages
-import events_page, food_page, videos, esim_page
+import events_page, food_page, videos, esim_page, b2b_home
 
 _LD = {}
 
@@ -324,7 +324,7 @@ setTimeout(function(){{b.hidden=false;requestAnimationFrame(function(){{b.classL
 <script type="application/ld+json">{ld}</script>
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebSite","name":"Moviy Nomad","alternateName":["Moviy Nomad — Uzbekistan Tours","moviy-travel.uz"],"url":"{cfg["site_url"]}/"}}</script>
 </head>
-<body>
+<body class="subpage b2bhome">
 <header class="header">
   <div class="hstrip"><div class="container"><span>{e(AGS.get(lang, AGS["en"])[0])}</span><a href="{pre}agent/#register">{e(AGS.get(lang, AGS["en"])[1])} →</a></div></div>
   <div class="container header__bar">
@@ -342,48 +342,10 @@ setTimeout(function(){{b.hidden=false;requestAnimationFrame(function(){{b.classL
 </header>
 
 <main>
-  <section class="hero">
-    <div class="hero__bg" data-base="{A}img/" data-slides="p/registan,p/khiva-air,p/uz-snowpeaks,p/lyabi-hauz,p/uz-charvak,p/uz-shahizinda2,p/uz-fabrics,p/ichan-kala"></div>
-    <div class="container hero__grid">
-      <div class="hero__content">
-        <span class="eyebrow">{e(t["hero_eyebrow"])}</span>
-        <h1>{t["hero_title"]}</h1>
-        <p class="hero__sub">{e(t["hero_sub"])}</p>
-        {videos.hero_button(lang)}
-        <div class="hero__actions">
-          <a class="btn btn--gold btn--b2b" href="{pre}agent/#register">{e(AGS.get(lang, AGS["en"])[1])} →</a>
-          <button type="button" class="btn btn--outline btn--onhero" data-contact>{e(t["fab"])}</button>
-        </div>
-        <p class="hero__b2b">{e(AGS.get(lang, AGS["en"])[0])}</p>
-        <div class="chips">{chips}</div>
-        <div class="hcount" id="hcount" hidden>{"".join(f'<span class="hcount__i hcount__i--{k}"{(" ") }>{"<i class=\"hcount__dot\" aria-hidden=\"true\"></i>" if k == "o" else ""}<b data-hc="{k}">0</b> <small>{e(lbl)}</small></span>' for k, lbl in zip("vuo", HC.get(lang, HC["en"])))}</div>
-      </div>
-      <aside class="hero__slot" id="hero-slot">{hero_act}</aside>  <!-- 07.12.2026: «Aktual turlar» (owner) -->
-    </div>
-    <span class="hero__scroll" aria-hidden="true"></span>
-  </section>
-
-  <section class="section mtours" id="tours">
-    <div class="container">
-      <div class="section-head reveal"><span class="eyebrow">{e(MT["eyebrow"])}</span><h2>{e(MT["title"])}</h2><p>{e(MT["sub"])}</p></div>
-      {mt_rows}
-      <p class="tours-note">{e(t["tours_note"])}</p>
-    </div>
-  </section>
+{b2b_home.section(lang, pre, A, [x for x in TD.TOURS if not x.get("draft") and x["id"] not in TD.HOME_HIDE], MAIN_IMG, cfg["whatsapp"])}
+<!-- 16.12.2026 (asoschi): bosh sahifa B2B — eski hero, turlar kartochkalari, xizmatlar, hamkorlar va «o'zingiz yig'ing» bloklari olib tashlandi; tur qidirish oynasi birinchi ekranda -->
 
 {videos.section(lang, cfg.get("youtube", ""))}
-{XB["services"]}
-{XB["partners"]}
-
-  <section class="section builder-cta">
-    <div class="container">
-      <div class="bcta reveal">
-        <div class="bcta__text"><span class="eyebrow">{e(t["build_nav"])}</span><h2>{e(t["build_title"])}</h2><p>{e(t["build_sub"])}</p>
-          <a class="btn btn--gold" href="builder.html">{e(t["build_btn"])} →</a></div>
-        <div class="bcta__img"><img src="{A}img/p/yurt.webp" alt="" loading="lazy"><img src="{A}img/p/ichan-kala.webp" alt="" loading="lazy"><img src="{A}img/p/gur-e-amir.webp" alt="" loading="lazy"></div>
-      </div>
-    </div>
-  </section>
 
   <section class="section section--navy" id="why">
     <div class="container">
@@ -467,7 +429,7 @@ setTimeout(function(){{b.hidden=false;requestAnimationFrame(function(){{b.classL
 </div>
 
 <script>window.MN={js_cfg};</script>
-<script src="{A}data/catalog.js"></script><script src="{A}data/places.js"></script><script src="{A}data/tours.js"></script><script src="{A}data/l10n/{l10n_lang(lang)}.js"></script><script src="{A}js/sb-config.js"></script><script src="{A}data/tourcfg-pub.js"></script><script src="{A}js/tourcfg.js"></script><script src="{A}js/engine.js"></script><script src="{A}js/gd-schedule.js"></script><script src="{A}js/groups.js?v=4"></script><script src="{A}js/share.js"></script>
+<script src="{A}data/catalog.js"></script><script src="{A}data/places.js"></script><script src="{A}data/tours.js"></script><script src="{A}data/l10n/{l10n_lang(lang)}.js"></script><script src="{A}js/sb-config.js"></script><script src="{A}data/tourcfg-pub.js"></script><script src="{A}js/tourcfg.js"></script><script src="{A}js/engine.js"></script><script src="{A}js/b2b-search.js?v=1"></script><script src="{A}js/share.js"></script>
 <script>MN_ENGINE.onPrices(function(){{var E=MN_ENGINE;document.querySelectorAll("[data-from]").forEach(function(el){{var t=MN_TOURS[el.getAttribute("data-from")];if(!t)return;var open=E.tourOpen(t),card=el.closest(".tour"),pr=el.closest(".price");if(card)card.classList.toggle("is-locked",!open);if(pr)pr.classList.toggle("price--lock",!open);el.textContent=open?"$"+E.fromPrice(t).toLocaleString("en"):E.t("lock_price");}});document.querySelectorAll(".ttab[data-tc],.tab[data-tc]").forEach(function(b){{var l=!E.isOpen(b.getAttribute("data-tc").toUpperCase());b.classList.toggle("is-locked",l);b.disabled=l;if(l)b.setAttribute("aria-disabled","true");else b.removeAttribute("aria-disabled");}});}});</script>
 <script>window.MNX={pages.js_strings(lang)};window.MN_LANG="{lang}";</script><script src="{A}js/forms.js" defer></script>
 <script src="{A}js/site.js?v=3" defer></script><script src="{A}js/hero-extra.js" defer></script><script src="{A}js/visitor.js" defer></script><script src="{A}js/videos.js" defer></script><script>window.MNPT={json.dumps(__import__("partners_i18n").S(lang), ensure_ascii=False)};</script><script src="{A}js/partners.js?v=2" defer></script>
