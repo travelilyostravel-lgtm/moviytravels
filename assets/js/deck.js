@@ -118,6 +118,26 @@
   document.getElementById("t-title").textContent = T.title;
   if (C.sample) { var sm = document.getElementById("sample"); sm.textContent = t("sample"); sm.hidden = false; }
 
+  // 17.12.2026 (owner): window 3 for travel agents — tours/<id>.html?view=agent opens the presentation only (days, hours, map, PDF);
+  // the price / booking slides stay in the page (hidden) so the rest of the script keeps working, but are not shown or printed.
+  var AGV = /[?&]view=agent\b/.test(location.search);
+  if (AGV) {
+    document.body.classList.add("agent-view");
+    var park = document.createElement("div"); park.hidden = true; park.className = "agv-park"; document.body.appendChild(park);
+    var keep = [];
+    slides.forEach(function (s, n) {
+      var el = deck.querySelector('.slide[data-n="' + n + '"]'), dt = nav.querySelector('[data-go="' + n + '"]');
+      if (/\bs-(opt|book)\b/.test(s.cls)) { park.appendChild(el); if (dt) dt.remove(); }
+      else { el.setAttribute("data-n", keep.length); if (dt) dt.setAttribute("data-go", keep.length); keep.push(s); }
+    });
+    slides = keep;
+    var tb = document.getElementById("share");
+    if (tb) {
+      var pdf = document.createElement("button"); pdf.className = "tb-btn tb-pdf"; pdf.type = "button"; pdf.title = "PDF"; pdf.textContent = "⬇ PDF";
+      pdf.onclick = function () { window.print(); };
+      tb.parentNode.insertBefore(pdf, tb);
+    }
+  }
   var cur = 0, els = deck.querySelectorAll(".slide"), dots = nav.querySelectorAll("button");
   function go(n) {
     if (n === "last") n = slides.length - 1;

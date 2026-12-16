@@ -429,7 +429,7 @@ setTimeout(function(){{b.hidden=false;requestAnimationFrame(function(){{b.classL
 </div>
 
 <script>window.MN={js_cfg};</script>
-<script src="{A}data/catalog.js"></script><script src="{A}data/places.js"></script><script src="{A}data/tours.js"></script><script src="{A}data/l10n/{l10n_lang(lang)}.js"></script><script src="{A}js/sb-config.js"></script><script src="{A}data/tourcfg-pub.js"></script><script src="{A}js/tourcfg.js"></script><script src="{A}js/engine.js"></script><script src="{A}js/b2b-search.js?v=6"></script><script src="{A}js/share.js"></script>
+<script src="{A}data/catalog.js"></script><script src="{A}data/places.js"></script><script src="{A}data/tours.js"></script><script src="{A}data/l10n/{l10n_lang(lang)}.js"></script><script src="{A}js/sb-config.js"></script><script src="{A}data/tourcfg-pub.js"></script><script src="{A}js/tourcfg.js"></script><script src="{A}js/engine.js"></script><script src="{A}js/mn-cities.js"></script><script src="{A}js/b2b-search.js?v=8"></script><script src="{A}js/share.js"></script>
 <script>MN_ENGINE.onPrices(function(){{var E=MN_ENGINE;document.querySelectorAll("[data-from]").forEach(function(el){{var t=MN_TOURS[el.getAttribute("data-from")];if(!t)return;var open=E.tourOpen(t),card=el.closest(".tour"),pr=el.closest(".price");if(card)card.classList.toggle("is-locked",!open);if(pr)pr.classList.toggle("price--lock",!open);el.textContent=open?"$"+E.fromPrice(t).toLocaleString("en"):E.t("lock_price");}});document.querySelectorAll(".ttab[data-tc],.tab[data-tc]").forEach(function(b){{var l=!E.isOpen(b.getAttribute("data-tc").toUpperCase());b.classList.toggle("is-locked",l);b.disabled=l;if(l)b.setAttribute("aria-disabled","true");else b.removeAttribute("aria-disabled");}});}});</script>
 <script>window.MNX={pages.js_strings(lang)};window.MN_LANG="{lang}";</script><script src="{A}js/forms.js" defer></script>
 <script src="{A}js/site.js?v=3" defer></script><script src="{A}js/hero-extra.js" defer></script><script src="{A}js/visitor.js" defer></script><script src="{A}js/videos.js" defer></script><script>window.MNPT={json.dumps(__import__("partners_i18n").S(lang), ensure_ascii=False)};</script><script src="{A}js/partners.js?v=2" defer></script>
@@ -445,12 +445,12 @@ HEAD = """<!DOCTYPE html>
 <link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800{font}&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{base}assets/css/site.css?v={CSSV}"><link rel="stylesheet" href="{base}assets/css/deck.css"><link rel="stylesheet" href="{base}assets/css/premium.css?v={PCSSV}">
+<link rel="stylesheet" href="{base}assets/css/site.css?v={CSSV}"><link rel="stylesheet" href="{base}assets/css/deck.css?v=agv2"><link rel="stylesheet" href="{base}assets/css/premium.css?v={PCSSV}">
 </head>"""
 
 SCRIPTS = """<script>window.MN={cfg};</script>
 <script src="{base}assets/data/catalog.js"></script><script src="{base}assets/data/places.js"></script><script src="{base}assets/data/geo.js"></script><script src="{base}assets/data/tours.js"></script>
-<script src="{base}assets/data/l10n/{l10n}.js"></script><script src="{base}assets/js/sb-config.js"></script><script src="{base}assets/data/tourcfg-pub.js"></script><script src="{base}assets/js/tourcfg.js"></script><script src="{base}assets/js/engine.js"></script><script src="{base}assets/js/cfgui.js"></script><script src="{base}assets/js/share.js"></script><script src="{base}assets/js/{js}.js"></script><script src="{base}assets/js/visitor.js" defer></script>"""
+<script src="{base}assets/data/l10n/{l10n}.js"></script><script src="{base}assets/js/sb-config.js"></script><script src="{base}assets/data/tourcfg-pub.js"></script><script src="{base}assets/js/tourcfg.js"></script><script src="{base}assets/js/engine.js"></script><script src="{base}assets/js/cfgui.js"></script><script src="{base}assets/js/share.js"></script><script src="{base}assets/js/{js}.js?v=agv2"></script><script src="{base}assets/js/visitor.js" defer></script>"""
 
 
 # guide languages offered in the tour configurator = every site language, in its own name (English and Russian first)
