@@ -320,3 +320,7 @@ html[data-theme="dark"] .bsx-tn a,html[data-theme="dark"] .bsx-t .bsx-pp{color:#
 .bsx-t td{padding:9px 10px}.bsx-tn{min-width:240px}.bsx-t .bsx-comm{font-size:11px}
 .bsx-t td.bsx-act{width:150px}.bsx-t td.bsx-act .btn{white-space:normal;line-height:1.2}
 .bsx-tn{min-width:220px}
+.bsx-ages{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;padding-top:4px;border-top:1px solid rgba(255,255,255,.15)}
+.bsx-ages[hidden]{display:none}
+.bsx-ages label{display:flex;align-items:center;gap:8px;font:600 13px Manrope,sans-serif;color:#d9e3ef}
+.bsx-ages select{height:38px;border-radius:9px;border:1px solid #c9d4e2;background:#fff;color:#0f2238;padding:0 8px;font:500 14px Manrope,sans-serif}

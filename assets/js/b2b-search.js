@@ -37,6 +37,18 @@
   form.date.value = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10); form.date.min = today;
   form.date2.value = new Date(Date.now() + 37 * 864e5).toISOString().slice(0, 10); form.date2.min = today;
 
+  // children's ages (owner 16.12.2026): one age picker per child, shown when "Children" > 0
+  var agesBox = document.getElementById("bsx-ages");
+  function drawAges() {
+    var n = +form.kids.value, old = $$('[name="age"]').map(function (x) { return x.value; }), h = "";
+    for (var i = 0; i < n; i++) {
+      var opts = ""; for (var a = 0; a <= 17; a++) opts += '<option value="' + a + '"' + (String(a) === (old[i] || "7") ? " selected" : "") + ">" + a + "</option>";
+      h += '<label><span>' + esc(T.age) + " " + (i + 1) + '</span><select name="age">' + opts + "</select></label>";
+    }
+    agesBox.innerHTML = h; agesBox.hidden = !n;
+  }
+  form.kids.addEventListener("change", drawAges);
+
   // "any" boxes: ticking a city / category unticks "any"; ticking "any" clears the list
   function anyBox(kind) { return form.querySelector('[data-any="' + kind + '"]'); }
   form.addEventListener("change", function (ev) {
@@ -61,13 +73,13 @@
   }
 
   function waLink(s, title) {
-    var msg = "Hello! Agency request: " + (title || "Uzbekistan tour") + (s.city0 ? ", from " + s.city0 : "") + ", start " + s.date + (s.date2 ? "–" + s.date2 : "") + ", " + s.pax + " pax, hotel " + s.tiers.join("/") + "*, guide " + s.lang + (s.single ? ", single rooms" : "") + ".";
+    var msg = "Hello! Agency request: " + (title || "Uzbekistan tour") + (s.city0 ? ", from " + s.city0 : "") + ", start " + s.date + (s.date2 ? "–" + s.date2 : "") + ", " + s.pax + " pax" + (s.ages.length ? " (children aged " + s.ages.join(", ") + ")" : "") + ", hotel " + s.tiers.join("/") + "*, guide " + s.lang + (s.single ? ", single rooms" : "") + ".";
     return "https://wa.me/" + B.wa + "?text=" + encodeURIComponent(msg);
   }
 
   function run() {
     var s = { city0: form.city0.value, tour: form.tour.value, date: form.date.value, date2: form.date2.value, nmin: +form.nmin.value, nmax: +form.nmax.value,
-      pax: (+form.adults.value) + (+form.kids.value), lang: (form.querySelector('[name="glang"]:checked') || {}).value || "en", single: form.single.checked,
+      pax: (+form.adults.value) + (+form.kids.value), ages: $$('[name="age"]').map(function (x) { return x.value; }), lang: (form.querySelector('[name="glang"]:checked') || {}).value || "en", single: form.single.checked,
       pmin: parseFloat(form.pmin.value) || 0, pmax: parseFloat(form.pmax.value) || 0,
       cities: $$('[name="city"]:checked').map(function (x) { return x.value; }),
       tiers: $$('[name="tier"]:checked').map(function (x) { return x.value; }) };
