@@ -17,7 +17,7 @@
 
   // ---- window 2 texts (en / ru / uz / de; other languages fall back to English)
   var W0 = {
-    en: { nohotel: "No hotel nights in this programme.", back: "← Back to search", country: "Uzbekistan", dur: "Duration", start: "Start date", trav: "Travellers", prog: "Tour programme — days, hours, map, PDF",
+    en: { open: "Details & book", hint: "👇 Click any tour — you'll see the hotels, transfers, guide and can book in one window.", nohotel: "No hotel nights in this programme.", back: "← Back to search", country: "Uzbekistan", dur: "Duration", start: "Start date", trav: "Travellers", prog: "Tour programme — days, hours, map, PDF",
       live: "Accommodation", city: "City", hotel: "Hotel", room: "Room / placement", period: "Period", guests: "Guests", cat: "Hotel category", single: "Single rooms",
       hconf: "Hotel {s}★ — the manager confirms the name", photos: "Photos", nophotos: "Photos will be sent by the manager.", dbl: "DBL", sgl: "SGL",
       trf: "Transport and transfers", veh: "Vehicle", qty: "Qty", dates: "Dates", arr: "Arrival flight (time)", dep: "Departure flight (time)", trfNote: "Airport / station transfers on arrival and departure are included.",
@@ -27,7 +27,7 @@
       price: "Price", pp: "per person", net: "Agency pays", comm: "Agent commission 12%", print: "Print", book: "Book", req: "Fill in the fields marked in red",
       ok: "Request sent. Number: {r}. Our manager will confirm it on WhatsApp / e-mail within 24 hours.", err: "Could not send — write to us on WhatsApp.", child: "child", sending: "Sending…",
       onreq: "Price on request — the manager will calculate it." },
-    ru: { nohotel: "В этой программе нет ночёвок в отеле.", back: "← Назад к поиску", country: "Узбекистан", dur: "Продолжительность", start: "Дата начала", trav: "Туристы", prog: "Программа тура — дни, часы, карта, PDF",
+    ru: { open: "Подробнее и бронь", hint: "👇 Нажмите на любой тур — откроются отели, трансферы, гид и бронирование в одном окне.", nohotel: "В этой программе нет ночёвок в отеле.", back: "← Назад к поиску", country: "Узбекистан", dur: "Продолжительность", start: "Дата начала", trav: "Туристы", prog: "Программа тура — дни, часы, карта, PDF",
       live: "Проживание", city: "Город", hotel: "Отель", room: "Номер / размещение", period: "Период проживания", guests: "Проживают", cat: "Категория отеля", single: "Одноместные номера",
       hconf: "Отель {s}★ — название подтвердит менеджер", photos: "Фото", nophotos: "Фото отправит менеджер.", dbl: "DBL", sgl: "SGL",
       trf: "Транспорт и трансферы", veh: "Транспорт", qty: "Кол-во", dates: "Даты", arr: "Рейс прилёта (время)", dep: "Рейс вылета (время)", trfNote: "Трансферы аэропорт / вокзал при прилёте и вылете включены.",
@@ -37,7 +37,7 @@
       price: "Цена", pp: "на человека", net: "К оплате агентством", comm: "Комиссия агента 12%", print: "Печать", book: "Бронировать", req: "Заполните поля, отмеченные красным",
       ok: "Заявка отправлена. Номер: {r}. Менеджер подтвердит её в WhatsApp / по e-mail в течение 24 часов.", err: "Не удалось отправить — напишите нам в WhatsApp.", child: "ребёнок", sending: "Отправка…",
       onreq: "Цена по запросу — менеджер рассчитает." },
-    uz: { nohotel: "Bu dasturda mehmonxonada tunash yo'q.", back: "← Qidiruvga qaytish", country: "O'zbekiston", dur: "Davomiyligi", start: "Boshlanish sanasi", trav: "Sayohatchilar", prog: "Tur dasturi — kunlar, soatlar, xarita, PDF",
+    uz: { open: "Batafsil va bron", hint: "👇 Istalgan turni bosing — mehmonxonalar, transfer, gid va bron qilish bitta oynada ochiladi.", nohotel: "Bu dasturda mehmonxonada tunash yo'q.", back: "← Qidiruvga qaytish", country: "O'zbekiston", dur: "Davomiyligi", start: "Boshlanish sanasi", trav: "Sayohatchilar", prog: "Tur dasturi — kunlar, soatlar, xarita, PDF",
       live: "Yashash", city: "Shahar", hotel: "Mehmonxona", room: "Xona / joylashuv", period: "Yashash davri", guests: "Yashaydi", cat: "Mehmonxona toifasi", single: "Bir kishilik xonalar",
       hconf: "Mehmonxona {s}★ — nomini menejer tasdiqlaydi", photos: "Rasmlar", nophotos: "Rasmlarni menejer yuboradi.", dbl: "DBL", sgl: "SGL",
       trf: "Transport va transferlar", veh: "Transport", qty: "Soni", dates: "Sanalar", arr: "Kelish reysi (vaqt)", dep: "Ketish reysi (vaqt)", trfNote: "Kelish va ketishda aeroport / vokzal transferlari narx ichida.",
@@ -47,7 +47,7 @@
       price: "Narx", pp: "bir kishi uchun", net: "Agentlik to'laydi", comm: "Agent komissiyasi 12%", print: "Chop etish", book: "Bron qilish", req: "Qizil bilan belgilangan maydonlarni to'ldiring",
       ok: "So'rov yuborildi. Raqami: {r}. Menejer 24 soat ichida WhatsApp / e-mail orqali tasdiqlaydi.", err: "Yuborib bo'lmadi — bizga WhatsApp'da yozing.", child: "bola", sending: "Yuborilmoqda…",
       onreq: "Narx so'rov bo'yicha — menejer hisoblab beradi." },
-    de: { nohotel: "Dieses Programm enthält keine Hotelübernachtung.", back: "← Zurück zur Suche", country: "Usbekistan", dur: "Dauer", start: "Reisebeginn", trav: "Reisende", prog: "Reiseprogramm — Tage, Uhrzeiten, Karte, PDF",
+    de: { open: "Details & buchen", hint: "👇 Klicken Sie auf eine Reise — Hotels, Transfers, Reiseleiter und Buchung in einem Fenster.", nohotel: "Dieses Programm enthält keine Hotelübernachtung.", back: "← Zurück zur Suche", country: "Usbekistan", dur: "Dauer", start: "Reisebeginn", trav: "Reisende", prog: "Reiseprogramm — Tage, Uhrzeiten, Karte, PDF",
       live: "Unterkunft", city: "Stadt", hotel: "Hotel", room: "Zimmer / Belegung", period: "Zeitraum", guests: "Gäste", cat: "Hotelkategorie", single: "Einzelzimmer",
       hconf: "Hotel {s}★ — den Namen bestätigt der Manager", photos: "Fotos", nophotos: "Fotos sendet der Manager.", dbl: "DZ", sgl: "EZ",
       trf: "Transport und Transfers", veh: "Fahrzeug", qty: "Anz.", dates: "Daten", arr: "Ankunftsflug (Uhrzeit)", dep: "Abflug (Uhrzeit)", trfNote: "Flughafen- / Bahnhofstransfers bei An- und Abreise sind inklusive.",
@@ -174,8 +174,8 @@
     function row(o, cls, n) {
       var t = TOURS[o.id], k = o.id;
       var pb = o.q.req ? '<span class="bsx-reqp">' + esc(T.req) + "</span>"
-        : '<button type="button" class="bsx-cartbtn" data-cart="' + o.id + "|" + o.tier + '" title="' + esc(W.book) + '">🛒 <b>' + money(o.q.total) + "</b></button>";
-      return '<tr class="' + cls + '"><td>' + (n ? '<button type="button" class="bsx-exp" data-exp="' + k + '">' + (OPEN[k] ? "−" : "+") + " " + n + "</button>" : "") + "</td>"
+        : '<button type="button" class="bsx-cartbtn" data-cart="' + o.id + "|" + o.tier + '" title="' + esc(W.book) + '"><span class="bsx-cb__p">' + money(o.q.total) + '</span><span class="bsx-cb__l">🛒 ' + esc(W.open) + ' →</span></button>';
+      return '<tr class="bsx-rw ' + cls + '" data-row="' + o.id + "|" + o.tier + '"><td>' + (n ? '<button type="button" class="bsx-exp" data-exp="' + k + '">' + (OPEN[k] ? "−" : "+") + " " + n + "</button>" : "") + "</td>"
         + '<td class="bsx-nw">' + fd(s.date) + ", " + esc(wd(s.date)) + "</td>"
         + '<td><div class="bsx-tn"><span class="bsx-thumb" style="background-image:url(' + B.img[o.id] + ')"></span><span><b>' + esc(t.title) + "</b><small>" + esc(route(t).map(cname).join(" → ")) + "</small></span></div></td>"
         + '<td class="bsx-dn">' + nightsOf(t) + "</td>"
@@ -189,12 +189,13 @@
       var k = g[0].id, more = g.length > 1 ? g.length : 0;
       return row(g[0], "", more) + (OPEN[k] ? g.slice(1).map(function (o) { return row(o, "bsx-sub", 0); }).join("") : "");
     }).join("");
-    out.innerHTML = '<div class="bsx-count">' + esc(f(T.found, { n: groups.length })) + '</div><div class="bsx-tw"><table class="bsx-t"><thead><tr><th></th><th>' + esc(T.f_date) + "</th><th>" + esc(T.tour_col) + "</th><th>" + esc(T.f_nights)
+    out.innerHTML = '<div class="bsx-count">' + esc(f(T.found, { n: groups.length })) + '</div><div class="bsx-hint">' + esc(W.hint) + '</div><div class="bsx-tw"><table class="bsx-t"><thead><tr><th></th><th>' + esc(T.f_date) + "</th><th>" + esc(T.tour_col) + "</th><th>" + esc(T.f_nights)
       + "</th><th>" + esc(T.f_hotel) + "</th><th>" + esc(T.glang) + "</th><th>" + esc(W.room) + "</th><th>" + esc(W.price) + "</th><th></th></tr></thead><tbody>" + body + "</tbody></table></div>";
   }
   out.addEventListener("click", function (ev) {
     var x = ev.target.closest("[data-exp]"); if (x) { OPEN[x.getAttribute("data-exp")] = !OPEN[x.getAttribute("data-exp")]; run(); return; }
-    var c = ev.target.closest("[data-cart]"); if (c) { var p = c.getAttribute("data-cart").split("|"); openCart(p[0], p[1]); }
+    if (ev.target.closest("a")) return;
+    var c = ev.target.closest("[data-cart]") || ev.target.closest("[data-row]"); if (c) { var p = (c.getAttribute("data-cart") || c.getAttribute("data-row")).split("|"); openCart(p[0], p[1]); }
   });
 
   form.addEventListener("submit", function (ev) { ev.preventDefault(); run(); out.scrollIntoView({ behavior: "smooth", block: "start" }); });
